@@ -1,9 +1,0 @@
-# Limiares informados para a operação da balsa em 05/11/2026.
-# São parâmetros de decisão do usuário. Não foram medidos na régua nesta auditoria.
-
-stage_unit: cm
-suspension_cm: 800
-pre_alert_cm: 720
-flood_defense_cm: 1000
-decision_lead_hours: [24, 48]
-source: especificacao operacional informada em 2026-11-05
