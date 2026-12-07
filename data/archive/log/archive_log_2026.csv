@@ -11,3 +11,10 @@ fetched_at_utc,source,item,reference_time,available_at_utc,status,rows,bytes,det
 2026-12-07T09:56:09Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-07 06:00:00,,ok,0,4498849,"reference_time como a fonte devolve, sem fuso"
 2026-12-07T17:34:11Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-07T06:00:00Z,2026-12-07T15:23:35Z,gravado,251328,201807,ecmwf_ifs025_20261207T06Z.parquet
 2026-12-07T17:34:11Z,open-meteo:ncep_gefs025,ensemble,2026-12-07T06:00:00Z,2026-12-07T11:47:17Z,gravado,152768,134296,ncep_gefs025_20261207T06Z.parquet
+2026-12-07T17:37:06Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-07T06:00:00Z,2026-12-07T15:23:35Z,ja_arquivado,0,0,ecmwf_ifs025_20261207T06Z.parquet
+2026-12-07T17:37:06Z,open-meteo:ecmwf_ifs025,rodada_anterior,2026-12-07T00:00:00Z,,perdida,0,0,"fonte recusou run=: FetchError('HTTP 400 em https://ensemble-api.open-meteo.com/v1/ensemble?latitude=-28.25,-28.25,-28.25,-28,-28,-28,-28,-28,-28,-27.75,-27.75,-27.75,-27.75,-27.75,-27.75,-27.75,-27.5,-27.5,-27.5,-27.5,-"
+2026-12-07T17:37:06Z,open-meteo:ncep_gefs025,ensemble,2026-12-07T06:00:00Z,2026-12-07T11:47:17Z,ja_arquivado,0,0,ncep_gefs025_20261207T06Z.parquet
+2026-12-07T17:37:06Z,ana:legado,74720000,2026-12-07 13:30:00,,ok,151,47007,"reference_time como a fonte devolve, sem fuso"
+2026-12-07T17:37:06Z,ana:legado,74500000,2026-12-07 13:30:00,,ok,151,48970,"reference_time como a fonte devolve, sem fuso"
+2026-12-07T17:37:06Z,ana:legado,74329000,2026-12-07 14:15:00,,ok,154,49921,"reference_time como a fonte devolve, sem fuso"
+2026-12-07T17:37:06Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-07 13:00:00,,ok,0,4713797,"reference_time como a fonte devolve, sem fuso"
