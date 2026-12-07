@@ -9,3 +9,5 @@ fetched_at_utc,source,item,reference_time,available_at_utc,status,rows,bytes,det
 2026-12-07T09:56:09Z,ana:legado,74500000,2026-12-07 06:30:00,,ok,123,40094,"reference_time como a fonte devolve, sem fuso"
 2026-12-07T09:56:09Z,ana:legado,74329000,2026-12-07 06:15:00,,ok,122,39777,"reference_time como a fonte devolve, sem fuso"
 2026-12-07T09:56:09Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-07 06:00:00,,ok,0,4498849,"reference_time como a fonte devolve, sem fuso"
+2026-12-07T17:34:11Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-07T06:00:00Z,2026-12-07T15:23:35Z,gravado,251328,201807,ecmwf_ifs025_20261207T06Z.parquet
+2026-12-07T17:34:11Z,open-meteo:ncep_gefs025,ensemble,2026-12-07T06:00:00Z,2026-12-07T11:47:17Z,gravado,152768,134296,ncep_gefs025_20261207T06Z.parquet
