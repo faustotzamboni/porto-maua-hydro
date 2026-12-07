@@ -10,3 +10,6 @@ scratch/
 *.part
 # Séries processadas são regeneráveis: python -m src.qc.process
 data/processed/series/*.parquet
+# Caches do backtest e da chuva por zona: python -m src.backtest.scorecard
+data/processed/backtest/
+data/processed/features/

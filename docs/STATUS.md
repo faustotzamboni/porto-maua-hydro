@@ -2,7 +2,72 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 1 concluída. Próxima: Fase 2 (o juiz: backtest e baselines)
+## Fase atual: 2 concluída. Em andamento: Fase 3 (features)
+
+## 07/12/2026 (noite): Fase 2, o juiz
+
+**Aceite:**
+- `python -m src.backtest.scorecard` gera `reports/scorecard.md` e `reports/figuras/` em ~20 s (a primeira execução leva ~7 min para gerar o cache do legado).
+- Prova de sanidade: persistência em 12 h, sem atraso de publicação, como na auditoria, deu 63,2 / 63,4 / 50,2 cm, contra 64 / 65 / 52 cm. Com o atraso de 2 h da ANA, que é o que o produto teria ao vivo, sobe para 72,9 / 72,9 / 57,5 cm (`python -m src.backtest.sanity`).
+- Testes: `python -m pytest -q` com 82 passed. São 14 novos em `tests/test_backtest.py`, e os 68 antigos não mudaram.
+
+**Revisão da Fase 1, item a item:**
+1. **Degraus de datum** (commit `ea39641`). Comparei a média diária da telemetria com a cota consistida do HidroWeb, de 2018-12 a 2023-12. Nenhum dos 8 "degraus" era troca de zero:
+   - eram subidas reais ou trechos com leitura ruim;
+   - houve deriva do sensor de 2019-08 a 2020-02, de até +50 cm;
+   - um trecho ficou travado e outro oscilava.
+   - Correções em `data/processed`, com as colunas `correcao_cm` e `nivel_cm_sem_correcao`: deriva corrigida em 5.677 horas (mediana móvel de 15 dias, partida nas lacunas ≥ 6 h, só quando a diferença passa de 5 cm, em `src/qc/datum.py`); 1.117 registros travados por mais de 72 h e 82 registros com oscilação de mais de 30 cm marcados como inválidos; 32 degraus recontados só sobre valores válidos (`data/processed/series/resumo_qc.csv`).
+2. **Alvo só com horas observadas** (`origem` em obs e obs_vizinho). A tabela de folds traz os eventos por fold. Eventos ≥ 800 cm na telemetria: ano_2019 0, 2020 1, 2021 0, 2022 3, 2023 6, 2024 3, cheia de mai/2024 1, 2025 2. Outros 9 estão no holdout.
+   - A cota diária do HidroWeb mostra **6 eventos ≥ 800 cm que a telemetria perdeu**, todos em lacuna completa: 2019-05-13 (882), 2019-06-01 (890), 2022-05-05 (1.001), 2023-10-06..11 (1.338), 2023-10-13..14 (944) e 2023-10-18..21 (1.518 cm).
+3. **Dois scorecards:**
+   - (a) De 2018-12 ao holdout, sem chuva futura e com "chuva perfeita (teto)".
+   - (b) De 2024-02-06 ao holdout, com a chuva prevista real do Previous Runs. Para cada valor previsto, uso só o `previous_dayN` já publicado na emissão: N = ⌈(h + 12 h)/24⌉.
+4. O ensemble arquivado ao vivo fica fora do backtest, como está escrito no relatório.
+5. Execuções extras às 23:40 e 01:40 UTC (commit `ac7c362`).
+
+**Números (faixa de decisão: observação, cota na emissão ou alguma previsão entre 600 e 1.000 cm; `reports/scorecard.md`):**
+
+Scorecard (a), MAE em cm, sem a cheia de mai/2024:
+
+| Método | 12 h | 24 h | 48 h | 72 h |
+|---|---|---|---|---|
+| Persistência | 95 | 155 | 228 | 264 |
+| Tendência amortecida | 62 | 128 | 221 | 275 |
+| Propagação da Foz | 62 | 94 | 187 | 240 |
+| Legado (produção) | 122 | 146 | 176 | 219 |
+| Legado + chuva perfeita (teto) | 122 | 142 | 159 | 185 |
+
+- **Propagação da Foz vence a persistência em todas as antecedências**, de 1 a 72 h. É o baseline a bater na Fase 4.
+- **O legado não vence a persistência até 18 h.** Tem viés de −113 a −138 cm entre 12 e 36 h: a previsão fica baixa justo nas cheias. Erro do pico em 24 h por evento: de +7 a −405 cm, negativo em 15 dos 16 eventos.
+- A tendência amortecida não vence a persistência em 60 e 72 h.
+- P(H ≥ 800) em 24 h, BSS contra a persistência: Foz 0,56, legado 0,39 e tendência 0,39. A referência é a persistência binária (1 se a cota publicada já passa de 800 cm); a persistência com faixa empírica tem 0,32.
+- Custo da decisão em 24 h, com P ≥ 0,5: Foz 554, legado 916 e persistência 914.
+
+Scorecard (b), MAE em cm:
+
+| Método | 24 h | 36 h | 48 h | 72 h |
+|---|---|---|---|---|
+| Persistência | 143 | 179 | 200 | 228 |
+| Propagação da Foz | 91 | 142 | 178 | 217 |
+| Legado (produção) | 146 | 159 | 168 | 195 |
+| Legado + chuva prevista ECMWF | 143 | 148 | 150 | 163 |
+| Legado + chuva perfeita (teto) | 143 | 149 | 151 | 166 |
+
+- **No legado, a chuva prevista só ajuda de 36 h em diante.** Até 24 h, ela mal mexe na previsão (a chuva leva mais de um dia para chegar ao rio). Em 72 h, o Brier de P(≥ 800) passa de 0,0133 para 0,0124 e o MAE de 195 para 163 cm.
+- **A chuva prevista empata com a perfeita** (diferença ≤ 3 cm). Ela não é maior que o ERA5: nos 26 dias de zona com ERA5 > 30 mm, a previsão deu 34–37 mm contra 44 mm. A explicação é que o legado erra por viés (−80 a −130 cm), não por falta de chuva. Para ele, o "teto" não limita o erro de verdade. O teto só faz sentido para um modelo sem viés, o que a Fase 4 vai testar.
+- Cobertura P10–P90 fora do alvo de 75–85% em quase tudo: 44–58% em 48–72 h no (a), e 33–59% no (b), que treina com menos dados. Calibração fica para a Fase 4.
+
+**Decisões:**
+- Decidi um atraso de publicação de 2 h para a ANA e o ONS, e emissão só quando a última leitura de Porto Mauá tem até 3 h, porque o log ao vivo mediu 22–67 min (ANA) e 37–97 min (ONS) em 2 amostras. Margem de folga: 2 h.
+- Decidi que o ano hidrológico começa em 1º de março (mediana mensal mais baixa, 194 cm) e que a cheia de mai/2024 (2024-04-15 a 2024-06-01) vira um fold próprio, relatado à parte, para não dominar as médias. O primeiro fold junta 2018-12-22 a 2020-03-01, porque o pedaço inicial é curto.
+- Decidi os pesos de custo: viagem perdida = 3, adiada à toa = 1 (`src/backtest/config.py`). Dá para trocar quando houver dado do operador.
+- Decidi gerar a faixa de incerteza dos baselines pelo erro empírico nos folds de treino, agrupado por faixa de cota × tendência de 6 h (`src/backtest/uncertainty.py`). No scorecard (b), todos os métodos aprendem só com emissões de 2024-02 em diante. Antes, só o legado com chuva prevista era treinado assim, e isso dava a ele um BSS de 0,54 em 12 h, idêntico na previsão pontual ao legado sem chuva. Era artefato, e foi corrigido antes do commit.
+- Decidi deixar fora do git os caches `data/processed/backtest/` e `data/processed/features/` (12 MB), porque o scorecard os regenera.
+- **A auditoria de 06/12 usou uma série da Foz parada.** `data/raw/ons_RIUHFC_outflow.csv`, o arquivo dela, fica constante em 2.312 m³/s de 2024-05-31 a 2026-10-01 (20.450 horas). A série do ONS processada na Fase 1 mostra um pico de 12.236 m³/s em 2026-09-12. Então o "legado set/2026" e a frase "na cheia de set/2026, a Foz não explicou a cota" vêm desse arquivo parado. Os números de mai/2024, anteriores ao trecho parado, se reproduzem: legado sem chuva, de 12 a 72 h, deu 106/130/154/196 contra 108/134/161/207 cm.
+
+**Minutos de Actions:** 5 execuções e ~7 min cobrados em dezembro (`scratch/actions_usage.py`, 19:18 UTC). Com as execuções extras, são 10 por dia × ~1 min = ~300 min/mês, ou 15% da cota de 2.000 min. Até 19:18 UTC, a execução agendada das 18:40 não tinha aparecido em `gh run list`. O GitHub atrasa os agendamentos; acompanhar as linhas `perdida` no log.
+
+**Próximo passo:** Fase 3 (tabela de features sem vazamento).
 
 ## 07/12/2026 (tarde): arquivamento na regra "Custo zero"
 
