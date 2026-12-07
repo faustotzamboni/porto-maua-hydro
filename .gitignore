@@ -7,3 +7,6 @@ dist/*.png
 # Referência estática re-baixável (ver src/ingest/hydrobasins.py)
 data/raw/hydrobasins/*.zip
 scratch/
+*.part
+# Séries processadas são regeneráveis: python -m src.qc.process
+data/processed/series/*.parquet

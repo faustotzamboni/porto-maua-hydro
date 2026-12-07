@@ -1,0 +1,252 @@
+"""Fase 1, tarefa 5: relatório de inventário em ``reports/inventario_dados.md``.
+
+Lê só ``data/raw/`` (para contar o que a fonte devolveu) e ``data/processed/series/``.
+Rodar depois de ``python -m src.qc.process``.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+
+from src.ingest import ana, openmeteo
+from src.qc import events as ev
+from src.report import md_table
+
+ROOT = Path(__file__).resolve().parents[2]
+SERIES_DIR = ROOT / "data" / "processed" / "series"
+REPORT = ROOT / "reports" / "inventario_dados.md"
+EVENTS_CSV = ROOT / "data" / "processed" / "eventos_porto_maua.csv"
+
+ANA_SERIES = {code: name for code, (name, _) in ana.STATIONS.items()}
+ONS_SERIES = {"RIUHFC": "Foz do Chapecó", "RIITÁ": "Itá", "RIUHMA": "Machadinho", "RIUHBG": "Barra Grande", "RIUHCN": "Campos Novos",
+              "RIUQQX": "Quebra Queixo", "PFPFUN": "Passo Fundo", "RIUHMO": "Monjolinho", "RIUHSR": "São Roque", "RIGAR": "Garibaldi"}
+
+
+def _series_row(label: str, df: pd.DataFrame, column: str, raw_records: int, note: str = "") -> dict:
+    valid = df[df[column].notna()]
+    if valid.empty:
+        return {"série": label, "início (UTC)": "", "fim (UTC)": "", "registros brutos": raw_records, "horas válidas": 0,
+                "lacuna %": 100.0, "nota": note}
+    first, last = valid.time_utc.min(), valid.time_utc.max()
+    span = df[(df.time_utc >= first) & (df.time_utc <= last)]
+    return {
+        "série": label,
+        "início (UTC)": f"{first:%Y-%m-%d}",
+        "fim (UTC)": f"{last:%Y-%m-%d %H:%M}",
+        "registros brutos": raw_records,
+        "horas válidas": int(span[column].notna().sum()),
+        "lacuna %": round(100 * span[column].isna().mean(), 1),
+        "nota": note,
+    }
+
+
+def _yearly(df: pd.DataFrame, column: str) -> pd.Series:
+    years = df.time_utc.dt.year
+    return (100 * df[column].notna().groupby(years).sum() / df.groupby(years).size()).round(0)
+
+
+def series_tables() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    rows, yearly = [], {}
+    qc = pd.read_csv(SERIES_DIR / "resumo_qc.csv")
+    steps = []
+    for code, name in ANA_SERIES.items():
+        path = SERIES_DIR / f"ana_{code}_horario.parquet"
+        if not path.exists():
+            continue
+        df = pd.read_parquet(path)
+        native = pd.read_parquet(SERIES_DIR / f"ana_{code}_nativo.parquet", columns=["time_utc", "nivel_cm"])
+        n_raw = len(native)
+        stage = native.dropna(subset=["nivel_cm"])
+        step = stage.time_utc.diff().dt.total_seconds().div(60).median()
+        steps.append({"série": f"ANA {code} {name} (cota)", "passo mediano (min)": step})
+        rows.append(_series_row(f"ANA {code} {name} (cota)", df, "nivel_cm", n_raw))
+        yearly[f"ANA {code} {name}"] = _yearly(df, "nivel_cm")
+    for rid, name in ONS_SERIES.items():
+        path = SERIES_DIR / f"ons_{rid}_horario.parquet"
+        if not path.exists():
+            continue
+        df = pd.read_parquet(path)
+        n_raw = int(qc.loc[qc.serie == f"ons_{rid}", "registros"].iloc[0])
+        steps.append({"série": f"ONS {rid} {name} (defluência)", "passo mediano (min)": 60.0})
+        rows.append(_series_row(f"ONS {rid} {name} (defluência)", df, "defluente_m3s", n_raw))
+        yearly[f"ONS {rid} {name}"] = _yearly(df, "defluente_m3s")
+    table = pd.DataFrame(rows).merge(pd.DataFrame(steps), on="série", how="left")
+    cover = pd.DataFrame(yearly).T.fillna(0).astype(int)
+    cover.columns = [str(c) for c in cover.columns]
+    cover = cover.reset_index().rename(columns={"index": "série"})
+    return table, cover, qc
+
+
+def meteo_table() -> pd.DataFrame:
+    rows = []
+    grid = pd.read_csv(openmeteo.GRID_CSV)
+    for product, column in (("era5", "precipitation"), ("era5_land", "soil_moisture_0_to_7cm"), ("era5_land", "soil_moisture_7_to_28cm"),
+                            ("prev_ecmwf_ifs025", "precipitation_previous_day1"), ("prev_gfs_seamless", "precipitation_previous_day1")):
+        files = sorted((openmeteo.RAW_DIR / product).glob(f"{product}_*.parquet"))
+        if not files:
+            rows.append({"produto": product, "variável": column, "pontos": 0, "início (UTC)": "", "fim (UTC)": "", "valores não nulos %": "",
+                         "arquivos": 0})
+            continue
+        df = openmeteo.load(product)
+        if column not in df.columns:
+            continue
+        values = pd.to_numeric(df[column], errors="coerce")
+        ok = df.loc[values.notna(), "time"]
+        rows.append({
+            "produto": product,
+            "variável": column,
+            "pontos": f"{df.point_id.nunique()}/{len(grid)}",
+            "início (UTC)": f"{ok.min():%Y-%m-%d}" if len(ok) else "",
+            "fim (UTC)": f"{ok.max():%Y-%m-%d %H:%M}" if len(ok) else "",
+            "valores não nulos %": round(100 * values.notna().mean(), 1),
+            "arquivos": len(files),
+        })
+    return pd.DataFrame(rows)
+
+
+def gauges_table() -> pd.DataFrame:
+    path = ROOT / "data" / "processed" / "basins" / "ana_pluviometros.csv"
+    if not path.exists():
+        return pd.DataFrame()
+    gauges = pd.read_csv(path, dtype={"codigo": str})
+    rows = []
+    for g in gauges.itertuples():
+        folder = ana.RAW_DIR / g.codigo
+        if not folder.exists():
+            continue
+        df = ana.load_station(g.codigo)
+        rain = df.chuva.notna()
+        stamps = pd.to_datetime(df.data_hora[rain]) if rain.any() else pd.Series(dtype="datetime64[ns]")
+        rows.append({"zona": g.zona, "codigo": g.codigo, "registros com chuva": int(rain.sum()),
+                     "primeiro": f"{stamps.min():%Y-%m}" if len(stamps) else "", "último": f"{stamps.max():%Y-%m}" if len(stamps) else ""})
+    return pd.DataFrame(rows)
+
+
+def ensemble_table() -> pd.DataFrame:
+    import subprocess
+
+    try:
+        listing = subprocess.run(["git", "ls-tree", "-r", "-l", "origin/archive"], capture_output=True, text=True, cwd=ROOT, check=True).stdout
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return pd.DataFrame()
+    rows = []
+    for line in listing.splitlines():
+        meta, path = line.split("\t", 1)
+        if path.endswith(".parquet"):
+            model = path.split("/")[3]
+            rows.append({"modelo": model, "arquivo": path.rsplit("/", 1)[1], "bytes": int(meta.split()[3])})
+    df = pd.DataFrame(rows)
+    if df.empty:
+        return df
+    return df.groupby("modelo").agg(rodadas=("arquivo", "count"), primeira=("arquivo", "min"), última=("arquivo", "max"),
+                                    MB=("bytes", lambda b: round(b.sum() / 1e6, 2))).reset_index()
+
+
+def _fmt_events(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    for col in ("inicio_utc", "fim_utc", "hora_pico_utc"):
+        out[col] = out[col].dt.strftime("%Y-%m-%d %H:%M")
+    return out
+
+
+def run() -> str:
+    table, cover, qc = series_tables()
+    events = {thr: ev.events_with_coverage(thr) for thr in ev.THRESHOLDS}
+    pd.concat(events.values(), ignore_index=True).to_csv(EVENTS_CSV, index=False)
+    daily = {thr: ev.daily_consistent_events(thr) for thr in ev.THRESHOLDS}
+    meteo = meteo_table()
+    gauges = gauges_table()
+    ens = ensemble_table()
+
+    summary_rows = []
+    for thr in ev.THRESHOLDS:
+        e = events[thr]
+        d = daily[thr]
+        summary_rows.append({
+            "limiar (cm)": thr,
+            "eventos na telemetria horária": len(e),
+            "completos (PM + Itapiranga ou Alto Uruguai + Foz, >= 90%)": int(e.completo.sum()) if len(e) else 0,
+            "eventos na cota diária HidroWeb": len(d),
+            "maior pico horário (cm)": e.pico_cm.max() if len(e) else np.nan,
+        })
+    summary = pd.DataFrame(summary_rows)
+    by_year = pd.concat(
+        {f">= {thr} cm": events[thr].groupby(events[thr].inicio_utc.dt.year).size() for thr in ev.THRESHOLDS if len(events[thr])}, axis=1
+    ).fillna(0).astype(int)
+    by_year_daily = pd.concat(
+        {f">= {thr} cm (diária)": daily[thr].groupby(pd.to_datetime(daily[thr].inicio).dt.year).size() for thr in ev.THRESHOLDS if len(daily[thr])},
+        axis=1,
+    ).fillna(0).astype(int)
+    by_year = by_year.join(by_year_daily, how="outer").fillna(0).astype(int).reset_index().rename(columns={"index": "ano", "inicio_utc": "ano"})
+
+    now = datetime.now(timezone.utc)
+    gauge_summary = ""
+    if not gauges.empty:
+        gs = gauges.groupby("zona").agg(postos=("codigo", "count"), com_chuva=("registros com chuva", lambda x: int((x > 0).sum()))).reset_index()
+        gauge_summary = md_table(gs)
+    lines = [
+        "# Inventário de dados (Fase 1, tarefa 5)",
+        "",
+        f"Gerado em {now:%Y-%m-%d %H:%M} UTC por `python -m src.qc.inventory`, depois de `python -m src.qc.process`.",
+        "Todas as horas em UTC. \"Lacuna %\" = horas sem valor limpo entre o primeiro e o último valor válido da série.",
+        "",
+        "## 1. Séries hidrológicas (ANA telemetria e ONS)",
+        "",
+        md_table(table),
+        "",
+        "## 2. Cobertura por ano (% das horas do ano com valor limpo)",
+        "",
+        "Anos parciais (início e fim de cada série) aparecem com cobertura menor.",
+        "",
+        md_table(cover),
+        "",
+        "## 3. Controle de qualidade",
+        "",
+        "Contagens de `data/processed/series/resumo_qc.csv`. `fora_faixa` e `pico_isolado` (em registros nativos) saem da série limpa;",
+        "`parado` (registros em trechos com o mesmo valor por mais de 12 h) e `degrau` só são marcados.",
+        "`interp` = horas preenchidas em lacunas de até 2 h fora de subida.",
+        "",
+        md_table(qc),
+        "",
+        "## 4. Eventos em Porto Mauá",
+        "",
+        f"Evento = horas com cota limpa >= limiar; trechos separados por até {ev.MERGE_GAP_H} h viram um evento. Completude medida na janela",
+        f"[início - {ev.PRE_WINDOW_H} h, fim]. A cota diária do HidroWeb (consistida até 2023-12) serve de conferência dos anos com lacuna na telemetria.",
+        "",
+        md_table(summary),
+        "",
+        "### Eventos por ano",
+        "",
+        md_table(by_year),
+        "",
+    ]
+    for thr in ev.THRESHOLDS:
+        if len(events[thr]):
+            lines += [f"### Eventos >= {thr} cm (telemetria horária)", "", md_table(_fmt_events(events[thr]).drop(columns=["limiar_cm"])), ""]
+    lines += [
+        "## 5. Chuva e umidade do solo (Open-Meteo, grade de 77 pontos)",
+        "",
+        md_table(meteo),
+        "",
+        "## 6. Previsões de chuva arquivadas ao vivo (branch `archive`)",
+        "",
+        md_table(ens) if not ens.empty else "(ainda sem rodadas)",
+        "",
+        "## 7. Pluviômetros telemétricos da ANA na área incremental",
+        "",
+        gauge_summary or "(não baixados)",
+        "",
+    ]
+    text = "\n".join(lines)
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(text, encoding="utf-8")
+    return text
+
+
+if __name__ == "__main__":
+    print(run())

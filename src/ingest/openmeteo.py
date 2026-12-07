@@ -46,6 +46,17 @@ class Product:
 
 
 PRODUCTS = {
+    # A chuva horária vem do ERA5 (0,25°). Pelo Open-Meteo, ``precipitation`` do ERA5-Land chega
+    # inteiramente nula (conferido em 07/12/2026 nos blocos 2016-2020); o ERA5-Land fica só para
+    # a umidade do solo. A coluna nula continua nos arquivos brutos, como a fonte devolveu.
+    "era5": Product(
+        "era5",
+        "https://archive-api.open-meteo.com/v1/archive",
+        "era5",
+        ("precipitation",),
+        2016,
+        6,
+    ),
     "era5_land": Product(
         "era5_land",
         "https://archive-api.open-meteo.com/v1/archive",
@@ -53,6 +64,26 @@ PRODUCTS = {
         ("precipitation", "soil_moisture_0_to_7cm", "soil_moisture_7_to_28cm"),
         2016,
         6,
+    ),
+    # Previous Runs API: valor da rodada de N dias antes para a mesma hora válida. Primeiro dia com
+    # previous_day3 (busca binária em 07/12/2026): ECMWF IFS 0,25° 2024-02-06; GFS 2024-01-22.
+    # A Historical Forecast API (desde 2022) costura só o início de cada rodada e não serve como
+    # previsão com antecedência; por isso não é baixada.
+    "prev_ecmwf_ifs025": Product(
+        "prev_ecmwf_ifs025",
+        "https://previous-runs-api.open-meteo.com/v1/forecast",
+        "ecmwf_ifs025",
+        ("precipitation", *(f"precipitation_previous_day{n}" for n in range(1, 6))),
+        2024,
+        1,
+    ),
+    "prev_gfs_seamless": Product(
+        "prev_gfs_seamless",
+        "https://previous-runs-api.open-meteo.com/v1/forecast",
+        "gfs_seamless",
+        ("precipitation", *(f"precipitation_previous_day{n}" for n in range(1, 6))),
+        2024,
+        1,
     ),
 }
 

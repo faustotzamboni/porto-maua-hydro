@@ -49,6 +49,12 @@ def to_utc(naive: pd.Series, offset_h: int) -> pd.Series:
     return (pd.to_datetime(naive) + pd.Timedelta(hours=offset_h)).dt.tz_localize("UTC")
 
 
+def ons_instant(din_instante: pd.Series) -> pd.Series:
+    """O ONS rotula a hora pelo fim (01:00 a 23:00) e grava a 24ª hora como ``23:59``: vira 00:00 do dia seguinte."""
+    t = pd.to_datetime(din_instante)
+    return t.where(t.dt.minute != 59, t.dt.ceil("1h"))
+
+
 def ana_native(code: str, qc: StageQC) -> pd.DataFrame:
     raw = ana.load_station(code)
     df = pd.DataFrame(
@@ -141,7 +147,7 @@ ONS_FLOW_MAX = 60000.0
 
 def process_ons(raw: pd.DataFrame, reservoir: str) -> tuple[pd.DataFrame, dict]:
     df = raw[raw.id_reservatorio.str.strip() == reservoir].copy()
-    df["time_utc"] = to_utc(df.din_instante, ONS_UTC_OFFSET_H)
+    df["time_utc"] = to_utc(ons_instant(df.din_instante), ONS_UTC_OFFSET_H)
     for src, dst in ONS_COLUMNS.items():
         df[dst] = pd.to_numeric(df[src].str.strip().str.replace(",", "."), errors="coerce")
     df["duplicado_conflito"] = df.groupby("time_utc").defluente_m3s.transform("nunique") > 1

@@ -1,6 +1,6 @@
 """Fase 1, tarefa 2: teste empírico do fuso de cada fonte.
 
-Âncora absoluta: o ERA5-Land do Open-Meteo, pedido com ``timezone=GMT``. A chuva horária
+Âncora absoluta: a chuva do ERA5 no Open-Meteo, pedida com ``timezone=GMT``. A chuva horária
 dos postos telemétricos da ANA é correlacionada com a do ERA5 na célula mais próxima,
 deslocando a série da ANA de -6 a +6 h. Se a ANA grava hora de Brasília (UTC-3), o pico
 cai em +3 h: o registro das 12:00 corresponde às 15:00 UTC. O teste é repetido só nos
@@ -54,12 +54,12 @@ def nearest_point(lat: float, lon: float) -> str:
 
 def era5_point(point_id: str) -> pd.Series:
     frames = []
-    for path in sorted((openmeteo.RAW_DIR / "era5_land").glob("era5_land_*.parquet")):
+    for path in sorted((openmeteo.RAW_DIR / "era5").glob("era5_*.parquet")):
         table = pq.read_table(path, columns=["point_id", "time", "precipitation"])
         df = table.to_pandas()
         frames.append(df[df.point_id == point_id])
     df = pd.concat(frames).drop_duplicates("time", keep="last")
-    return df.set_index(df.time.dt.tz_localize(None)).precipitation.sort_index()
+    return df.set_index(df.time.dt.tz_localize(None)).precipitation.astype(float).sort_index()
 
 
 def lagged_corr(a: pd.Series, b: pd.Series, lags=LAGS) -> pd.Series:
@@ -108,8 +108,10 @@ def ana_vs_era5() -> pd.DataFrame:
 
 def ons_series(reservoir: str, column: str) -> pd.Series:
     df = ons.load_all()
+    from src.qc.process import ons_instant
+
     df = df[df.id_reservatorio.str.strip() == reservoir]
-    t = pd.to_datetime(df.din_instante)
+    t = ons_instant(df.din_instante)
     v = pd.to_numeric(df[column].str.replace(",", "."), errors="coerce")
     return pd.Series(v.to_numpy(), index=t).sort_index().groupby(level=0).first()
 
