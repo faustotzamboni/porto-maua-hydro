@@ -1,6 +1,6 @@
 # Scorecard (Fase 2: o juiz)
 
-Gerado em 2026-12-07 19:17 UTC por `python -m src.backtest.scorecard`. Horas em UTC.
+Gerado em 2026-12-07 19:33 UTC por `python -m src.backtest.scorecard`. Horas em UTC.
 
 ## Desenho
 

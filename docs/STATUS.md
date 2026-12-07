@@ -2,7 +2,53 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 2 concluída. Em andamento: Fase 3 (features)
+## Fase atual: 3 concluída. Próxima: Fase 4 (modelos e incerteza)
+
+## 07/12/2026 (noite): Fase 3, variáveis
+
+**Aceite:**
+- Tabela de features gerada para todo o histórico, de 2018-12-01 a 2026-12-07 (`python -m src.features.table`, ~3 min). São 70.273 emissões horárias, com 130 colunas na base e 34 por antecedência, além de `alvo_h` e `alvo_dh`. Ficam em `data/processed/features/base.parquet` e `lead_LL.parquet`.
+- Testes anti-vazamento passando: `python -m pytest -q` com 91 passed (9 novos em `tests/test_features.py`; os 82 antigos não mudaram).
+  - O teste monta a tabela com fontes sintéticas e troca por ruído tudo o que cada fonte ainda não tinha publicado no instante T: ANA e ONS 2 h; ERA5-Land 144 h; `previous_dayN` em v − 24N + 12 h. Exige que nenhuma das ~160 colunas mude até T, fora `teto_` e `alvo_`, que têm de mudar.
+  - Os atrasos esperados estão fixos no teste, para que baixar um atraso no código quebre o teste.
+  - Teste de mutação (`scratch/leak_mutation.py`): umidade com 100 h, chuva prevista sem latência, pluviômetro sem atraso e ONS com 1 h foram acusados, os 4.
+- Relatório de importância: `reports/importancia_features.md` e `.csv` (`python -m src.features.importance`). Usa só emissões antes do holdout, e a chuva prevista só no período b.
+
+**Feito:**
+- **QC dos pluviômetros** (`python -m src.qc.gauges`). Gera `chuva_postos_horario.parquet` e `chuva_zona_postos_horario.parquet` em `data/processed/series/`, a partir dos 82 postos com chuva.
+  - Regras aplicáveis ao vivo: valor travado (contador preso), mais de 60 mm/h, valor isolado sem chuva nos vizinhos a até 60 km e dia com mais de 250 mm.
+  - Invalidou 466 horas por excesso, 376 isoladas, 273 travadas e 48 em dias excessivos, de 4,02 milhões de horas-posto.
+  - Total anual por posto depois do QC: 555 a 2.921 mm, mediana de 1.806. Antes chegava a 40.954 (posto 74319000).
+  - Contra o ERA5, por zona: totais anuais de 1.268–1.880 mm contra 1.631–1.893, e correlação diária de 0,65 a 0,76 (`scratch/gauge_check.py`).
+- **Features** (`src/features/table.py`):
+  - **Porto Mauá:** cota, idade da leitura, variações em 1/3/6/12/24 h e aceleração.
+  - **Alto Uruguai, Itapiranga, Iraí e Barra do Chapecó:** as mesmas variáveis, mais a variação desde t − atraso, com o atraso da faixa de cota da Fase 1.
+  - **Usinas:** defluência da Foz, de Itá, de Quebra-Queixo e de Monjolinho (atual e variações em 6 e 24 h), afluência da Foz, `cascata_sup_q` (Itá + Monjolinho, o que entra no reservatório da Foz) e `entrada_regulada_q` (Foz + Quebra-Queixo, a água regulada que entra no trecho).
+  - **Foz propagada pelo Muskingum-Cunge do legado**, importado de `legacy/` sem recalibrar: `foz_musk_q` (vazão propagada em t) e `foz_musk_dq` (variação entre t e t+L, com a defluência futura constante).
+  - **Chuva observada pelos pluviômetros:** acumulados de 6/24/72/168 h por zona e o índice antecedente com decaimento de 0,9 por dia.
+  - **Umidade do solo** ERA5-Land, de 0–7 e de 7–28 cm, com 6 dias de atraso.
+  - **Chuva prevista** ECMWF e GFS, acumulada por zona em (t, t+L], só com o `previous_dayN` honesto.
+  - **Teto:** chuva ERA5 observada em (t, t+L], nas colunas `teto_`.
+  - **Sazonalidade.**
+
+**Números** (`reports/importancia_features.md`; ρ de Spearman com ΔH na faixa de decisão, antes do holdout):
+- 1–12 h: as variações recentes em Alto Uruguai e em Porto Mauá dominam: `au_d12` com ρ 0,98 a 0,99 em 1 e 6 h, e `au_d6` com 0,97 em 12 h.
+- 24 h: Alto Uruguai, Iraí e Itapiranga (0,86–0,90) e a variação da defluência da Foz em 24 h (`foz_dq24`, 0,83). O Muskingum do legado (`foz_musk_dq`, 0,65) fica abaixo da simples `foz_dq24`.
+- 48–72 h: a cota atual (rio alto tende a baixar, `pm_h` −0,77 e −0,82), a chuva observada em 24 h (0,64 em 48 h) e a chuva prevista acima da Foz (ECMWF 0,56 e 0,74). A umidade do solo fica fraca: |ρ| ≤ 0,27.
+- Chuva prevista no período b, ρ na faixa em 72 h: ECMWF incremental 0,63, GFS 0,64 e teto 0,64. Acima da Foz: ECMWF 0,74 e teto 0,70.
+- A previsão empata com o teto também aqui. Conferi que não é vazamento: a concordância diária do `previous_dayN` com o ERA5 cai com N, de 0,91 (dia 0) a 0,74 (dia 5) no ECMWF e de 0,87 a 0,54 no GFS. O ERA5 também é modelo, e não verdade de campo.
+
+**Decisões:**
+- Decidi usar os pluviômetros da ANA para a chuva recente, e não o ERA5, porque o ERA5 chega com 6 dias de atraso e não existe ao vivo. O ERA5-Land entra só como umidade do solo, atrasada 6 dias.
+- A zona acima da Foz não tem pluviômetro baixado. A chuva já caída lá aparece na afluência da Foz (ONS), e a futura, na chuva prevista.
+- A tabela histórica não tem as features do ensemble (média e P10/P50/P90). O ensemble arquivado só existe desde 12/2026 e fica fora do backtest, como pedido na revisão da Fase 1. No histórico entra a previsão determinística do Previous Runs, ECMWF e GFS. O plano previa a Historical Forecast API, que a Fase 1 já trocou pelo Previous Runs.
+- Decidi aceitar leitura de até 6 h nas outras estações e usinas; para Porto Mauá, o limite segue em 3 h. A idade de cada leitura vira feature.
+- A tabela tem as linhas do holdout, porque features não aprendem nada. A importância e qualquer ajuste da Fase 4 ficam antes de 2025-12-07.
+- Decidi deixar fora do git a tabela e a chuva processada dos postos, porque se regeneram com `python -m src.qc.gauges` e `python -m src.features.table`.
+
+**Scorecard:** `python -m src.backtest.scorecard` saiu igual ao da Fase 2, mudando só a hora de geração. A Fase 3 não traz modelo novo, então os baselines continuam os mesmos, e a propagação da Foz é o que a Fase 4 tem de bater.
+
+**Próximo passo:** Fase 4, degrau M1 (regressão linear por quantis por antecedência, com alvo ΔH), julgado pelo scorecard contra a persistência, a tendência e a propagação da Foz.
 
 ## 07/12/2026 (noite): Fase 2, o juiz
 
