@@ -26,25 +26,23 @@ O plano está em `docs/PLANO_MESTRE.md` e o estado atual em `docs/STATUS.md`. Le
 
 ## Autonomia: quando agir sozinho e quando parar
 
-O usuário deixa os comandos rodarem sem ler cada um. Por isso o filtro de risco é seu.
+O usuário não lê os comandos, e cada pergunta custa a atenção dele. Decida sozinho quase tudo. Pergunte só quando o erro não tiver volta.
 
-**Faça sem perguntar** tudo o que é local e reversível:
-- ler arquivos, rodar testes e scripts, instalar o que está no requirements;
-- criar e editar arquivos do projeto;
-- `git add`, `commit`, `tag`, `branch` e `push` normal para o repositório já aprovado;
-- baixar dados públicos para `data/raw/`.
+**Teste antes de perguntar.** Só pergunte se a ação cair em pelo menos um destes casos:
+1. **Perda sem volta:** apaga ou sobrescreve algo que não está no git e não pode ser recriado rodando um comando de novo. Exemplos: `data/archive/`, que guarda previsões que a fonte não devolve depois, e edições do usuário ainda não commitadas.
+2. **Efeito fora do PC:** publica algo (Netlify, Telegram, e-mail), gasta dinheiro, cria, apaga ou torna público um repositório, reescreve histórico já enviado (`push --force`, `rebase` de branch publicada), ou lê, grava ou exibe segredos (`.env`, tokens).
+3. **Muda o plano:** altera uma decisão do PLANO_MESTRE, um critério de aceite, um princípio deste arquivo ou um teste existente.
+4. **Fora da pasta:** altera arquivos fora de `porto_maua_hydro/`.
 
-Entre duas opções técnicas equivalentes, escolha a mais simples e reversível, anote no STATUS.md e siga.
+**Todo o resto você decide e faz.** Isso inclui:
+- apagar o que dá para recriar: cache, respostas vazias ou "sem dados", saídas de script, pastas temporárias. Deixe o motivo no commit ou no STATUS;
+- escolher nomes, pastas, formatos, organização, parâmetros de coleta e bibliotecas permitidas;
+- refazer uma coleta, corrigir um bug, desfazer um commit seu que ainda não foi enviado;
+- `git add`, `commit`, `tag`, `branch` e `push` normal.
 
-**Pare e pergunte** antes das ações abaixo. Comece a mensagem com `RISCO:` e explique em uma frase o que pode dar errado.
-- Apagar ou sobrescrever arquivos que não estão commitados, ou qualquer coisa em `data/raw/`.
-- `git push --force`, `reset --hard`, `clean`, `rebase`, ou reescrever histórico.
-- Apagar branch ou tag.
-- Criar ou apagar repositório, ou torná-lo público.
-- Ler, gravar ou exibir segredos, tokens ou `.env`.
-- Publicar qualquer coisa (Netlify, Telegram, e-mail) ou gastar dinheiro.
-- Mudar uma decisão do plano, um critério de aceite ou um teste.
-- Rodar comandos que alterem arquivos fora da pasta `porto_maua_hydro/`.
+Na dúvida entre opções, escolha a mais simples e reversível, anote uma linha no STATUS.md ("Decidi X porque Y") e siga.
+
+**Não trave esperando resposta.** Se uma ação cair no teste acima, não a faça. Siga com o resto do bloco e junte as perguntas `RISCO:` numa mensagem só, no fim. Pergunte no meio só se nada mais puder avançar sem a resposta.
 
 ## Como fazer perguntas ao usuário
 
