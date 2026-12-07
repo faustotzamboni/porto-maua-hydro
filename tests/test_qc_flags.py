@@ -1,0 +1,58 @@
+import numpy as np
+import pandas as pd
+
+from src.qc import flags
+
+
+def _idx(n, freq="1h"):
+    return pd.date_range("2024-05-01", periods=n, freq=freq, tz="UTC")
+
+
+def test_isolated_spike_flagged_but_real_rise_is_not():
+    v = pd.Series([300, 301, 380, 302, 303, 310, 340, 370, 400, 430], dtype=float)
+    spikes = flags.isolated_spikes(v, threshold=25)
+    assert spikes.tolist() == [False, False, True] + [False] * 7
+
+
+def test_out_of_range():
+    v = pd.Series([50, 150, 4000, np.nan])
+    assert flags.out_of_range(v, 100, 3000).tolist() == [True, False, True, False]
+
+
+def test_flat_run_longer_than_12h():
+    idx = _idx(30)
+    v = pd.Series([200.0] * 14 + list(range(201, 217)))
+    flagged = flags.flat_runs(v, idx, min_hours=12)
+    assert flagged[:14].all() and not flagged[14:].any()
+
+
+def test_flat_run_of_12h_exactly_is_not_flagged():
+    idx = _idx(20)
+    v = pd.Series([200.0] * 13 + list(range(201, 208)))
+    assert not flags.flat_runs(v, idx, min_hours=12).any()
+
+
+def test_datum_step_persistent_jump():
+    v = pd.Series([300.0] * 10 + [380.0] * 10)
+    steps = flags.datum_steps(v, jump=50, persist_steps=6, persist_shift=40)
+    assert steps.tolist() == [False] * 10 + [True] + [False] * 9
+
+
+def test_fill_short_gap_when_falling_or_flat():
+    v = pd.Series([300, 298, np.nan, np.nan, 292, 290], dtype=float)
+    filled, mask = flags.fill_short_gaps(v, max_fill=2, max_rise=5)
+    assert mask.tolist() == [False, False, True, True, False, False]
+    assert filled[2] == 296 and filled[3] == 294
+
+
+def test_gap_in_rise_is_left_missing():
+    v = pd.Series([300, 320, np.nan, np.nan, 380, 400], dtype=float)
+    filled, mask = flags.fill_short_gaps(v, max_fill=2, max_rise=5)
+    assert not mask.any()
+    assert filled.isna().sum() == 2
+
+
+def test_long_gap_is_left_missing():
+    v = pd.Series([300, np.nan, np.nan, np.nan, 300], dtype=float)
+    filled, mask = flags.fill_short_gaps(v, max_fill=2, max_rise=5)
+    assert not mask.any()
