@@ -52,7 +52,9 @@ def gauges_in_basin() -> pd.DataFrame:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--download", action="store_true", help="baixa as séries mensais (rota legada)")
+    parser.add_argument("--shard", default="0/1", help="i/n: baixa só os postos de posição i, i+n, ... (processos em paralelo)")
     args = parser.parse_args()
+    shard, shards = (int(x) for x in args.shard.split("/"))
     gauges = gauges_in_basin()
     GAUGES_CSV.parent.mkdir(parents=True, exist_ok=True)
     gauges.to_csv(GAUGES_CSV, index=False)
@@ -62,6 +64,8 @@ def main() -> int:
         return 0
     # Acima da Foz a afluência já vem medida pelo ONS; os pluviômetros servem para conferir a grade na área incremental.
     chosen = gauges[(gauges.telemetrica == "1") & (gauges.operando == "1") & (gauges.zona != "acima_foz")]
+    print(f"a baixar: {len(chosen)} postos; esta fatia: {len(chosen.iloc[shard::shards])}", flush=True)
+    chosen = chosen.iloc[shard::shards]
     errors = 0
     for row in chosen.itertuples():
         start = max(FIRST_MONTH, row.telemetria_inicio or FIRST_MONTH)
