@@ -1,1 +1,1 @@
-"""Modelos determinísticos de chuva-vazão e propagação."""
+"""Baselines e modelos novos. O modelo físico antigo está em legacy/models/."""
