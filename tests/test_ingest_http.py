@@ -57,6 +57,17 @@ def test_gives_up_after_retries():
     assert len(calls) == 3
 
 
+def test_post_sends_body_and_content_type():
+    seen = []
+
+    def opener(request, timeout):
+        seen.append((request.get_method(), request.data, request.get_header("Content-type")))
+        return _Response(b"ok")
+
+    http.fetch("https://g.test/1", opener=opener, sleep=lambda s: None, min_interval=0, data=b"a=1")
+    assert seen == [("POST", b"a=1", "text/plain")]
+
+
 def test_cache_skips_network(tmp_path, monkeypatch):
     target = tmp_path / "x.bin"
     target.write_bytes(b"cached")

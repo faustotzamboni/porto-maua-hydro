@@ -51,14 +51,19 @@ def fetch(
     min_interval: float = MIN_INTERVAL_S,
     opener=urlopen,
     sleep=time.sleep,
+    data: bytes | None = None,
+    content_type: str = "text/plain",
 ) -> bytes:
-    """Baixa ``url``. Erros 4xx que não sejam 408/429 não são repetidos."""
+    """Baixa ``url`` (POST se ``data`` vier). Erros 4xx que não sejam 408/429 não são repetidos."""
     host = urlparse(url).netloc
+    headers = {"User-Agent": USER_AGENT}
+    if data is not None:
+        headers["Content-Type"] = content_type
     last_error: Exception | None = None
     for attempt in range(retries + 1):
         _wait_turn(host, min_interval, sleep=sleep)
         try:
-            with opener(Request(url, headers={"User-Agent": USER_AGENT}), timeout=timeout) as response:
+            with opener(Request(url, data=data, headers=headers), timeout=timeout) as response:
                 return response.read()
         except HTTPError as error:
             last_error = error

@@ -236,6 +236,29 @@ def travel_checks() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def sgb_check() -> pd.DataFrame:
+    """Gráfico do SGB (epoch em UTC verdadeiro) contra a ANA convertida, por dia: fração de leituras idênticas."""
+    from src.ingest import sgb
+
+    files = sorted(sgb.RAW_DIR.glob("porto_maua_grafico_*.js"))
+    if not files:
+        return pd.DataFrame()
+    s = sgb.stage_series(files[-1].read_text(encoding="utf-8"))
+    native = pd.read_parquet(SERIES_DIR / "ana_74720000_nativo.parquet", columns=["time_utc", "nivel_cm"])
+    native = native.set_index("time_utc").nivel_cm
+    out = {}
+    for shift in (-1, 0, 1):
+        shifted = native.copy()
+        shifted.index = shifted.index + pd.Timedelta(hours=shift)
+        j = pd.concat({"sgb": s, "ana": shifted}, axis=1, join="inner").dropna()
+        out[f"idênticas, ANA {shift:+d} h"] = (j.sgb == j.ana).groupby(j.index.date).mean().round(2)
+        if shift == 0:
+            out["leituras"] = j.groupby(j.index.date).size()
+    table = pd.DataFrame(out)
+    table.index.name = "dia (UTC)"
+    return table.reset_index()[["dia (UTC)", "leituras", "idênticas, ANA -1 h", "idênticas, ANA +0 h", "idênticas, ANA +1 h"]]
+
+
 def run() -> str:
     a = ana_vs_era5()
     o, base = ons_first_hour()
@@ -243,6 +266,7 @@ def run() -> str:
     i = irai_lags()
     t = dst_transitions()
     c = travel_checks()
+    g = sgb_check()
     defective = int((o["hora 01:00"] != "normal").sum())
     rate = base["defeituosos"] / base["dias"]
     lines = [
@@ -261,7 +285,8 @@ def run() -> str:
         "Cadeia de evidências: (1) a ANA está no relógio de Brasília, não em UTC; (2) o ONS tem a assinatura do horário de verão",
         f"(hora 01:00 defeituosa em {defective} de {len(o)} dias de entrada, contra {rate:.1%} dos dias comuns); (3) dentro do horário",
         "de verão a ANA fica 1 h atrás do ONS na Foz e até Iraí, enquanto Foz -> Iraí só com ANA não muda. Logo a ANA não muda de",
-        "relógio. As falhas da ANA nas noites de transição (seção 4) são registros perdidos, não hora civil.",
+        "relógio. As falhas da ANA nas noites de transição (seção 4) são registros perdidos, não hora civil. (4) Nos dias recentes",
+        "em que o SGB mostra o mesmo sensor, a cota com epoch UTC do SGB é idêntica à da ANA convertida com UTC-3 (seção 6).",
         "",
         "## 1. ANA contra ERA5 (UTC)",
         "",
@@ -306,6 +331,16 @@ def run() -> str:
         "dez/2018-fev/2019 e correlação fraca.",
         "",
         md_table(c),
+        "",
+        "## 6. Âncora absoluta recente: gráfico do SGB",
+        "",
+        "O gráfico de Porto Mauá no SACE do SGB (`python -m src.ingest.sgb`, arquivo bruto mais recente em `data/raw/sgb/`) traz",
+        "a cota com epoch em UTC verdadeiro. Fração de leituras idênticas à série da ANA convertida com UTC-3, deslocada de -1, 0 e",
+        "+1 h. Nos dias em que o SGB mostra o mesmo sensor da ANA, 100% das leituras batem com deslocamento 0. Nos outros dias nenhum",
+        "deslocamento bate em todas as leituras (o gráfico do SGB tem dois sensores: WEB, que vem da ANA, e DIR, via GOES; a",
+        "coincidência parcial com +1 h nesses dias fica para conferir quando o SGB entrar como fonte).",
+        "",
+        md_table(g) if len(g) else "Sem arquivo do SGB.",
         "",
     ]
     text = "\n".join(lines)

@@ -13,7 +13,8 @@ Gerado por `python -m src.qc.timezone_check`.
 Cadeia de evidências: (1) a ANA está no relógio de Brasília, não em UTC; (2) o ONS tem a assinatura do horário de verão
 (hora 01:00 defeituosa em 6 de 7 dias de entrada, contra 0.9% dos dias comuns); (3) dentro do horário
 de verão a ANA fica 1 h atrás do ONS na Foz e até Iraí, enquanto Foz -> Iraí só com ANA não muda. Logo a ANA não muda de
-relógio. As falhas da ANA nas noites de transição (seção 4) são registros perdidos, não hora civil.
+relógio. As falhas da ANA nas noites de transição (seção 4) são registros perdidos, não hora civil. (4) Nos dias recentes
+em que o SGB mostra o mesmo sensor, a cota com epoch UTC do SGB é idêntica à da ANA convertida com UTC-3 (seção 6).
 
 ## 1. ANA contra ERA5 (UTC)
 
@@ -23,11 +24,11 @@ Chuva horária dos postos (soma em (H-1, H] no relógio da ANA), meses de mar a 
 
 | posto | horas | lag_pico_h | r_0h | r_1h | r_2h | r_3h | r_4h | r_5h | r_6h |
 |---|---|---|---|---|---|---|---|---|---|
-| 74720000 | 40840 | 3 | 0.241 | 0.283 | 0.329 | 0.375 | 0.37 | 0.332 | 0.307 |
-| 74329000 | 44427 | 4 | 0.229 | 0.27 | 0.321 | 0.354 | 0.369 | 0.338 | 0.3 |
-| 74500000 | 41773 | 3 | 0.248 | 0.301 | 0.361 | 0.395 | 0.394 | 0.379 | 0.351 |
-| 74100000 | 109225 | 4 | 0.247 | 0.288 | 0.331 | 0.372 | 0.393 | 0.386 | 0.35 |
-| 73960000 | 56531 | 4 | 0.23 | 0.268 | 0.298 | 0.342 | 0.373 | 0.369 | 0.334 |
+| 74720000 | 40840 | 3 | 0.253 | 0.295 | 0.335 | 0.369 | 0.364 | 0.335 | 0.303 |
+| 74329000 | 44427 | 4 | 0.252 | 0.295 | 0.343 | 0.375 | 0.386 | 0.351 | 0.31 |
+| 74500000 | 41773 | 3 | 0.267 | 0.316 | 0.366 | 0.39 | 0.382 | 0.359 | 0.33 |
+| 74100000 | 109225 | 4 | 0.267 | 0.31 | 0.34 | 0.365 | 0.374 | 0.36 | 0.325 |
+| 73960000 | 56531 | 4 | 0.224 | 0.263 | 0.304 | 0.348 | 0.369 | 0.359 | 0.324 |
 
 ## 2. Assinatura do horário de verão no ONS
 
@@ -106,3 +107,42 @@ dez/2018-fev/2019 e correlação fraca.
 | Itapiranga -> Porto Mauá (ANA x ANA) | horário de verão | 21 | 20.7 | 0.226 |
 | Foz ONS -> Itapiranga ANA | fora | 14 | 14 | 0.444 |
 | Foz ONS -> Itapiranga ANA | horário de verão | 14 | 13.8 | 0.521 |
+
+## 6. Âncora absoluta recente: gráfico do SGB
+
+O gráfico de Porto Mauá no SACE do SGB (`python -m src.ingest.sgb`, arquivo bruto mais recente em `data/raw/sgb/`) traz
+a cota com epoch em UTC verdadeiro. Fração de leituras idênticas à série da ANA convertida com UTC-3, deslocada de -1, 0 e
++1 h. Nos dias em que o SGB mostra o mesmo sensor da ANA, 100% das leituras batem com deslocamento 0. Nos outros dias nenhum
+deslocamento bate em todas as leituras (o gráfico do SGB tem dois sensores: WEB, que vem da ANA, e DIR, via GOES; a
+coincidência parcial com +1 h nesses dias fica para conferir quando o SGB entrar como fonte).
+
+| dia (UTC) | leituras | idênticas, ANA -1 h | idênticas, ANA +0 h | idênticas, ANA +1 h |
+|---|---|---|---|---|
+| 2026-11-07 | 60 | 0 | 0 | 0.02 |
+| 2026-11-08 | 69 | 0 | 0.03 | 0.13 |
+| 2026-11-09 | 69 | 0.01 | 0.01 | 0.41 |
+| 2026-11-10 | 66 | 0 | 0 | 0.17 |
+| 2026-11-11 | 69 | 0 | 0 | 0.13 |
+| 2026-11-12 | 63 | 0.13 | 0.21 | 0.7 |
+| 2026-11-13 | 63 | 0.15 | 0.19 | 0.73 |
+| 2026-11-14 | 66 | 0.13 | 0.24 | 0.68 |
+| 2026-11-15 | 63 | 0 | 0 | 0.29 |
+| 2026-11-16 | 69 | 0 | 0 | 0 |
+| 2026-11-17 | 69 | 0.01 | 0.03 | 0.2 |
+| 2026-11-18 | 69 | 0.02 | 0.01 | 0.3 |
+| 2026-11-19 | 63 | 0.03 | 0.02 | 0.48 |
+| 2026-11-20 | 69 | 0.01 | 0.07 | 0.39 |
+| 2026-11-21 | 69 | 0.01 | 0.06 | 0.46 |
+| 2026-11-22 | 69 | 0.19 | 0.25 | 0.42 |
+| 2026-11-23 | 48 | 0 | 0 | 0 |
+| 2026-11-27 | 92 | 0 | 1 | 0 |
+| 2026-11-28 | 92 | 0.1 | 1 | 0.1 |
+| 2026-11-29 | 96 | 0.14 | 1 | 0.14 |
+| 2026-11-30 | 92 | 0 | 1 | 0 |
+| 2026-12-01 | 96 | 0.12 | 1 | 0.09 |
+| 2026-12-02 | 96 | 0.13 | 1 | 0.16 |
+| 2026-12-03 | 92 | 0.22 | 1 | 0.22 |
+| 2026-12-04 | 96 | 0.1 | 1 | 0.1 |
+| 2026-12-05 | 96 | 0.11 | 1 | 0.11 |
+| 2026-12-06 | 96 | 0.17 | 1 | 0.17 |
+| 2026-12-07 | 3 |  | 1 | 0 |
