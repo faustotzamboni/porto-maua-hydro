@@ -1,0 +1,28 @@
+# Calibração no próprio evento 26/04/2024–16/05/2024.
+# NSE e KGE abaixo não são validação fora da amostra.
+# Não reajustar a, b, h0 nem tributary_peak_factor nesta cheia de novembro:
+# o fator 1,82 alonga o pico dos afluentes para fora da faixa de 24–36 h
+# e a curva-chave não veio de medições de vazão em Porto Mauá.
+# reach_*_m é a reta entre as estações vezes 1,5. Não é talvegue levantado.
+# channel_slope é um valor único para os 260 km.
+rating_a: 356.689591
+rating_b: 1.586085
+rating_h0_cm: 62.831
+manning_n: 0.057925
+tributary_peak_factor: 1.823939
+curve_number: 71.154
+k_recession_per_hour: 0.014017
+turbine_m3s: 2100.0
+foz_drainage_km2: 53000.0
+bed_width_m: 500.0
+channel_slope: 0.00025
+reach_foz_itapiranga_m: 100000.0
+reach_itapiranga_porto_maua_m: 160000.0
+shutdown_cm: 800.0
+prealert_cm: 720.0
+nse_calibration: 0.9053
+kge_calibration: 0.9353
+mae_cm: 77.87
+peak_delta_cm: 1.89
+peak_delta_hours: -2.0
+constraints_met: true

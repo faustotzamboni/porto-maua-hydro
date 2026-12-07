@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porto Mauá — previsão da balsa</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", sans-serif; background: #121418; color: #e8eaed; }
+  header, main, footer { padding: 1rem 1.1rem; }
+  header h1 { font-size: 1.25rem; line-height: 1.35; margin: 0; }
+  .card { border-radius: 14px; padding: 1.1rem; margin: 0 0 1rem; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .metric { background: #1c2128; border-radius: 12px; padding: 0.8rem; }
+  .metric span { display: block; color: #9aa0a6; font-size: 0.78rem; }
+  .metric strong { font-size: 1.15rem; }
+  table { width: 100%; border-collapse: collapse; background: #1c2128; border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 0.65rem 0.7rem; border-bottom: 1px solid #2a313a; font-size: 0.92rem; }
+  img { width: 100%; height: auto; border-radius: 12px; background: #0e1116; }
+  footer { color: #b0b6bd; font-size: 0.82rem; line-height: 1.45; }
+  h2 { font-size: 1rem; margin: 1.2rem 0 0.5rem; }
+  @media (min-width: 800px) {
+    main { max-width: 980px; margin: 0 auto; }
+    header, footer { max-width: 980px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monitor e Previsão Hidrológica do Rio Uruguai — Porto Mauá (RS) / Alba Posse (Misiones)</h1>
+</header>
+<main>
+  <section class="card" style="background:#9b1c1c">
+    <strong>TRAVESSIA INVIÁVEL - Balsa paralisada ou risco iminente</strong>
+    <p style="margin:0.4rem 0 0">Chance de ainda estar acima de 8,00 m em 48 h: 100%</p>
+    <p style="margin:0.2rem 0 0">Simulação sem ajuste: +17 cm em relação à régua. O ajuste de 6 h some ao longo do primeiro dia.</p>
+  </section>
+  <section class="metrics">
+    <div class="metric"><span>Cota atual</span><strong>904 cm (9.04 m)</strong></div>
+    <div class="metric"><span>Variação</span><strong>-3.3 cm/h</strong></div>
+    <div class="metric"><span>Defluência Foz do Chapecó</span><strong>9687 m³/s</strong></div>
+    <div class="metric"><span>Última medição ANA/SGB</span><strong>09/11/2026 09:30</strong></div>
+  </section>
+  <h2>Projeção</h2>
+  <table>
+    <thead><tr><th>Horizonte</th><th>Mediana</th><th>P10–P90</th><th>P(ainda acima)</th><th>P(já cruzou)</th></tr></thead>
+    <tbody>
+    <tr><td>+12 h</td><td>871 cm</td><td>871–871 cm</td><td>100%</td><td>100%</td></tr>
+<tr><td>+24 h</td><td>870 cm</td><td>869–871 cm</td><td>100%</td><td>100%</td></tr>
+<tr><td>+48 h</td><td>870 cm</td><td>865–876 cm</td><td>100%</td><td>100%</td></tr>
+<tr><td>+72 h</td><td>871 cm</td><td>865–877 cm</td><td>100%</td><td>100%</td></tr>
+<tr><td>+120 h</td><td>877 cm</td><td>865–878 cm</td><td>100%</td><td>100%</td></tr>
+    </tbody>
+  </table>
+  <h2>Gráfico</h2>
+  <a href="latest_forecast.png" target="_blank" rel="noopener"><img src="latest_forecast.png" alt="Previsão de 120 horas da cota em Porto Mauá"></a>
+  <h2>Auditoria</h2>
+  <p>Maio de 2024 é o período em que a curva-chave e o tempo de pico foram ajustados. Em setembro de 2026, com a vazão da Foz observada, o pico saiu 110 cm baixo e 10 h atrasado. Acurácia medida neste livro: Erro médio em 24h = ±37 cm | Erro médio em 48h = ±45 cm | Erro médio em 72h = ±138 cm (Base: 9 previsões auditadas).</p>
+</main>
+<footer>
+  <p>Projeto e Desenvolvimento: Fausto Thomas Zamboni</p>
+  <p>Contato: </p>
+  <p>Aviso Legal: Modelo experimental independente para suporte à decisão pessoal de travessia. O autor não possui graduação na área de engenharia de recursos hídricos ou hidrologia. As informações não substituem os alertas e medições oficiais da Defesa Civil, Capitania dos Portos e das administrações portuárias locais.</p>
+</footer>
+</body>
+</html>

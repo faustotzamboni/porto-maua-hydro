@@ -1,0 +1,264 @@
+# Catálogo empírico do trecho UHE Foz do Chapecó → Porto Mauá
+# Fonte ANA: HidroInventario em 2026-11-05
+#   https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/HidroInventario
+# Fonte ONS: DADOS_HIDROLOGICOS_HO_2026_11.csv
+#   id e nome foram lidos do arquivo, não de uma tabela secundária.
+# Áreas, coordenadas e flags são as do inventário. Não foram recalculadas.
+# telemetric=false significa TipoEstacaoTelemetrica=0. Não é uma prova de que
+# outra rede (INMET, CEMADEN, operador) não meça o mesmo rio.
+
+retrieved_at: 2026-11-05
+
+rejected:
+  - code: "75780000"
+    name: PASSO SÃO BORJA
+    river: RIO URUGUAI
+    municipality: SÃO BORJA
+    operating: true
+    telemetric: true
+    reason: >
+      O plano citava este código como exemplo para Porto Mauá. O HidroInventario,
+      consultado em 05/11/2026, devolve PASSO SÃO BORJA. O boletim SGB/SACE
+      de 03/09/2026 e 04/09/2026 traz a mesma identificação.
+
+ons_reservoirs:
+  - id_reservatorio: RIUHFC
+    name: FOZ CHAPECO
+    plant_code: "103"
+    basin: URUGUAI
+    type_as_published: Fio dagua
+    step_hours_observed: 1
+    sample_last: 2026-11-05 15:00:00
+    ana_stations:
+      - "74040080"
+      - "74050000"
+  - id_reservatorio: RIITÁ
+    name: ITÁ
+    name_raw_has_trailing_spaces: true
+    id_raw_has_trailing_space: true
+    plant_code: "92"
+    basin: URUGUAI
+    type_as_published: Fio dagua
+    step_hours_observed: 1
+    sample_last: 2026-11-05 15:00:00
+    note: >
+      Itá está a montante de Foz do Chapecó. Entra no catálogo como controle
+      de afluência do trecho, não como seção interna dele.
+    ana_station: "73200080"
+
+stations:
+  - code: "73200080"
+    name: UHE ITÁ BARRAMENTO
+    river: RIO URUGUAI
+    role: reservatorio_montante
+    municipality: ITÁ
+    latitude: -27.2764
+    longitude: -52.3772
+    drainage_km2: 44100
+    operating: true
+    telemetric: true
+    telemetry_since: 2000-07-01
+    operator: CONS.ITÁ
+  - code: "73200000"
+    name: ITÁ
+    river: RIO URUGUAI
+    role: serie_encerrada
+    operating: false
+    telemetric: false
+    scale_until: 1998-03-01
+    note: Estação convencional anterior à barragem. Não usar como telemetria atual.
+  - code: "73960000"
+    name: BARRA DO CHAPECÓ AUX.
+    river: RIO CHAPECÓ
+    role: afluente
+    municipality: SÃO CARLOS
+    latitude: -27.0419
+    longitude: -52.9544
+    drainage_km2: 8240
+    operating: true
+    telemetric: true
+    telemetry_since: 2015-09-01
+    operator: SGB-CPRM
+  - code: "73970000"
+    name: BARRA DO CHAPECÓ
+    river: RIO CHAPECÓ
+    role: serie_encerrada
+    operating: false
+    telemetric: false
+    scale_until: 1978-02-01
+  - code: "74040080"
+    name: UHE FOZ DO CHAPECÓ BARRAMENTO
+    river: RIO URUGUAI
+    role: limite_montante
+    municipality: ALPESTRE
+    latitude: -27.14
+    longitude: -53.0433
+    drainage_km2: 53000
+    operating: true
+    telemetric: true
+    telemetry_since: 2010-08-01
+    operator: FOZ DO CHAPECÓ
+  - code: "74050000"
+    name: UHE FOZ DO CHAPECÓ JUSANTE
+    river: RIO URUGUAI
+    role: limite_montante
+    municipality: PALMITOS
+    latitude: -27.1581
+    longitude: -53.0736
+    drainage_km2: 61600
+    operating: true
+    telemetric: true
+    telemetry_since: 2009-10-01
+    operator: FOZ DO CHAPECÓ
+  - code: "74100000"
+    name: IRAÍ
+    river: RIO URUGUAI
+    role: calha
+    municipality: IRAÍ
+    latitude: -27.1756
+    longitude: -53.2297
+    drainage_km2: 61900
+    operating: true
+    telemetric: true
+    telemetry_since: 1996-03-01
+    operator: SGB-CPRM
+  - code: "74270000"
+    name: PASSO RIO DA VÁRZEA
+    river: RIO DA VÁRZEA
+    role: afluente
+    municipality: FREDERICO WESTPHALE
+    latitude: -27.2786
+    longitude: -53.3203
+    drainage_km2: 5340
+    operating: true
+    telemetric: false
+    operator: SGB-CPRM
+    note: Inventário marca escala ativa e telemetria ausente. Município veio truncado como FREDERICO WESTPHALE.
+  - code: "74329000"
+    name: ITAPIRANGA
+    river: RIO URUGUAI
+    role: calha
+    municipality: ITAPIRANGA
+    latitude: -27.1717
+    longitude: -53.7097
+    drainage_km2: 72300
+    operating: true
+    telemetric: true
+    telemetry_since: 2016-06-01
+    operator: SGB-CPRM
+  - code: "74424500"
+    name: RAIGÃO ALTO
+    river: RIO PEPERI GUAÇU
+    role: afluente
+    municipality: TUNAPOLIS
+    latitude: -26.9333
+    longitude: -53.7061
+    drainage_km2: 2090
+    operating: true
+    telemetric: false
+    operator: SGB-CPRM
+    note: Grafia oficial no inventário é PEPERI, não PEPIRI. Não é a estação de foz.
+  - code: "74430000"
+    name: BARRA PEPERI-GUAÇU
+    river: RIO PEPERI GUAÇU
+    role: serie_encerrada
+    operating: false
+    telemetric: false
+    scale_until: 2012-12-01
+  - code: "74370000"
+    name: PALMITINHO
+    river: RIO GUARITA
+    role: afluente
+    municipality: TENENTE PORTELA
+    latitude: -27.3328
+    longitude: -53.6444
+    drainage_km2: 2020
+    operating: true
+    telemetric: false
+    operator: SGB-CPRM
+  - code: "74470000"
+    name: TRÊS PASSOS
+    river: RIO TURVO
+    role: afluente
+    municipality: TRÊS PASSOS
+    latitude: -27.3922
+    longitude: -53.8808
+    drainage_km2: 1540
+    operating: true
+    telemetric: false
+    operator: SGB-CPRM
+  - code: "74500000"
+    name: ALTO URUGUAI
+    river: RIO URUGUAI
+    role: calha
+    municipality: TIRADENTES DO SUL
+    latitude: -27.3019
+    longitude: -54.1397
+    drainage_km2: 82300
+    operating: true
+    telemetric: true
+    telemetry_since: 1992-09-01
+    operator: SGB-CPRM
+  - code: "74432000"
+    name: EL SOBERBIO
+    river: RIO URUGUAI
+    role: margem_argentina
+    municipality: ARGENTINA
+    latitude: -27.2994
+    longitude: -54.1925
+    drainage_km2: 83400
+    operating: true
+    telemetric: false
+    operator: ARGENTINA
+  - code: "74720000"
+    name: PORTO MAUÁ
+    river: RIO URUGUAI
+    role: alvo
+    municipality: PORTO MAUÁ
+    latitude: -27.5781
+    longitude: -54.6831
+    altitude_m: 100
+    drainage_km2: 90700
+    operating: true
+    telemetric: true
+    telemetry_since: 2018-12-01
+    scale_since: 2018-12-01
+    discharge_since: 2019-03-01
+    operator: SGB-CPRM
+    note: >
+      Em 05/11/2026 a série legada devolveu 731 registros, todos com cota e
+      nenhum com vazão, de 29/10/2026 00:00 a 05/11/2026 15:30. Passo mediano
+      de 0,25 h. Última cota lida: 601 cm. O serviço não declara fuso; a idade
+      contra o relógio local foi de 0,34 h. Nenhuma estação de nome Alba Posse
+      apareceu na busca nmEst=ALBA.
+  - code: "74770000"
+    name: SÍTIO PANAMBI
+    river: RIO URUGUAI
+    role: serie_encerrada
+    operating: false
+    telemetric: false
+    scale_until: 2012-12-01
+  - code: "74800000"
+    name: PORTO LUCENA
+    river: RIO URUGUAI
+    role: jusante_proximo
+    municipality: PORTO LUCENA
+    latitude: -27.8525
+    longitude: -55.0256
+    drainage_km2: 95200
+    operating: true
+    telemetric: true
+    telemetry_since: 2004-06-01
+    operator: SGB-CPRM
+  - code: "74830000"
+    name: SAN JAVIER (DNCPVN-564)
+    river: RIO URUGUAI
+    role: jusante
+    latitude: -27.8833
+    longitude: -55.1333
+    drainage_km2: 96900
+    operating: true
+    telemetric: true
+    telemetry_since: 1999-11-01
+    operator: ARGENTINA
+    note: A jusante de Porto Lucena, portanto a jusante da balsa.
