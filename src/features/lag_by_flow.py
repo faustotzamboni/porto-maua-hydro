@@ -47,7 +47,7 @@ def _hourly(name: str, column: str) -> pd.Series:
 
 
 def window_lags(up: pd.Series, down: pd.Series, min_std: float) -> pd.DataFrame:
-    frame = pd.concat({"up": up, "down": down}, axis=1)
+    frame = pd.concat({"up": up, "down": down}, axis=1, sort=True)
     frame = frame.asfreq("1h")
     dup = frame.up.diff(DIFF_H)
     ddown = frame.down.diff(DIFF_H)
@@ -66,7 +66,7 @@ def window_lags(up: pd.Series, down: pd.Series, min_std: float) -> pd.DataFrame:
         for lag in range(0, MAX_LAG_H + 1):
             d = d_full.shift(-lag)[t0:t1]
             ok = u.notna() & d.notna()
-            if ok.sum() < 0.8 * len(u):
+            if ok.sum() < 0.8 * len(u) or d[ok].std() == 0:
                 continue
             r = np.corrcoef(u[ok], d[ok])[0, 1]
             if r > best_r:
@@ -138,6 +138,15 @@ def run() -> pd.DataFrame:
         "## Por faixa",
         "",
         md_table(summary),
+        "",
+        "## Leitura",
+        "",
+        "- O atraso cai com a vazão em todos os postos e se estabiliza a partir de ~500 cm em Porto Mauá. A faixa >= 900 cm tem",
+        "  poucas janelas (3 a 10): use o valor de 700-900 cm como referência para cheias até haver mais eventos.",
+        "- Itá chega quase junto com a Foz do Chapecó porque o reservatório da Foz, entre os dois, regula o sinal de Itá; as janelas",
+        "  aceitas para Itá são as em que as duas usinas variam juntas. Para previsão, a Foz é o sinal útil do trecho regulado.",
+        "- Cotas abaixo de 300 cm (vazão ~900 m³/s) misturam a operação de ponta das usinas com a propagação; o atraso ali é mais",
+        "  disperso e menos relevante para a decisão da balsa (paralisação em 800 cm).",
         "",
     ]
     REPORT.write_text("\n".join(lines), encoding="utf-8")
