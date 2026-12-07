@@ -40,12 +40,30 @@ def flat_runs(values: pd.Series, index: pd.DatetimeIndex, min_hours: float) -> p
 
 
 def datum_steps(values: pd.Series, jump: float, persist_steps: int, persist_shift: float) -> pd.Series:
-    """Salto de um passo maior que ``jump`` cujo nível novo persiste (mediana depois x antes)."""
-    d = values.diff()
-    before = values.shift(1).rolling(persist_steps, min_periods=max(2, persist_steps // 2)).median()
-    after = values[::-1].rolling(persist_steps, min_periods=max(2, persist_steps // 2)).median()[::-1]
+    """Salto entre dois valores válidos seguidos maior que ``jump`` cujo nível novo persiste
+    (mediana depois x antes). Registros vazios no meio não escondem o salto."""
+    v = values.dropna()
+    d = v.diff()
+    before = v.shift(1).rolling(persist_steps, min_periods=max(2, persist_steps // 2)).median()
+    after = v[::-1].rolling(persist_steps, min_periods=max(2, persist_steps // 2)).median()[::-1]
     shift = after - before
-    return (d.abs() > jump) & (shift.abs() > persist_shift) & (np.sign(shift) == np.sign(d))
+    hit = (d.abs() > jump) & (shift.abs() > persist_shift) & (np.sign(shift) == np.sign(d))
+    out = pd.Series(False, index=values.index)
+    out.loc[v.index] = hit.to_numpy()
+    return out
+
+
+def oscillation(values: pd.Series, amplitude: float, window: int = 6, min_flips: int = 2) -> pd.Series:
+    """Sensor oscilando: dentro de ``window`` registros, ao menos ``min_flips`` inversões de sentido
+    com saltos maiores que ``amplitude`` dos dois lados. O rio não sobe e desce assim em minutos."""
+    v = values.dropna()
+    d = v.diff()
+    big = d.abs() > amplitude
+    flip = big & big.shift(1, fill_value=False) & (np.sign(d) != np.sign(d.shift(1)))
+    count = flip.astype(int).rolling(window, center=True, min_periods=1).sum()
+    out = pd.Series(False, index=values.index)
+    out.loc[v.index] = (count >= min_flips).to_numpy()
+    return out
 
 
 def fill_short_gaps(values: pd.Series, max_fill: int, max_rise: float) -> tuple[pd.Series, pd.Series]:

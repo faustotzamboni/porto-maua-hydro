@@ -84,6 +84,43 @@ def test_ons_hour_ending_labels_follow_civil_time():
     assert utc[5].strftime("%d %H:%M") == "19 04:00"
 
 
+def test_datum_step_across_empty_records():
+    v = pd.Series([260.0] * 10 + [np.nan] * 5 + [180.0] * 10)
+    steps = flags.datum_steps(v, jump=50, persist_steps=6, persist_shift=40)
+    assert steps.tolist() == [False] * 15 + [True] + [False] * 9
+
+
+def test_oscillating_sensor_flagged_but_fast_rise_is_not():
+    noisy = pd.Series([428, 441, 489, 588, 526, 587, 523, 485, 545, 595, 523, 606], dtype=float)
+    assert flags.oscillation(noisy, amplitude=30).iloc[3:11].all()
+    rise = pd.Series([300, 340, 380, 420, 460, 500, 540, 545, 547], dtype=float)
+    assert not flags.oscillation(rise, amplitude=30).any()
+
+
+def test_drift_offset_follows_reference_and_stops_at_gap():
+    from src.qc.datum import drift_offsets
+
+    days = pd.date_range("2020-01-01", periods=40, freq="D")
+    ref = pd.Series(200.0, index=days)
+    hours = pd.date_range("2020-01-01 03:00", periods=40 * 24, freq="1h", tz="UTC")
+    stage = pd.Series(200.0, index=range(len(hours)))
+    stage[: 20 * 24] = 240.0
+    stage[20 * 24 : 20 * 24 + 8] = np.nan
+    off = drift_offsets(pd.Series(hours), stage, ref)
+    assert (off[: 19 * 24] == 40.0).all()
+    assert (off[21 * 24 :] == 0.0).all()
+
+
+def test_drift_below_threshold_is_not_corrected():
+    from src.qc.datum import drift_offsets
+
+    days = pd.date_range("2020-01-01", periods=30, freq="D")
+    hours = pd.date_range("2020-01-01 03:00", periods=30 * 24, freq="1h", tz="UTC")
+    stage = pd.Series(203.0, index=range(len(hours)))
+    off = drift_offsets(pd.Series(hours), stage, pd.Series(200.0, index=days))
+    assert (off == 0).all()
+
+
 def test_long_gap_is_left_missing():
     v = pd.Series([300, np.nan, np.nan, np.nan, 300], dtype=float)
     filled, mask = flags.fill_short_gaps(v, max_fill=2, max_rise=5)

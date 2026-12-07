@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 
 from src.ingest import ana, ons
-from src.qc import flags
+from src.qc import datum, flags
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "data" / "processed" / "series"
@@ -45,9 +45,15 @@ class StageQC:
     step_shift_cm: float = 40.0
     max_fill_h: int = 2
     max_rise_fill_cm: float = 5.0
+    oscillation_cm: float = 30.0
+    # mesmo valor por mais que isso: sensor travado (Porto Mauá, 2025-05-30..06-11: 279 h em 397 cm
+    # com a régua diária indo de 277 a 448 cm). Os trechos de 12-20 h à noite seguem só marcados.
+    frozen_hours: float = 72.0
 
 
 STAGE_QC: dict[str, StageQC] = {}
+# Estações com cota diária consistida no HidroWeb, usada para corrigir a deriva do sensor (src/qc/datum.py).
+DRIFT_REFERENCE = ("74720000",)
 
 
 def to_utc(naive: pd.Series, offset_h: int) -> pd.Series:
@@ -91,14 +97,19 @@ def ana_native(code: str, qc: StageQC) -> pd.DataFrame:
     df["fora_faixa"] = flags.out_of_range(stage, qc.low_cm, qc.high_cm)
     valid = stage.where(~df.fora_faixa)
     df["pico_isolado"] = flags.isolated_spikes(valid, qc.spike_cm)
+    df["oscilacao"] = flags.oscillation(valid.where(~df.pico_isolado), qc.oscillation_cm)
     df["parado"] = flags.flat_runs(valid, pd.DatetimeIndex(df.time_utc), qc.flat_hours)
-    df["degrau"] = flags.datum_steps(valid.where(~df.pico_isolado), qc.step_jump_cm, persist_steps=24, persist_shift=qc.step_shift_cm)
+    df["travado"] = flags.flat_runs(valid, pd.DatetimeIndex(df.time_utc), qc.frozen_hours)
+    clean = valid.where(~df.pico_isolado & ~df.oscilacao & ~df.travado)
+    df["degrau"] = flags.datum_steps(clean, qc.step_jump_cm, persist_steps=24, persist_shift=qc.step_shift_cm)
     df["chuva_invalida"] = df.chuva_mm.notna() & ((df.chuva_mm < 0) | (df.chuva_mm > 100))
     return df
 
 
-def ana_hourly(native: pd.DataFrame, qc: StageQC) -> pd.DataFrame:
-    usable = native.loc[~native.fora_faixa & ~native.pico_isolado & native.nivel_cm.notna(), ["time_utc", "nivel_cm"]]
+def ana_hourly(native: pd.DataFrame, qc: StageQC, daily_ref: pd.Series | None = None) -> pd.DataFrame:
+    """``daily_ref``: cota diária consistida (dia local) para corrigir a deriva do sensor."""
+    bad = native.fora_faixa | native.pico_isolado | native.oscilacao | native.travado
+    usable = native.loc[~bad & native.nivel_cm.notna(), ["time_utc", "nivel_cm"]]
     start = native.time_utc.min().ceil("1h")
     end = native.time_utc.max().floor("1h")
     grid = pd.DataFrame({"time_utc": pd.date_range(start, end, freq="1h")})
@@ -113,13 +124,20 @@ def ana_hourly(native: pd.DataFrame, qc: StageQC) -> pd.DataFrame:
     out.loc[use_near, "nivel_cm"] = near.nivel_cm[use_near]
     out.loc[use_near, "origem"] = "obs_vizinho"
 
+    out["nivel_cm_sem_correcao"] = out.nivel_cm
+    if daily_ref is not None:
+        out["correcao_cm"] = datum.drift_offsets(out.time_utc, out.nivel_cm, daily_ref)
+    else:
+        out["correcao_cm"] = 0.0
+    out["nivel_cm"] = out.nivel_cm - out.correcao_cm
+
     filled, mask = flags.fill_short_gaps(out.nivel_cm, qc.max_fill_h, qc.max_rise_fill_cm)
     out["nivel_cm"] = filled
     out.loc[mask, "origem"] = "interp"
 
     native_idx = native.set_index("time_utc")
     hour_key = native_idx.index.ceil("1h")
-    for col in ("fora_faixa", "pico_isolado", "parado", "degrau"):
+    for col in ("fora_faixa", "pico_isolado", "oscilacao", "parado", "travado", "degrau"):
         hit = native_idx[col].groupby(hour_key).any()
         out[col] = out.time_utc.map(hit).fillna(False).astype(bool)
     rain = native_idx.chuva_mm.where(~native_idx.chuva_invalida)
@@ -133,7 +151,7 @@ def ana_hourly(native: pd.DataFrame, qc: StageQC) -> pd.DataFrame:
 def process_ana(code: str) -> dict:
     qc = STAGE_QC.get(code, StageQC())
     native = ana_native(code, qc)
-    hourly = ana_hourly(native, qc)
+    hourly = ana_hourly(native, qc, consistent_daily(code) if code in DRIFT_REFERENCE else None)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     native.drop(columns=["arquivo"]).to_parquet(OUT_DIR / f"ana_{code}_nativo.parquet", index=False, compression="zstd")
     hourly.to_parquet(OUT_DIR / f"ana_{code}_horario.parquet", index=False, compression="zstd")
@@ -147,11 +165,23 @@ def process_ana(code: str) -> dict:
         "faltante": int((hourly.origem == "faltante").sum()),
         "fora_faixa": int(native.fora_faixa.sum()),
         "pico_isolado": int(native.pico_isolado.sum()),
+        "oscilacao": int(native.oscilacao.sum()),
         "parado_registros": int(native.parado.sum()),
+        "travado_registros": int(native.travado.sum()),
         "degrau": int(native.degrau.sum()),
         "duplicado_conflito": int(native.duplicado_conflito.sum()),
         "hora_ambigua": 0,
+        "horas_corrigidas": int((hourly.correcao_cm != 0).sum()),
     }
+
+
+def consistent_daily(code: str) -> pd.Series:
+    """Cota diária consistida (NivelConsistencia 2) do HidroWeb, indexada pelo dia local."""
+    from src.ingest.ana_hidroserie import daily
+
+    d = daily(code, "1")
+    d = d[d.NivelConsistencia == "2"].drop_duplicates("data", keep="last")
+    return d.set_index("data").valor
 
 
 ONS_COLUMNS = {
