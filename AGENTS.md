@@ -23,7 +23,7 @@ O plano está em `docs/PLANO_MESTRE.md` e o estado atual em `docs/STATUS.md`. Le
 - Se a tarefa exigir mudar uma decisão do plano, pare e pergunte. Não siga por conta própria.
 - Python 3.11+. pandas, numpy, pyarrow, lightgbm e scikit-learn são permitidos. Use parquet para séries.
 - **Custo zero.** Nenhum serviço pago sem o usuário pedir. O PC dele fica desligado a maior parte do tempo, e ele abre o projeto sem horário certo. O que precisa rodar sozinho vai para o GitHub Actions com estas regras:
-  - `ubuntu-latest`, no máximo a cada 3 h;
+  - `ubuntu-latest`, em geral a cada 3 h. Execuções extras em horário fixo são permitidas quando uma rodada de previsão teria menos de duas chances de ser arquivada;
   - job enxuto, só com as dependências da coleta e com cache;
   - cada execução recupera o que faltou desde a última que deu certo.
   Em repositório privado, mantenha o consumo abaixo de metade da cota grátis e registre o consumo no STATUS.md.
