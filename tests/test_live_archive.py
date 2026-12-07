@@ -60,6 +60,55 @@ def test_archive_skips_run_already_saved(tmp_path, monkeypatch):
     assert len(stored["sha256_response"]) == 64
 
 
+def _utc(*args):
+    return datetime(*args, tzinfo=timezone.utc)
+
+
+def test_archived_index_comes_from_log_without_files(tmp_path):
+    la.append_log(tmp_path, [{"source": "open-meteo:ecmwf_ifs025", "item": "ensemble", "reference_time": "2026-12-06T12:00:00Z",
+                              "available_at_utc": "", "status": "gravado", "rows": 1, "bytes": 1, "detail": ""}], _utc(2026, 12, 7))
+    assert la.archived_inits(tmp_path, "ecmwf_ifs025") == {_utc(2026, 12, 6, 12)}
+    assert la.archived_inits(tmp_path, "ncep_gefs025") == set()
+
+
+def test_missed_runs_are_logged_lost_once(tmp_path, monkeypatch):
+    now = _utc(2026, 12, 7, 18)
+    for init in ("2026-12-06T12:00:00Z", "2026-12-07T06:00:00Z"):
+        la.append_log(tmp_path, [{"source": "open-meteo:ecmwf_ifs025", "item": "ensemble", "reference_time": init,
+                                  "available_at_utc": "", "status": "gravado", "rows": 1, "bytes": 1, "detail": ""}], now)
+
+    def refuse(url, **k):
+        assert "run=2026-12-0" in url
+        raise la.FetchError(f"HTTP 400 em {url}")
+
+    monkeypatch.setattr(la, "fetch", refuse)
+    rows = la.recover_missed("ecmwf_ifs025", GRID, tmp_path, now, _utc(2026, 12, 7, 6))
+    assert [(r["reference_time"], r["status"]) for r in rows] == [("2026-12-06T18:00:00Z", "perdida"), ("2026-12-07T00:00:00Z", "perdida")]
+    la.append_log(tmp_path, rows, now)
+    assert la.recover_missed("ecmwf_ifs025", GRID, tmp_path, now, _utc(2026, 12, 7, 6)) == []
+
+
+def test_missed_run_is_recovered_when_source_serves_it(tmp_path, monkeypatch):
+    now = _utc(2026, 12, 7, 18)
+    la.append_log(tmp_path, [{"source": "open-meteo:ncep_gefs025", "item": "ensemble", "reference_time": "2026-12-07T00:00:00Z",
+                              "available_at_utc": "", "status": "gravado", "rows": 1, "bytes": 1, "detail": ""}], now)
+    monkeypatch.setattr(la, "fetch", lambda url, **k: _payload())
+    rows = la.recover_missed("ncep_gefs025", GRID, tmp_path, now, _utc(2026, 12, 7, 12))
+    assert [(r["reference_time"], r["status"]) for r in rows] == [("2026-12-07T06:00:00Z", "recuperado")]
+    assert la.archive_path(tmp_path, "ncep_gefs025", _utc(2026, 12, 7, 6)).exists()
+
+
+def test_old_gaps_are_lost_without_asking_the_source(tmp_path, monkeypatch):
+    now = _utc(2026, 12, 20)
+    la.append_log(tmp_path, [{"source": "open-meteo:ncep_gefs025", "item": "ensemble", "reference_time": "2026-12-07T00:00:00Z",
+                              "available_at_utc": "", "status": "gravado", "rows": 1, "bytes": 1, "detail": ""}], now)
+    calls = []
+    monkeypatch.setattr(la, "fetch", lambda url, **k: calls.append(url) or _payload())
+    rows = la.recover_missed("ncep_gefs025", GRID, tmp_path, now, _utc(2026, 12, 7, 18))
+    assert [r["status"] for r in rows] == ["perdida", "perdida"]
+    assert calls == []
+
+
 def test_run_logs_errors_without_raising(tmp_path, monkeypatch):
     monkeypatch.setattr(la, "GRID_CSV", tmp_path / "grid.csv")
     GRID.to_csv(tmp_path / "grid.csv", index=False)

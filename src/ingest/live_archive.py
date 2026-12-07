@@ -1,9 +1,18 @@
 """Arquivamento ao vivo das previsões de chuva por ensemble (Fase 1, tarefa 6).
 
-Roda de hora em hora (``.github/workflows/archive_live.yml``). Para cada modelo,
+Roda de 3 em 3 h (``.github/workflows/archive_live.yml``). Para cada modelo,
 lê no ``meta.json`` do Open-Meteo a hora de inicialização da última rodada e só
 baixa se essa rodada ainda não estiver no arquivo. Grava no passo nativo do modelo
 (3 h), sem interpolação, para os pontos de ``data/processed/basins/grid_points.csv``.
+
+Depois, procura as rodadas que faltam desde a primeira arquivada. As dos últimos
+``RECOVER_DAYS`` dias são pedidas com ``run=``; o que a fonte não devolver vai ao
+log como ``perdida``, uma vez só. Em 07/12/2026 a API de ensemble recusava ``run=``
+para qualquer rodada (HTTP 400 "model run is not available"), então rodada não
+arquivada enquanto era a mais recente está perdida de vez.
+
+O índice do que já foi arquivado é o próprio log (linhas ``gravado`` e
+``recuperado``) mais os arquivos presentes, para que a Action precise baixar só o log.
 
 Cada arquivo parquet é a resposta da API reorganizada em formato longo, com os
 valores intactos (inclusive os negativos que o ECMWF às vezes devolve).
@@ -36,12 +45,13 @@ META_URL = "https://ensemble-api.open-meteo.com/data/{name}/static/meta.json"
 # modelo na API -> nome do meta.json
 MODELS = {"ecmwf_ifs025": "ecmwf_ifs025_ensemble", "ncep_gefs025": "ncep_gefs025"}
 FORECAST_DAYS = 7
+RUN_STEP = timedelta(hours=6)
+RECOVER_DAYS = 2
 ANA_URL = "https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos"
-# A rota legada chegou a levar ~100 s por consulta em 06/12/2026; poucas estações, de 3 em 3 h, para caber nos minutos da Action.
+# A rota legada chegou a levar ~100 s por consulta em 06/12/2026; poucas estações e sem nova tentativa, para caber nos minutos da Action.
 ANA_STATIONS = ("74720000", "74500000", "74329000")
-ANA_EVERY_HOURS = 3
+ANA_TIMEOUT_S = 60
 ONS_URL = "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/dados_hidrologicos_ho/DADOS_HIDROLOGICOS_HO_{y}_{m:02d}.csv"
-ONS_EVERY_HOURS = 3
 LOG_FIELDS = ["fetched_at_utc", "source", "item", "reference_time", "available_at_utc", "status", "rows", "bytes", "detail"]
 
 
@@ -57,7 +67,7 @@ def read_meta(name: str) -> dict:
     return json.loads(fetch(META_URL.format(name=name), timeout=60))
 
 
-def ensemble_url(model: str, grid: pd.DataFrame) -> str:
+def ensemble_url(model: str, grid: pd.DataFrame, run: datetime | None = None) -> str:
     query = {
         "latitude": ",".join(f"{v:g}" for v in grid.lat),
         "longitude": ",".join(f"{v:g}" for v in grid.lon),
@@ -69,7 +79,9 @@ def ensemble_url(model: str, grid: pd.DataFrame) -> str:
         "timezone": "GMT",
         "temporal_resolution": "hourly_3",
     }
-    return ENSEMBLE_URL + "?" + urlencode(query, safe=",")
+    if run is not None:
+        query["run"] = f"{run:%Y-%m-%dT%H:%M}"
+    return ENSEMBLE_URL + "?" + urlencode(query, safe=",:")
 
 
 def parse_ensemble(payload: bytes, grid: pd.DataFrame) -> pd.DataFrame:
@@ -117,13 +129,38 @@ def write_parquet(df: pd.DataFrame, path: Path, metadata: dict) -> None:
     tmp.replace(path)
 
 
+def read_log(out_dir: Path) -> list[dict]:
+    rows: list[dict] = []
+    for path in sorted((out_dir / "log").glob("archive_log_*.csv")):
+        with path.open(newline="", encoding="utf-8") as handle:
+            rows += list(csv.DictReader(handle))
+    return rows
+
+
+def _parse_iso(value: str) -> datetime:
+    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+def logged_inits(log: list[dict], model: str, statuses: tuple[str, ...]) -> set[datetime]:
+    source = f"open-meteo:{model}"
+    return {_parse_iso(r["reference_time"]) for r in log if r["source"] == source and r["status"] in statuses and r["reference_time"]}
+
+
+def archived_inits(out_dir: Path, model: str, log: list[dict] | None = None) -> set[datetime]:
+    log = read_log(out_dir) if log is None else log
+    found = logged_inits(log, model, ("gravado", "recuperado"))
+    for path in (out_dir / "ensemble" / model).glob("*/*/*.parquet"):
+        found.add(datetime.strptime(path.stem.rsplit("_", 1)[1], "%Y%m%dT%HZ").replace(tzinfo=timezone.utc))
+    return found
+
+
 def archive_model(model: str, meta_name: str, grid: pd.DataFrame, out_dir: Path, now: datetime) -> dict:
     meta = read_meta(meta_name)
     init = _utc(meta["last_run_initialisation_time"])
     available = _utc(meta["last_run_availability_time"])
     path = archive_path(out_dir, model, init)
     row = {"source": f"open-meteo:{model}", "item": "ensemble", "reference_time": _iso(init), "available_at_utc": _iso(available)}
-    if path.exists():
+    if path.exists() or init in archived_inits(out_dir, model):
         return {**row, "status": "ja_arquivado", "rows": 0, "bytes": 0, "detail": path.name}
     url = ensemble_url(model, grid)
     for _ in range(2):
@@ -153,10 +190,55 @@ def archive_model(model: str, meta_name: str, grid: pd.DataFrame, out_dir: Path,
     return {**row, "status": "gravado", "rows": len(df), "bytes": path.stat().st_size, "detail": path.name}
 
 
+def missing_inits(out_dir: Path, model: str, current: datetime) -> list[datetime]:
+    """Rodadas entre a primeira arquivada e ``current`` que não estão no arquivo nem já foram dadas como perdidas."""
+    log = read_log(out_dir)
+    done = archived_inits(out_dir, model, log)
+    if not done:
+        return []
+    known = done | logged_inits(log, model, ("perdida",))
+    out, init = [], min(done)
+    while init < current:
+        if init not in known:
+            out.append(init)
+        init += RUN_STEP
+    return out
+
+
+def recover_missed(model: str, grid: pd.DataFrame, out_dir: Path, now: datetime, current: datetime) -> list[dict]:
+    rows = []
+    for init in missing_inits(out_dir, model, current):
+        row = {"source": f"open-meteo:{model}", "item": "rodada_anterior", "reference_time": _iso(init), "available_at_utc": "", "rows": 0, "bytes": 0}
+        if now - init > timedelta(days=RECOVER_DAYS):
+            rows.append({**row, "status": "perdida", "detail": f"mais de {RECOVER_DAYS} dias; não arquivada enquanto era a mais recente"})
+            continue
+        url = ensemble_url(model, grid, run=init)
+        try:
+            payload = fetch(url, timeout=300, retries=1)
+            df = parse_ensemble(payload, grid)
+        except FetchError as error:
+            refused = "HTTP 400" in str(error) or "HTTP 404" in str(error)
+            rows.append({**row, "status": "perdida" if refused else "erro", "detail": ("fonte recusou run=: " if refused else "") + repr(error)[:200]})
+            continue
+        except (ValueError, KeyError) as error:
+            rows.append({**row, "status": "erro", "detail": repr(error)[:300]})
+            continue
+        path = archive_path(out_dir, model, init)
+        write_parquet(df, path, {"model": model, "init_time_utc": _iso(init), "fetched_at_utc": _iso(now), "url": url,
+                                 "sha256_response": hashlib.sha256(payload).hexdigest(), "recovered_with_run_param": True})
+        rows.append({**row, "status": "recuperado", "rows": len(df), "bytes": path.stat().st_size, "detail": path.name})
+    return rows
+
+
+def ensemble_job(model: str, meta_name: str, grid: pd.DataFrame, out_dir: Path, now: datetime) -> list[dict]:
+    row = archive_model(model, meta_name, grid, out_dir, now)
+    return [row, *recover_missed(model, grid, out_dir, now, _parse_iso(row["reference_time"]))]
+
+
 def ana_last_observation(code: str, now: datetime) -> dict:
     local_today = (now - timedelta(hours=3)).date()
     query = {"codEstacao": code, "dataInicio": (local_today - timedelta(days=1)).strftime("%d/%m/%Y"), "dataFim": local_today.strftime("%d/%m/%Y")}
-    payload = fetch(ANA_URL + "?" + urlencode(query), timeout=150, retries=1)
+    payload = fetch(ANA_URL + "?" + urlencode(query), timeout=ANA_TIMEOUT_S, retries=0)
     text = payload.decode("utf-8", "replace")
     stamps = [chunk.split("</DataHora>", 1)[0].strip() for chunk in text.split("<DataHora>")[1:]]
     last = max(stamps) if stamps else ""
@@ -194,15 +276,14 @@ def run(out_dir: Path, now: datetime | None = None, with_latency: bool = True) -
     now = now or datetime.now(timezone.utc).replace(microsecond=0)
     grid = pd.read_csv(GRID_CSV)
     rows: list[dict] = []
-    jobs = [(f"open-meteo:{m}", lambda m=m, n=n: archive_model(m, n, grid, out_dir, now)) for m, n in MODELS.items()]
+    jobs = [(f"open-meteo:{m}", lambda m=m, n=n: ensemble_job(m, n, grid, out_dir, now)) for m, n in MODELS.items()]
     if with_latency:
-        if now.hour % ANA_EVERY_HOURS == 0:
-            jobs += [(f"ana:{c}", lambda c=c: ana_last_observation(c, now)) for c in ANA_STATIONS]
-        if now.hour % ONS_EVERY_HOURS == 0:
-            jobs.append(("ons", lambda: ons_last_observation(now)))
+        jobs += [(f"ana:{c}", lambda c=c: ana_last_observation(c, now)) for c in ANA_STATIONS]
+        jobs.append(("ons", lambda: ons_last_observation(now)))
     for name, job in jobs:
         try:
-            rows.append(job())
+            result = job()
+            rows += result if isinstance(result, list) else [result]
         except (FetchError, ValueError, KeyError, OSError) as error:
             rows.append({"source": name, "item": "", "reference_time": "", "available_at_utc": "", "status": "erro",
                          "rows": 0, "bytes": 0, "detail": repr(error)[:300]})
@@ -218,7 +299,7 @@ def main() -> int:
     rows = run(args.out, with_latency=not args.no_latency)
     for row in rows:
         print(f"{row['status']:>12}  {row['source']:<28} {row['item']:<9} {row['reference_time']:<22} {row['detail']}")
-    ensemble_failed = [r for r in rows if r["source"].startswith("open-meteo") and r["status"] == "erro"]
+    ensemble_failed = [r for r in rows if r["source"].startswith("open-meteo") and r["item"] != "rodada_anterior" and r["status"] == "erro"]
     return 1 if len(ensemble_failed) == len(MODELS) else 0
 
 

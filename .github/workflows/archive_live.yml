@@ -2,9 +2,14 @@ name: Arquivar previsões ao vivo
 
 # Fase 1, tarefa 6. Grava cada rodada nova do ensemble (ECMWF IFS 0,25° e GEFS 0,25°)
 # no branch órfão "archive", para não inchar o main.
+#
+# De 3 em 3 h, aos 40 min: o ECMWF ENS chegou ao Open-Meteo às 22:58 (12Z), 02:57 (18Z)
+# e 15:23 (06Z) UTC em 06-07/12/2026, e o GEFS ~5h45 depois da inicialização
+# (log do branch archive). 00:40, 03:40 e 15:40 caem logo depois do ECMWF, e cada
+# rodada do GEFS tem duas execuções na janela em que é a mais recente.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "40 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,19 +22,29 @@ concurrency:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            data/processed/basins/grid_points.csv
+            requirements-archive.txt
+          sparse-checkout-cone-mode: false
+      # Só o log: ele é o índice do que já foi arquivado, e o branch cresce a cada rodada.
       - uses: actions/checkout@v4
         with:
           ref: archive
           path: archive_branch
+          filter: blob:none
+          sparse-checkout: data/archive/log
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: requirements-archive.txt
       - name: Dependências
-        run: pip install pandas pyarrow
+        run: pip install -r requirements-archive.txt
       - name: Arquivar
         run: python -m src.ingest.live_archive --out archive_branch/data/archive
       - name: Commit no branch archive
@@ -37,7 +52,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/archive
+          git add --sparse data/archive
           git diff --staged --quiet && exit 0
           git commit -q -m "archive: $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git push origin archive && exit 0; sleep 10; git pull --no-rebase --no-edit origin archive; done
