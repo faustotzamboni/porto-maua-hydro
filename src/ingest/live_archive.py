@@ -1,0 +1,226 @@
+"""Arquivamento ao vivo das previsões de chuva por ensemble (Fase 1, tarefa 6).
+
+Roda de hora em hora (``.github/workflows/archive_live.yml``). Para cada modelo,
+lê no ``meta.json`` do Open-Meteo a hora de inicialização da última rodada e só
+baixa se essa rodada ainda não estiver no arquivo. Grava no passo nativo do modelo
+(3 h), sem interpolação, para os pontos de ``data/processed/basins/grid_points.csv``.
+
+Cada arquivo parquet é a resposta da API reorganizada em formato longo, com os
+valores intactos (inclusive os negativos que o ECMWF às vezes devolve).
+``member`` 0 é o controle. ``valid_time`` e ``init_time`` estão em UTC.
+
+Também registra, a cada execução, a última hora observada na ANA e no ONS, para
+medir o atraso real de publicação de cada fonte (exigido na Fase 2).
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import urlencode
+
+import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from src.ingest.http import FetchError, fetch
+
+ROOT = Path(__file__).resolve().parents[2]
+GRID_CSV = ROOT / "data" / "processed" / "basins" / "grid_points.csv"
+ENSEMBLE_URL = "https://ensemble-api.open-meteo.com/v1/ensemble"
+META_URL = "https://ensemble-api.open-meteo.com/data/{name}/static/meta.json"
+# modelo na API -> nome do meta.json
+MODELS = {"ecmwf_ifs025": "ecmwf_ifs025_ensemble", "ncep_gefs025": "ncep_gefs025"}
+FORECAST_DAYS = 7
+ANA_URL = "https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos"
+# A rota legada chegou a levar ~100 s por consulta em 06/12/2026; poucas estações, de 3 em 3 h, para caber nos minutos da Action.
+ANA_STATIONS = ("74720000", "74500000", "74329000")
+ANA_EVERY_HOURS = 3
+ONS_URL = "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/dados_hidrologicos_ho/DADOS_HIDROLOGICOS_HO_{y}_{m:02d}.csv"
+ONS_EVERY_HOURS = 3
+LOG_FIELDS = ["fetched_at_utc", "source", "item", "reference_time", "available_at_utc", "status", "rows", "bytes", "detail"]
+
+
+def _utc(ts: float) -> datetime:
+    return datetime.fromtimestamp(ts, tz=timezone.utc)
+
+
+def _iso(dt: datetime | None) -> str:
+    return "" if dt is None else dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def read_meta(name: str) -> dict:
+    return json.loads(fetch(META_URL.format(name=name), timeout=60))
+
+
+def ensemble_url(model: str, grid: pd.DataFrame) -> str:
+    query = {
+        "latitude": ",".join(f"{v:g}" for v in grid.lat),
+        "longitude": ",".join(f"{v:g}" for v in grid.lon),
+        "hourly": "precipitation",
+        "models": model,
+        "forecast_days": FORECAST_DAYS,
+        # A série começa às 00 UTC do dia corrente; sem o dia anterior, a rodada das 12 UTC perde as primeiras horas.
+        "past_days": 1,
+        "timezone": "GMT",
+        "temporal_resolution": "hourly_3",
+    }
+    return ENSEMBLE_URL + "?" + urlencode(query, safe=",")
+
+
+def parse_ensemble(payload: bytes, grid: pd.DataFrame) -> pd.DataFrame:
+    data = json.loads(payload)
+    if isinstance(data, dict):
+        data = [data]
+    if len(data) != len(grid):
+        raise ValueError(f"API devolveu {len(data)} locais para {len(grid)} pontos pedidos")
+    frames = []
+    for point, loc in zip(grid.itertuples(index=False), data):
+        hourly = loc["hourly"]
+        times = pd.to_datetime(hourly["time"]).tz_localize("UTC")
+        for key, values in hourly.items():
+            if key == "time":
+                continue
+            member = 0 if key == "precipitation" else int(key.rsplit("member", 1)[1])
+            frames.append(
+                pd.DataFrame(
+                    {
+                        "point_id": point.point_id,
+                        "lat_grid": float(loc["latitude"]),
+                        "lon_grid": float(loc["longitude"]),
+                        "valid_time": times,
+                        "member": member,
+                        "precipitation_mm": pd.array(values, dtype="Float32"),
+                    }
+                )
+            )
+    out = pd.concat(frames, ignore_index=True)
+    out["point_id"] = out["point_id"].astype("category")
+    out["member"] = out["member"].astype("int16")
+    return out
+
+
+def archive_path(out_dir: Path, model: str, init: datetime) -> Path:
+    return out_dir / "ensemble" / model / f"{init:%Y}" / f"{init:%m}" / f"{model}_{init:%Y%m%dT%H}Z.parquet"
+
+
+def write_parquet(df: pd.DataFrame, path: Path, metadata: dict) -> None:
+    table = pa.Table.from_pandas(df, preserve_index=False)
+    table = table.replace_schema_metadata({**(table.schema.metadata or {}), b"archive": json.dumps(metadata).encode()})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".parquet.part")
+    pq.write_table(table, tmp, compression="zstd")
+    tmp.replace(path)
+
+
+def archive_model(model: str, meta_name: str, grid: pd.DataFrame, out_dir: Path, now: datetime) -> dict:
+    meta = read_meta(meta_name)
+    init = _utc(meta["last_run_initialisation_time"])
+    available = _utc(meta["last_run_availability_time"])
+    path = archive_path(out_dir, model, init)
+    row = {"source": f"open-meteo:{model}", "item": "ensemble", "reference_time": _iso(init), "available_at_utc": _iso(available)}
+    if path.exists():
+        return {**row, "status": "ja_arquivado", "rows": 0, "bytes": 0, "detail": path.name}
+    url = ensemble_url(model, grid)
+    for _ in range(2):
+        payload = fetch(url, timeout=300)
+        after = read_meta(meta_name)
+        if after["last_run_initialisation_time"] == meta["last_run_initialisation_time"]:
+            break
+        meta = after
+        init = _utc(meta["last_run_initialisation_time"])
+        available = _utc(meta["last_run_availability_time"])
+        path = archive_path(out_dir, model, init)
+        row.update(reference_time=_iso(init), available_at_utc=_iso(available))
+    df = parse_ensemble(payload, grid)
+    write_parquet(
+        df,
+        path,
+        {
+            "model": model,
+            "init_time_utc": _iso(init),
+            "available_at_utc": _iso(available),
+            "fetched_at_utc": _iso(now),
+            "url": url,
+            "sha256_response": hashlib.sha256(payload).hexdigest(),
+            "temporal_resolution_seconds": meta.get("temporal_resolution_seconds"),
+        },
+    )
+    return {**row, "status": "gravado", "rows": len(df), "bytes": path.stat().st_size, "detail": path.name}
+
+
+def ana_last_observation(code: str, now: datetime) -> dict:
+    local_today = (now - timedelta(hours=3)).date()
+    query = {"codEstacao": code, "dataInicio": (local_today - timedelta(days=1)).strftime("%d/%m/%Y"), "dataFim": local_today.strftime("%d/%m/%Y")}
+    payload = fetch(ANA_URL + "?" + urlencode(query), timeout=150, retries=1)
+    text = payload.decode("utf-8", "replace")
+    stamps = [chunk.split("</DataHora>", 1)[0].strip() for chunk in text.split("<DataHora>")[1:]]
+    last = max(stamps) if stamps else ""
+    return {"source": "ana:legado", "item": code, "reference_time": last, "available_at_utc": "",
+            "status": "ok" if last else "vazio", "rows": len(stamps), "bytes": len(payload),
+            "detail": "reference_time como a fonte devolve, sem fuso"}
+
+
+def ons_last_observation(now: datetime) -> dict:
+    payload = fetch(ONS_URL.format(y=now.year, m=now.month), timeout=300, retries=1)
+    last = ""
+    for line in payload.decode("utf-8-sig", "replace").splitlines()[1:]:
+        parts = line.split(";")
+        if len(parts) > 7 and parts[4].strip() == "RIUHFC" and parts[7] > last:
+            last = parts[7]
+    return {"source": "ons:dados_hidrologicos_ho", "item": "RIUHFC", "reference_time": last, "available_at_utc": "",
+            "status": "ok" if last else "vazio", "rows": 0, "bytes": len(payload),
+            "detail": "reference_time como a fonte devolve, sem fuso"}
+
+
+def append_log(out_dir: Path, rows: list[dict], now: datetime) -> Path:
+    path = out_dir / "log" / f"archive_log_{now:%Y}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = not path.exists()
+    with path.open("a", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=LOG_FIELDS)
+        if new:
+            writer.writeheader()
+        for row in rows:
+            writer.writerow({"fetched_at_utc": _iso(now), **row})
+    return path
+
+
+def run(out_dir: Path, now: datetime | None = None, with_latency: bool = True) -> list[dict]:
+    now = now or datetime.now(timezone.utc).replace(microsecond=0)
+    grid = pd.read_csv(GRID_CSV)
+    rows: list[dict] = []
+    jobs = [(f"open-meteo:{m}", lambda m=m, n=n: archive_model(m, n, grid, out_dir, now)) for m, n in MODELS.items()]
+    if with_latency:
+        if now.hour % ANA_EVERY_HOURS == 0:
+            jobs += [(f"ana:{c}", lambda c=c: ana_last_observation(c, now)) for c in ANA_STATIONS]
+        if now.hour % ONS_EVERY_HOURS == 0:
+            jobs.append(("ons", lambda: ons_last_observation(now)))
+    for name, job in jobs:
+        try:
+            rows.append(job())
+        except (FetchError, ValueError, KeyError, OSError) as error:
+            rows.append({"source": name, "item": "", "reference_time": "", "available_at_utc": "", "status": "erro",
+                         "rows": 0, "bytes": 0, "detail": repr(error)[:300]})
+    append_log(out_dir, rows, now)
+    return rows
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, default=ROOT / "data" / "archive")
+    parser.add_argument("--no-latency", action="store_true")
+    args = parser.parse_args()
+    rows = run(args.out, with_latency=not args.no_latency)
+    for row in rows:
+        print(f"{row['status']:>12}  {row['source']:<28} {row['item']:<9} {row['reference_time']:<22} {row['detail']}")
+    ensemble_failed = [r for r in rows if r["source"].startswith("open-meteo") and r["status"] == "erro"]
+    return 1 if len(ensemble_failed) == len(MODELS) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

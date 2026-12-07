@@ -1,0 +1,44 @@
+name: Arquivar previsões ao vivo
+
+# Fase 1, tarefa 6. Grava cada rodada nova do ensemble (ECMWF IFS 0,25° e GEFS 0,25°)
+# no branch órfão "archive", para não inchar o main.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive-live
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: archive
+          path: archive_branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Dependências
+        run: pip install pandas pyarrow
+      - name: Arquivar
+        run: python -m src.ingest.live_archive --out archive_branch/data/archive
+      - name: Commit no branch archive
+        working-directory: archive_branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/archive
+          git diff --staged --quiet && exit 0
+          git commit -q -m "archive: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git push origin archive && exit 0; sleep 10; git pull --no-rebase --no-edit origin archive; done
+          exit 1
