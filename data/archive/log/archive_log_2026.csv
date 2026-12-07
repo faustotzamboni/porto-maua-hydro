@@ -1,0 +1,3 @@
+fetched_at_utc,source,item,reference_time,available_at_utc,status,rows,bytes,detail
+2026-12-07T01:14:37Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-06T12:00:00Z,2026-12-06T22:58:00Z,gravado,251328,198034,ecmwf_ifs025_20261206T12Z.parquet
+2026-12-07T01:14:37Z,open-meteo:ncep_gefs025,ensemble,2026-12-06T18:00:00Z,2026-12-06T23:47:47Z,gravado,152768,132616,ncep_gefs025_20261206T18Z.parquet
