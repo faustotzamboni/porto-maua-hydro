@@ -4,7 +4,7 @@
 
 1. **Abra uma janela nova do Cursor com a pasta `porto_maua_hydro` como raiz** (File → Open Folder), e não `pessoal- balsa`. Isso faz o Cursor ler `AGENTS.md` e deixa de lado a regra de peça física, que está sempre ativa na pasta-mãe.
 2. **Não use o chat antigo.** Chat longo acumula decisões contraditórias e o modelo passa a defender o que já fez. O plano agora mora nos arquivos, não na memória do chat.
-3. **Um chat por fase.** Ao fechar a fase, peça para atualizar `docs/STATUS.md`, faça o commit e abra um chat novo para a próxima.
+3. **Um chat por bloco, e o Cursor roda o bloco inteiro sem parar.** Os blocos são: Fase 1 | Fases 2 e 3 | Fase 4 | Fases 5 e 6. Dentro do bloco ele só para em `RISCO:` ou se um critério de aceite falhar. Ao fim de cada um dos três primeiros blocos, mande o `STATUS.md` ao Claude antes de abrir o próximo. Ao fechar o bloco, peça para atualizar `docs/STATUS.md`, faça o commit e abra um chat novo.
 4. Use o modelo mais forte do Cursor no planejamento e na revisão de cada fase. Um modelo mais barato serve para o código repetitivo.
 5. Peça sempre **plano antes de código** (modo Plan/Ask) e **prova depois**: saída de comando, tabela, gráfico.
 
