@@ -2,7 +2,35 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 0 (ainda não iniciada)
+## Fase atual: 0 concluída. Próxima: Fase 1 (banco de dados histórico)
+
+## 06/12/2026: Fase 0, recomeço limpo
+
+**Feito:**
+- Git próprio em `porto_maua_hydro/`, branch `main`, tag `v0-legacy` no commit `42456cb` (estado da auditoria, 69 arquivos). A pasta-mãe `pessoal- balsa` ignora `porto_maua_hydro/` no `.gitignore` dela.
+- Modelo antigo em `legacy/` (commit `27ab6ff`): `forecast.py`, `models/hydrology_physics.py`, `config/calibrated_parameters.yaml`, `scripts/calibrate_may2024.py`, `scripts/run_sensitivity_check.py`, `scripts/run_out_of_sample_test.py` e `tests/test_hydrology_physics.py`. Rodar com `python legacy/forecast.py`.
+- Estrutura nova (commit `c46116b`): `src/ingest`, `src/qc`, `src/backtest`, `src/product` (com `src/features` e `src/models`, que já existiam) e `data/archive/`.
+- `scripts/audit_2026_12/hindcast.py` com raiz relativa ao arquivo, em vez de caminho absoluto (commit `5bb7647`).
+- Repositório privado: https://github.com/faustotzamboni/porto-maua-hydro, com push de `main` e da tag.
+
+**Números:**
+- `python -m pytest -q`: 32 passed antes e depois da mudança (19 deles agora em `legacy/tests/`).
+- `python hindcast.py` em `scripts/audit_2026_12/`: stdout com o mesmo hash e JSON sem diferenças contra a execução de antes da Fase 0. Persistência em 12 h = 64 / 65 / 52 cm, igual à auditoria.
+- `gh repo view`: visibilidade PRIVATE. `gh run list`: nenhuma execução. `gh secret list`: vazio.
+
+**Decisões (aprovadas pelo usuário):**
+- O legado é autocontido: `legacy/` tem uma cópia congelada de `src/collectors`, `src/data`, `src/evaluation` e `src/service`, e importa só de `legacy.*`. A Fase 1 pode mudar `src/` sem quebrar o baseline.
+- No teste movido, só as 4 linhas de import mudaram (`src.models.hydrology_physics` → `legacy.models.hydrology_physics`). As asserções ficaram intactas.
+- `scripts/generate_audit_report.py`, `scripts/audit_2026_12/`, `Consultar_Balsa.bat`, `deploy_netlify.py`, `src/service/build_site.py` e `dist/` ficaram no lugar; só os imports e caminhos que apontavam para arquivos movidos foram ajustados. O `.bat` chama `legacy\forecast.py` e `legacy\service\build_site.py`.
+- Workflow `update_forecast.yml` sem `schedule` e sem o passo do Netlify: só `workflow_dispatch`, rodando `legacy/forecast.py`. Os segredos do Netlify ficam para quando a publicação voltar.
+- `.gitignore`: `__pycache__/`, `*.pyc`, `.venv/`, `.pytest_cache/`, `dist/*.png`. Os dados atuais (~1 MB em `data/raw/`) estão versionados.
+
+**Para decidir nas próximas fases:**
+- Fase 1: o que fazer com `src/collectors`, `src/data`, `src/evaluation` e `src/service`, que o legado não usa mais, ao lado de `src/ingest`. E se os dados brutos de 7 anos ficam no git.
+- `requirements.txt` só tem `matplotlib` e `scipy`. Falta pelo menos `pytest`, e a Fase 1 vai precisar de `pandas` e `pyarrow`.
+- Fase 3: a função Muskingum a reaproveitar está em `legacy/models/hydrology_physics.py`. Decidir entre importar de `legacy/` ou copiar para `src/features/`.
+
+**Próximo passo:** Fase 1, começando pelo coletor da ANA com cache mensal, testado num único mês de Porto Mauá.
 
 ## 06/12/2026: auditoria do modelo legado (Claude)
 
