@@ -65,7 +65,10 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 - Telemetria de Porto Mauá com nível em só 39–55% das horas em 2019–2021. A cota diária do HidroWeb mostra eventos que a telemetria perdeu (2019-05 com 882 e 890 cm, 2022-05-05 com 1.001 cm).
 - O serviço legado da ANA teve descontinuação anunciada. Se cair, o arquivo ao vivo registra a falha no log de latência.
 - Minutos de Actions: cerca de 720 execuções por mês, de 1 a 2 min cada.
-- **O agendamento horário do `archive_live.yml` ainda não disparou.** Até 03:24 UTC de 07/12 (`gh run list`) só rodaram as duas execuções manuais, embora o workflow esteja ativo no `main` (branch padrão) com cron `17 * * * *`. O GitHub costuma atrasar os primeiros agendamentos. Conferir com `gh run list --workflow archive_live.yml`: se continuar sem execuções `schedule`, a alternativa é um agendador local, que exige aprovação por mexer fora da pasta do projeto.
+- **O agendamento do `archive_live.yml` é irregular.** A primeira execução `schedule` foi às 09:55 UTC de 07/12, e foi a única entre 03:24 e 11:52 (`gh run list`), quando deveriam ser oito.
+  - Nenhuma rodada se perdeu: o branch `archive` tem ECMWF 06/12 12Z e 18Z e GEFS 06/12 18Z e 07/12 00Z.
+  - O risco existe: o Open-Meteo só devolve a rodada mais recente, e um intervalo maior que 6 h entre execuções perde uma rodada.
+  - Alternativas, ambas exigem aprovação: um agendador local de reserva (mexe fora da pasta do projeto), ou um cron mais frequente (mais minutos de Actions; hoje são ~2 min cobrados por execução, ~1.440 min/mês no ritmo horário).
 
 **Próximo passo:** Fase 2 (scorecard com persistência, tendência amortecida e legado, folds por ano hidrológico com carência de 72 h e holdout dos 12 meses mais recentes), num chat novo.
 
