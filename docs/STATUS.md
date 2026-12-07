@@ -55,13 +55,13 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 - Previsões passadas via Previous Runs (desde 2024), e não via Historical Forecast API, que costura só os primeiros prazos de cada rodada.
 - O plano cita o Open-Meteo com `timezone=America/Sao_Paulo`. Os pedidos usam `timezone=GMT`: os dados são os mesmos, sem a hora ambígua do horário de verão.
 - Pluviômetros: no serviço legado da ANA, a chuva sai pelo código da plataforma fluviométrica. Os códigos pluviométricos (26xxxxx, 27xxxxx) respondem "Sem dados para esta estação": testei 36 postos × 100 meses, 0 linhas. A lista passou a ser a das plataformas fluviométricas telemétricas da área incremental com chuva no mês de sondagem (out/2026), desde 2018-09.
+- Apaguei `data/raw/ana/26*/` e `data/raw/ana/27*/` porque eram só respostas "Sem dados" da rota pluviométrica: 39 pastas e 3.564 meses com 0 linhas (`scratch/empty_check.py`), nunca commitados, aprovado pelo usuário. Dá para recriar rodando a coleta antiga por esses códigos.
 - `src/collectors`, `src/data`, `src/evaluation` e `src/service` ficaram como estavam. O código novo mora em `src/ingest` e `src/qc` e só reaproveita o leitor de XML `_rows` e a URL do inventário de `src/collectors/ana_collector.py`. O `requirements.txt` ganhou numpy, pandas, pyarrow e pytest.
 - Iraí e Porto Lucena têm muitas horas interpoladas (17.825 e 10.147) porque a leitura antiga era espaçada (de 2 em 2 h ou mais). Está dentro da regra de até 2 h fora de subida, mas a Fase 2 deve conferir se usa esses anos.
 
 **Pendências:**
 - Credencial do HidroWebService (hidro@ana.gov.br), para as medições de descarga e a curva-chave de Porto Mauá. A API de documentos do HidroWeb devolve 401 sem login.
 - Datas reais de paralisação da balsa (operador, prefeitura, imprensa e registro próprio).
-- `data/raw/ana/26*/` e `data/raw/ana/27*/`: 36 pastas com 3.600 meses vazios das respostas "Sem dados" da rota pluviométrica. Não estão no git. Apagar exige aprovação (regra de `data/raw/`).
 - Telemetria de Porto Mauá com nível em só 39–55% das horas em 2019–2021. A cota diária do HidroWeb mostra eventos que a telemetria perdeu (2019-05 com 882 e 890 cm, 2022-05-05 com 1.001 cm).
 - O serviço legado da ANA teve descontinuação anunciada. Se cair, o arquivo ao vivo registra a falha no log de latência.
 - Minutos de Actions: cerca de 720 execuções por mês, de 1 a 2 min cada.
