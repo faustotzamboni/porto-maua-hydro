@@ -118,7 +118,7 @@ Tarefas:
    Preencher só lacunas curtas (≤ 2 h), por interpolação linear, com flag.
 4. Remedir os atrasos a montante → Porto Mauá **por faixa de vazão** (a celeridade muda com a cota), com correlação cruzada em janelas móveis.
 5. Relatório de inventário (`reports/inventario_dados.md`): cobertura por série e ano, % de lacunas, número de eventos acima de 720 e 800 cm, e duração e pico de cada evento.
-6. **Começar hoje a arquivar a previsão ao vivo:** a cada hora, gravar em `data/archive/` o ensemble bruto do ECMWF, e de outros modelos se houver, para as sub-bacias. Sem esse arquivo não existe hindcast honesto com ensemble no futuro.
+6. **Começar hoje a arquivar a previsão ao vivo:** a cada 3 h, gravar em `data/archive/` o ensemble bruto do ECMWF, e de outros modelos se houver, para as sub-bacias. Sem esse arquivo não existe hindcast honesto com ensemble no futuro.
 
 Aceite:
 - Todas as séries da tabela baixadas (ou documentado por que não).
