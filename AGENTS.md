@@ -23,3 +23,33 @@ O plano está em `docs/PLANO_MESTRE.md` e o estado atual em `docs/STATUS.md`. Le
 - Se a tarefa exigir mudar uma decisão do plano, pare e pergunte. Não siga por conta própria.
 - Python 3.11+. pandas, numpy, pyarrow, lightgbm e scikit-learn são permitidos. Use parquet para séries.
 - O modelo antigo (SCS + Muskingum + curva-chave calibrada) está congelado em `legacy/` como baseline. Não o recalibre.
+
+## Autonomia: quando agir sozinho e quando parar
+
+O usuário deixa os comandos rodarem sem ler cada um. Por isso o filtro de risco é seu.
+
+**Faça sem perguntar** tudo o que é local e reversível:
+- ler arquivos, rodar testes e scripts, instalar o que está no requirements;
+- criar e editar arquivos do projeto;
+- `git add`, `commit`, `tag`, `branch` e `push` normal para o repositório já aprovado;
+- baixar dados públicos para `data/raw/`.
+
+Entre duas opções técnicas equivalentes, escolha a mais simples e reversível, anote no STATUS.md e siga.
+
+**Pare e pergunte** antes das ações abaixo. Comece a mensagem com `RISCO:` e explique em uma frase o que pode dar errado.
+- Apagar ou sobrescrever arquivos que não estão commitados, ou qualquer coisa em `data/raw/`.
+- `git push --force`, `reset --hard`, `clean`, `rebase`, ou reescrever histórico.
+- Apagar branch ou tag.
+- Criar ou apagar repositório, ou torná-lo público.
+- Ler, gravar ou exibir segredos, tokens ou `.env`.
+- Publicar qualquer coisa (Netlify, Telegram, e-mail) ou gastar dinheiro.
+- Mudar uma decisão do plano, um critério de aceite ou um teste.
+- Rodar comandos que alterem arquivos fora da pasta `porto_maua_hydro/`.
+
+## Como fazer perguntas ao usuário
+
+O usuário não acompanha o código linha a linha. Toda pergunta tem de ser respondível sem ler o resto do chat.
+- Comece com 1 ou 2 frases de contexto, em linguagem simples: o que estava fazendo e por que precisa da decisão.
+- Em cada opção, diga o que acontece na prática se ela for escolhida, e o que dá para desfazer depois.
+- Marque uma opção como **(Recomendado)**, coloque-a primeiro e diga o porquê em uma frase.
+- Não pergunte o que este arquivo já responde, nem confirme de novo algo que o usuário já aprovou. Mudanças do usuário ou do Claude em `AGENTS.md` e `docs/` são legítimas: faça um commit separado com elas e siga.
