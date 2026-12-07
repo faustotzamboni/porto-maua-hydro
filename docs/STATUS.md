@@ -4,6 +4,50 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 1 concluída. Próxima: Fase 2 (o juiz: backtest e baselines)
 
+## 07/12/2026 (tarde): arquivamento na regra "Custo zero"
+
+**Feito:**
+- `archive_live.yml` passou a rodar de 3 em 3 h, aos 40 min (`40 */3 * * *`). O ECMWF ENS chegou ao Open-Meteo às 22:58 (12Z), 02:57 (18Z) e 15:23 UTC (06Z), entre 9 e 11 h depois da inicialização. O GEFS chega ~5h45 depois. Fonte: `available_at_utc` no log do branch `archive`.
+  - 00:40, 03:40 e 15:40 caem logo depois do ECMWF.
+  - Cada rodada do GEFS tem duas execuções na janela em que é a mais recente.
+  - A ECMWF 12Z só tem uma (00:40), porque é substituída ~4 h depois de chegar.
+- Job enxuto:
+  - checkout esparso do `main` (só `src`, a grade e `requirements-archive.txt`);
+  - do branch `archive` vem só o log, sem os parquets (`filter: blob:none`);
+  - instala só pandas e pyarrow, com cache de pip;
+  - timeout de 10 min, e a ANA espera no máximo 60 s, sem nova tentativa.
+  - Execução de teste `47880859962`: 30 s de job, ou 1 min cobrado.
+- Recuperação: cada execução procura as rodadas que faltam desde a primeira arquivada. O índice é o próprio log (linhas `gravado` e `recuperado`).
+  - As rodadas dos últimos 2 dias são pedidas com `run=`.
+  - O que a fonte recusar vai ao log como `perdida`, uma vez só.
+  - Testei em 07/12: a API de ensemble do Open-Meteo recusa `run=` para qualquer rodada, inclusive a atual (HTTP 400 "model run is not available"). A Single Runs API também recusa `ecmwf_ifs025_ensemble`, `ncep_gefs025` e as médias de ensemble. Ou seja, rodada de ensemble que não foi arquivada enquanto era a mais recente está perdida de vez.
+  - A previsão determinística ECMWF IFS 0,25 sai na Single Runs API por rodada (testado com 06/12 12Z), então não precisa de arquivo ao vivo.
+- A latência da ANA (3 estações) e do ONS passou a ser medida em toda execução, e não só nas horas múltiplas de 3: com atraso do GitHub, a execução das 15:40 podia cair às 16:05 e pular a medição.
+- Testes: 64 passed (4 novos em `test_live_archive.py`; os 60 antigos sem mudança).
+
+**Rodadas de ensemble perdidas de vez** (log `data/archive/log/archive_log_2026.csv` do branch `archive`, linhas `perdida`):
+
+| Modelo | Rodada | Motivo |
+| --- | --- | --- |
+| ECMWF IFS 0,25 ENS | 07/12 00Z | O GitHub rodou só 1 das 8 execuções horárias entre 03:24 e 11:52 UTC. A execução das 09:55 ainda viu a 18Z, e a seguinte, das 17:34, já viu a 06Z. |
+
+Arquivadas até 07/12 17:37 UTC: ECMWF 06/12 12Z e 18Z e 07/12 06Z; GEFS 06/12 18Z e 07/12 00Z e 06Z. Daqui em diante, o próprio workflow registra as perdas no log, e `python -m src.qc.inventory` as mostra.
+
+**Minutos de Actions** (repositório privado, plano gratuito de 2.000 min/mês: não consegui ler a cobrança, porque a API exige o escopo `user` no token do `gh`):
+- Dezembro até 07/12 17:40 UTC: 5 execuções e ~7 min cobrados, todos neste repositório. Os outros repositórios da conta não rodaram Actions. Medido por `scratch/actions_usage.py`, que soma a duração dos jobs, arredondada para cima por minuto.
+- Previsão: 8 execuções por dia × ~1 min = ~250 min/mês, ou 12% da cota (o limite da regra é 50%).
+- A cota renova no início de cada ciclo de cobrança: 1º de janeiro, se a conta segue o ciclo mensal padrão. A data exata fica em github.com/settings/billing.
+
+**Decisões:**
+- Decidi não arquivar o ECMWF determinístico ao vivo porque a Single Runs API o devolve por rodada depois.
+- Decidi usar o log, e não os arquivos, como índice do arquivo ao vivo, porque assim a Action não baixa o branch inteiro, que cresce ~1,6 MB por dia.
+- A pergunta pendente sobre reforçar o agendamento (agendador local ou cron a cada 30 min) ficou respondida pela regra "Custo zero": nada roda no PC, e o mínimo é 3 h.
+
+**Pendências:**
+- O GitHub atrasa e pula execuções agendadas. Com 8 por dia, cada pulo arrisca uma rodada, sobretudo a ECMWF 12Z. Acompanhar as linhas `perdida` no log.
+
+**Próximo passo:** Fase 2, num chat novo.
+
 ## 07/12/2026: Fase 1, banco de dados histórico
 
 **Aceite:**
@@ -64,11 +108,7 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 - Datas reais de paralisação da balsa (operador, prefeitura, imprensa e registro próprio).
 - Telemetria de Porto Mauá com nível em só 39–55% das horas em 2019–2021. A cota diária do HidroWeb mostra eventos que a telemetria perdeu (2019-05 com 882 e 890 cm, 2022-05-05 com 1.001 cm).
 - O serviço legado da ANA teve descontinuação anunciada. Se cair, o arquivo ao vivo registra a falha no log de latência.
-- Minutos de Actions: cerca de 720 execuções por mês, de 1 a 2 min cada.
-- **O agendamento do `archive_live.yml` é irregular.** A primeira execução `schedule` foi às 09:55 UTC de 07/12, e foi a única entre 03:24 e 11:52 (`gh run list`), quando deveriam ser oito.
-  - Nenhuma rodada se perdeu: o branch `archive` tem ECMWF 06/12 12Z e 18Z e GEFS 06/12 18Z e 07/12 00Z.
-  - O risco existe: o Open-Meteo só devolve a rodada mais recente, e um intervalo maior que 6 h entre execuções perde uma rodada.
-  - Alternativas, ambas exigem aprovação: um agendador local de reserva (mexe fora da pasta do projeto), ou um cron mais frequente (mais minutos de Actions; hoje são ~2 min cobrados por execução, ~1.440 min/mês no ritmo horário).
+- Agendamento e minutos de Actions: ver a entrada "arquivamento na regra Custo zero", acima.
 
 **Próximo passo:** Fase 2 (scorecard com persistência, tendência amortecida e legado, folds por ano hidrológico com carência de 72 h e holdout dos 12 meses mais recentes), num chat novo.
 

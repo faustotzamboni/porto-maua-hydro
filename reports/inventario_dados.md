@@ -1,6 +1,6 @@
 # Inventário de dados (Fase 1, tarefa 5)
 
-Gerado em 2026-12-07 03:23 UTC por `python -m src.qc.inventory`, depois de `python -m src.qc.process`.
+Gerado em 2026-12-07 17:41 UTC por `python -m src.qc.inventory`, depois de `python -m src.qc.process`.
 Todas as horas em UTC. "Lacuna %" = horas sem valor limpo entre o primeiro e o último valor válido da série.
 
 ## 1. Séries hidrológicas (ANA telemetria e ONS)
@@ -184,10 +184,10 @@ Evento = horas com cota limpa >= limiar; trechos separados por até 24 h viram u
 
 ## 6. Previsões de chuva arquivadas ao vivo (branch `archive`)
 
-| modelo | rodadas | primeira | última | MB |
-|---|---|---|---|---|
-| ecmwf_ifs025 | 1 | ecmwf_ifs025_20261206T12Z.parquet | ecmwf_ifs025_20261206T12Z.parquet | 0.2 |
-| ncep_gefs025 | 1 | ncep_gefs025_20261206T18Z.parquet | ncep_gefs025_20261206T18Z.parquet | 0.13 |
+| modelo | rodadas | primeira | última | MB | perdidas |
+|---|---|---|---|---|---|
+| ecmwf_ifs025 | 3 | ecmwf_ifs025_20261206T12Z.parquet | ecmwf_ifs025_20261207T06Z.parquet | 0.6 | 2026-12-07 00Z |
+| ncep_gefs025 | 3 | ncep_gefs025_20261206T18Z.parquet | ncep_gefs025_20261207T06Z.parquet | 0.4 | nenhuma |
 
 ## 7. Pluviômetros telemétricos da ANA na área incremental
 
@@ -219,6 +219,6 @@ Plataformas fluviométricas telemétricas dentro dos polígonos (`python -m src.
 | Chuva horária em grade (ERA5) e umidade do solo (ERA5-Land) | baixadas | seção 5; a chuva do ERA5-Land vem nula, por isso a chuva é do ERA5 |
 | Pluviômetros telemétricos da ANA | 141 plataformas sondadas, 82 com chuva | seção 7; na rota legada a chuva sai pelo código fluviométrico da plataforma (os códigos pluviométricos respondem 'Sem dados'); só a área incremental (acima da Foz a afluência já vem do ONS), desde 2018-09 |
 | Previsões de chuva arquivadas (Previous Runs) | baixadas | prev_ecmwf_ifs025 2024-02..2026-12; prev_gfs_seamless 2024-01..2026-12. A Historical Forecast API não foi baixada: costura só os primeiros prazos de cada rodada |
-| Previsões ao vivo do ensemble (tarefa 6) | arquivando: 2 rodadas | seção 6; workflow horário `archive_live.yml`, branch `archive` |
+| Previsões ao vivo do ensemble (tarefa 6) | arquivando: 6 rodadas | seção 6; workflow `archive_live.yml` de 3 em 3 h, branch `archive`; rodadas perdidas na coluna `perdidas` |
 | Cotas de alerta do SGB e previsões oficiais | cotas lidas: atenção 800 cm, alerta 950 cm, inundação 1050 cm | gráfico do SACE (`python -m src.ingest.sgb`); o SGB não publica previsão numérica para Porto Mauá no painel público |
 | Datas reais de paralisação da balsa | pendente: sem fonte pública estruturada | precisa do operador, da prefeitura ou de registro próprio |

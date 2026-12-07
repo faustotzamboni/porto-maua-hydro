@@ -6,6 +6,8 @@ Rodar depois de ``python -m src.qc.process``.
 
 from __future__ import annotations
 
+import csv
+import io
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -135,17 +137,27 @@ def ensemble_table() -> pd.DataFrame:
         listing = subprocess.run(["git", "ls-tree", "-r", "-l", "origin/archive"], capture_output=True, text=True, cwd=ROOT, check=True).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
         return pd.DataFrame()
-    rows = []
+    rows, logs = [], []
     for line in listing.splitlines():
         meta, path = line.split("\t", 1)
+        if path.startswith("data/archive/log/archive_log_"):
+            logs.append(path)
         if path.endswith(".parquet"):
             model = path.split("/")[3]
             rows.append({"modelo": model, "arquivo": path.rsplit("/", 1)[1], "bytes": int(meta.split()[3])})
     df = pd.DataFrame(rows)
     if df.empty:
         return df
-    return df.groupby("modelo").agg(rodadas=("arquivo", "count"), primeira=("arquivo", "min"), última=("arquivo", "max"),
-                                    MB=("bytes", lambda b: round(b.sum() / 1e6, 2))).reset_index()
+    out = df.groupby("modelo").agg(rodadas=("arquivo", "count"), primeira=("arquivo", "min"), última=("arquivo", "max"),
+                                   MB=("bytes", lambda b: round(b.sum() / 1e6, 2))).reset_index()
+    lost: dict[str, list[str]] = {}
+    for log_path in logs:
+        text = subprocess.run(["git", "show", f"origin/archive:{log_path}"], capture_output=True, text=True, cwd=ROOT).stdout
+        for r in csv.DictReader(io.StringIO(text)):
+            if r["status"] == "perdida":
+                lost.setdefault(r["source"].split(":", 1)[1], []).append(r["reference_time"][:13].replace("T", " ") + "Z")
+    out["perdidas"] = out["modelo"].map(lambda m: ", ".join(sorted(lost.get(m, []))) or "nenhuma")
+    return out
 
 
 def plan_table(meteo: pd.DataFrame, gauges: pd.DataFrame, ens: pd.DataFrame) -> pd.DataFrame:
@@ -173,7 +185,7 @@ def plan_table(meteo: pd.DataFrame, gauges: pd.DataFrame, ens: pd.DataFrame) -> 
          "'Sem dados'); só a área incremental (acima da Foz a afluência já vem do ONS), desde 2018-09"),
         ("Previsões de chuva arquivadas (Previous Runs)", "baixadas", prev_text + ". A Historical Forecast API não foi baixada: costura só os primeiros prazos de cada rodada"),
         ("Previsões ao vivo do ensemble (tarefa 6)", f"arquivando: {int(ens.rodadas.sum()) if not ens.empty else 0} rodadas",
-         "seção 6; workflow horário `archive_live.yml`, branch `archive`"),
+         "seção 6; workflow `archive_live.yml` de 3 em 3 h, branch `archive`; rodadas perdidas na coluna `perdidas`"),
         ("Cotas de alerta do SGB e previsões oficiais", f"cotas lidas: {limits_text}",
          "gráfico do SACE (`python -m src.ingest.sgb`); o SGB não publica previsão numérica para Porto Mauá no painel público"),
         ("Datas reais de paralisação da balsa", "pendente: sem fonte pública estruturada", "precisa do operador, da prefeitura ou de registro próprio"),
