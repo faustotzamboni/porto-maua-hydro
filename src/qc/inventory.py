@@ -130,6 +130,7 @@ def gauges_table() -> pd.DataFrame:
 def ensemble_table() -> pd.DataFrame:
     import subprocess
 
+    subprocess.run(["git", "fetch", "--quiet", "origin", "archive"], capture_output=True, cwd=ROOT)
     try:
         listing = subprocess.run(["git", "ls-tree", "-r", "-l", "origin/archive"], capture_output=True, text=True, cwd=ROOT, check=True).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
@@ -145,6 +146,38 @@ def ensemble_table() -> pd.DataFrame:
         return df
     return df.groupby("modelo").agg(rodadas=("arquivo", "count"), primeira=("arquivo", "min"), última=("arquivo", "max"),
                                     MB=("bytes", lambda b: round(b.sum() / 1e6, 2))).reset_index()
+
+
+def plan_table(meteo: pd.DataFrame, gauges: pd.DataFrame, ens: pd.DataFrame) -> pd.DataFrame:
+    """Cada linha da tabela de fontes da Fase 1 no PLANO_MESTRE e o que aconteceu com ela."""
+    from src.ingest import sgb
+
+    sgb_files = sorted(sgb.RAW_DIR.glob("porto_maua_grafico_*.js"))
+    limits = sgb.thresholds(sgb_files[-1].read_text(encoding="utf-8")) if sgb_files else {}
+    limits_text = ", ".join(f"{k.replace('Cota de ', '')} {v:.0f} cm" for k, v in limits.items()) or "não lidos"
+    prev = meteo[meteo["produto"].str.startswith("prev_")].to_dict("records") if "produto" in meteo else []
+    prev_text = "; ".join(f"{r['produto']} {r['início (UTC)'][:7]}..{r['fim (UTC)'][:7]}" for r in prev if r["início (UTC)"]) or "não baixadas"
+    gauges_with_rain = int((gauges["registros com chuva"] > 0).sum()) if not gauges.empty else 0
+    rows = [
+        ("Cota de Porto Mauá 74720000 (ANA telemetria)", "baixada", "seções 1-4; desde 2018-12-21"),
+        ("Cota e vazão consistidas de Porto Mauá (HidroWeb)", "baixada (cota e vazão diárias)",
+         "HidroSerieHistorica: consistido 2018-12..2023-12, bruto até 2026-06 (`src/ingest/ana_hidroserie.py`)"),
+        ("Medições de descarga e curva-chave de Porto Mauá", "pendente: credencial",
+         "a API de documentos do HidroWeb devolve 401 sem login; o HidroWebService exige ANA_HIDRO_ID/ANA_HIDRO_SENHA"),
+        ("Alto Uruguai, Itapiranga, Iraí, Foz Jusante, Barra do Chapecó (ANA)", "baixadas", "seções 1-3"),
+        ("Porto Lucena 74800000 (ANA)", "baixada", "seções 1-3"),
+        ("ONS: Foz do Chapecó, Itá, Machadinho, Barra Grande, Campos Novos (e demais da bacia)", "baixadas", "2010-01..hoje, seções 1-3"),
+        ("Chuva horária em grade (ERA5) e umidade do solo (ERA5-Land)", "baixadas", "seção 5; a chuva do ERA5-Land vem nula, por isso a chuva é do ERA5"),
+        ("Pluviômetros telemétricos da ANA", f"{len(gauges)} postos baixados, {gauges_with_rain} com chuva",
+         "seção 7; só a área incremental (acima da Foz a afluência já vem do ONS), desde 2018-09"),
+        ("Previsões de chuva arquivadas (Previous Runs)", "baixadas", prev_text + ". A Historical Forecast API não foi baixada: costura só os primeiros prazos de cada rodada"),
+        ("Previsões ao vivo do ensemble (tarefa 6)", f"arquivando: {int(ens.rodadas.sum()) if not ens.empty else 0} rodadas",
+         "seção 6; workflow horário `archive_live.yml`, branch `archive`"),
+        ("Cotas de alerta do SGB e previsões oficiais", f"cotas lidas: {limits_text}",
+         "gráfico do SACE (`python -m src.ingest.sgb`); o SGB não publica previsão numérica para Porto Mauá no painel público"),
+        ("Datas reais de paralisação da balsa", "pendente: sem fonte pública estruturada", "precisa do operador, da prefeitura ou de registro próprio"),
+    ]
+    return pd.DataFrame(rows, columns=["série do plano", "situação", "detalhe"])
 
 
 def _fmt_events(df: pd.DataFrame) -> pd.DataFrame:
@@ -240,6 +273,10 @@ def run() -> str:
         "## 7. Pluviômetros telemétricos da ANA na área incremental",
         "",
         gauge_summary or "(não baixados)",
+        "",
+        "## 8. Séries da tabela do plano",
+        "",
+        md_table(plan_table(meteo, gauges, ens)),
         "",
     ]
     text = "\n".join(lines)
