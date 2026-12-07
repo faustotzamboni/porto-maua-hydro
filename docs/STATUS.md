@@ -2,7 +2,72 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 0 concluída. Próxima: Fase 1 (banco de dados histórico)
+## Fase atual: 1 concluída. Próxima: Fase 2 (o juiz: backtest e baselines)
+
+## 07/12/2026: Fase 1, banco de dados histórico
+
+**Aceite:**
+- Séries da tabela do plano: todas baixadas, menos as medições de descarga e a curva-chave (pendem da credencial do HidroWebService) e as datas de paralisação da balsa (não têm fonte pública). Detalhe em `reports/inventario_dados.md`, seção 8.
+- Inventário gerado: `reports/inventario_dados.md` (`python -m src.qc.inventory`).
+- Eventos acima de 800 cm com Porto Mauá, Itapiranga ou Alto Uruguai e a Foz completos (>= 90% das horas em [início − 72 h, fim]): **21** de 25 eventos na telemetria horária (critério: 15). Acima de 720 cm: 33 de 38. Lista em `data/processed/eventos_porto_maua.csv`.
+
+**Feito, por tarefa:**
+- **T6, arquivamento ao vivo** (ligado primeiro, em 07/12 01:14 UTC). `src/ingest/live_archive.py` e `.github/workflows/archive_live.yml`, com cron `17 * * * *`. A cada execução, grava só as rodadas novas do ensemble ECMWF IFS 0,25 (51 membros) e do GEFS 0,25 (31 membros) nos 77 pontos, no passo nativo de 3 h, em `data/archive/ensemble/<modelo>/AAAA/MM/` no branch `archive`. Também registra a latência da ANA e do ONS em `data/archive/log/`.
+  - Primeiras rodadas: ECMWF 06/12 12Z (198 KB, disponível às 22:58Z, cerca de 11 h após a inicialização) e GEFS 06/12 18Z (133 KB). Execuções manuais `47727682358` e `47735180807` com sucesso.
+- **T1, coletores.** `src/ingest/http.py`: cache por arquivo, retry com espera exponencial (2 s, dobrando até 300 s, respeitando Retry-After), User-Agent genérico, intervalo mínimo por host e POST.
+  - ANA, `src/ingest/ana.py`: rota legada mensal, com o mês aberto gravado como `_parcial_AAAAMMDD`. A rota HidroWebService está pronta, mas só implementa a autenticação quando houver credencial. Resultado: 7 estações, 1.620 meses, 0 erros (`python -m src.ingest.ana`).
+  - HidroWeb, `src/ingest/ana_hidroserie.py`: cota e vazão diárias consistidas de Porto Mauá, de 2018-12 a 2023-12 (1.857 dias), e brutas até 2026-06.
+  - ONS, `src/ingest/ons.py`: 204 meses (2010-01 a 2026-12) e 1.584.835 linhas da bacia do Uruguai, 0 erros.
+  - Open-Meteo, `src/ingest/openmeteo.py`, nos 77 pontos de grade:
+    - ERA5 (chuva) e ERA5-Land (umidade do solo 0–7 e 7–28 cm), de 2016-01 a 2026-12, 88 blocos cada.
+    - Previous Runs ECMWF IFS 0,25 (previous_day1..5) desde 2024-02 e GFS desde 2024-01, 24 blocos cada. O limite da API gratuita interrompeu ERA5 e GFS uma vez cada; a retomada, menos de 1 h depois, continuou do cache.
+  - Bacia, `src/ingest/hydrobasins.py`: HydroBASINS nível 8 com 137 polígonos e área de 90.708,7 km² (ANA: 90.700). São 10 zonas, com grade de 0,25° (0,5° acima da Foz).
+  - SGB, `src/ingest/sgb.py`: gráfico do SACE com as cotas de Porto Mauá: **atenção 800, alerta 950 e inundação 1050 cm**. O SGB não publica previsão numérica para Porto Mauá.
+  - Pluviômetros, `src/ingest/ana_gauges.py`: 135 plataformas fluviométricas telemétricas da área incremental sondadas em out/2026. As 77 que têm chuva foram baixadas desde 2018-09, com 0 erros. Somando as 5 estações principais que medem chuva, são 82 em `data/processed/basins/ana_pluviometros.csv`, com pelo menos uma em cada uma das 9 zonas incrementais. Muitas também medem nível em afluentes (Chapecó, Peperi, Turvo, Guarita, Várzea), o que serve à Fase 3.
+- **T2, fuso** (`reports/fuso_horario.md`, `python -m src.qc.timezone_check`):
+  - **ANA: UTC−3 fixo.**
+  - **ONS: hora civil de Brasília com horário de verão até fev/2019**, rotulada pelo fim da hora. A hora que não existe ou que se repete é descartada (`hora_ambigua`: 14 a 17 por usina).
+  - **Open-Meteo:** pedido em GMT.
+  - Evidências:
+    - Na Foz do Chapecó, a hora 01:00 do ONS falha em 6 dos 7 dias de entrada no horário de verão, contra 0,9% dos dias comuns.
+    - Os degraus de defluência na Foz caem 1 h antes na ANA dentro do horário de verão (78 de 97 eventos) e na mesma hora fora dele (416 de 634).
+    - Contra o ERA5, a ANA tem pico em +3 ou +4 h.
+    - De 27/11 a 07/12, a cota do SGB com epoch UTC é idêntica a 100% da ANA convertida com UTC−3.
+    - Depois da conversão, os pares ONS–ANA têm a mesma defasagem dentro e fora do horário de verão (Foz → Itapiranga: 14,0 h e 13,8 h).
+- **T3, QC** (`src/qc/flags.py`, `src/qc/process.py`, `python -m src.qc.process`):
+  - Marca picos isolados (> 25 cm), valores fora de 1–3000 cm, trechos parados (> 12 h), degraus de datum (salto > 50 cm que persiste por 24 registros), duplicatas conflitantes e lacunas.
+  - Preenche só lacunas de até 2 h e nunca em subida (> 5 cm).
+  - A série horária guarda a origem de cada valor: `obs`, `obs_vizinho` (até 15 min da hora cheia), `interp` ou `faltante`.
+  - Contagens em `data/processed/series/resumo_qc.csv`. Porto Mauá: 2 picos, 1.725 registros parados, 8 degraus e 193 horas interpoladas.
+- **T4, atrasos por faixa** (`reports/atrasos_por_vazao.md`, `python -m src.features.lag_by_flow`): o atraso cai com a vazão. Abaixo de 300 cm (~870 m³/s) contra 500–900 cm (6.100–9.500 m³/s):
+  - Itapiranga: 25 h contra 15 h.
+  - Alto Uruguai: 15 h contra 9 h.
+  - Iraí: 35 h contra 21 h.
+  - Foz (ONS): 37 h contra 25,5 h.
+- **T5, inventário:** `reports/inventario_dados.md`, com cobertura por série e ano, QC, eventos de 720 e 800 cm (duração e pico), meteorologia, ensemble arquivado, pluviômetros e situação de cada série do plano.
+- Testes: `python -m pytest -q` com 60 passed (eram 32 na Fase 0). Novos: `test_ingest_http`, `test_live_archive`, `test_qc_flags` (inclui fuso), `test_events` e `test_sgb`.
+
+**Decisões (tomadas sozinho; simples e reversíveis):**
+- Os brutos ficam no git: cerca de 113 MB (ANA 54, Open-Meteo 43, ONS 16). Os zips do HydroBASINS (157 MB) ficam fora, porque se baixam de novo pelo `src/ingest/hydrobasins.py`. As séries processadas (`data/processed/series/*.parquet`) não, porque se regeneram com `python -m src.qc.process`. O `.gitattributes` marca `data/raw/` e `data/archive/` como binários, para o `autocrlf` não mudar bytes.
+- O arquivo ao vivo fica no branch `archive`, fora do `main`, para não inchar o histórico do código.
+- Grade de 0,25° na área incremental e de 0,5° acima da Foz, onde a afluência já vem medida pelo ONS.
+- Chuva do ERA5, e não do ERA5-Land: o Open-Meteo devolve a chuva do ERA5-Land nula. O ERA5-Land fica só para a umidade do solo.
+- Previsões passadas via Previous Runs (desde 2024), e não via Historical Forecast API, que costura só os primeiros prazos de cada rodada.
+- O plano cita o Open-Meteo com `timezone=America/Sao_Paulo`. Os pedidos usam `timezone=GMT`: os dados são os mesmos, sem a hora ambígua do horário de verão.
+- Pluviômetros: no serviço legado da ANA, a chuva sai pelo código da plataforma fluviométrica. Os códigos pluviométricos (26xxxxx, 27xxxxx) respondem "Sem dados para esta estação": testei 36 postos × 100 meses, 0 linhas. A lista passou a ser a das plataformas fluviométricas telemétricas da área incremental com chuva no mês de sondagem (out/2026), desde 2018-09.
+- `src/collectors`, `src/data`, `src/evaluation` e `src/service` ficaram como estavam. O código novo mora em `src/ingest` e `src/qc` e só reaproveita o leitor de XML `_rows` e a URL do inventário de `src/collectors/ana_collector.py`. O `requirements.txt` ganhou numpy, pandas, pyarrow e pytest.
+- Iraí e Porto Lucena têm muitas horas interpoladas (17.825 e 10.147) porque a leitura antiga era espaçada (de 2 em 2 h ou mais). Está dentro da regra de até 2 h fora de subida, mas a Fase 2 deve conferir se usa esses anos.
+
+**Pendências:**
+- Credencial do HidroWebService (hidro@ana.gov.br), para as medições de descarga e a curva-chave de Porto Mauá. A API de documentos do HidroWeb devolve 401 sem login.
+- Datas reais de paralisação da balsa (operador, prefeitura, imprensa e registro próprio).
+- `data/raw/ana/26*/` e `data/raw/ana/27*/`: 36 pastas com 3.600 meses vazios das respostas "Sem dados" da rota pluviométrica. Não estão no git. Apagar exige aprovação (regra de `data/raw/`).
+- Telemetria de Porto Mauá com nível em só 39–55% das horas em 2019–2021. A cota diária do HidroWeb mostra eventos que a telemetria perdeu (2019-05 com 882 e 890 cm, 2022-05-05 com 1.001 cm).
+- O serviço legado da ANA teve descontinuação anunciada. Se cair, o arquivo ao vivo registra a falha no log de latência.
+- Minutos de Actions: cerca de 720 execuções por mês, de 1 a 2 min cada.
+- **O agendamento horário do `archive_live.yml` ainda não disparou.** Até 03:30 UTC de 07/12 só rodaram as duas execuções manuais, embora o workflow esteja ativo no `main` com cron `17 * * * *`. O GitHub costuma atrasar os primeiros agendamentos. Conferir com `gh run list --workflow archive_live.yml`: se continuar sem execuções `schedule`, a alternativa é um agendador local, que exige aprovação por mexer fora da pasta do projeto.
+
+**Próximo passo:** Fase 2 (scorecard com persistência, tendência amortecida e legado, folds por ano hidrológico com carência de 72 h e holdout dos 12 meses mais recentes), num chat novo.
 
 ## 06/12/2026: Fase 0, recomeço limpo
 
@@ -74,8 +139,8 @@ A propagação da Foz é a parte que tem valor.
 ## Pendências abertas
 
 - Pedir credencial do HidroWebService à ANA (hidro@ana.gov.br). O serviço legado teve descontinuação anunciada.
-- **SGB SAH Uruguai** (verificado em 06/12/2026): Porto Mauá é ponto monitorado no painel https://sace.sgb.gov.br/uruguai/ (id 56, sigla 7472000, fuso GMT-3, status "Normal"). A lista de pontos vem de `https://sace.sgb.gov.br/uruguai/api/geojson/point`, e as classes de alerta de `/uruguai/rest/alertas`.
-  - Ainda falta descobrir: os valores das cotas de atenção, alerta e inundação de Porto Mauá, e se o SGB publica previsão numérica para lá.
-  - Tarefa para a Fase 1: abrir o painel, clicar em Porto Mauá, olhar as requisições de rede do navegador (DevTools → Network) e documentar o endpoint que devolve a série, os limiares e a previsão.
-  - Os boletins em PDF ficam em `sgb.gov.br/sace/boletins/Uruguai/`.
+- **SGB SAH Uruguai** (resolvido em 07/12/2026): Porto Mauá é o ponto 56 do painel https://sace.sgb.gov.br/uruguai/. Os dados vêm por DWR (POST, sem sessão).
+  - `GeradorGraficoService.obtemGraficoPontoMonitoramento` devolve ~30 dias de cota (epoch UTC) e as cotas de atenção (800), alerta (950) e inundação (1050 cm). O coletor é `python -m src.ingest.sgb`.
+  - `RelatorioService.gerarRelatorioVerDados` devolve uma tabela das últimas 24 h, de 15 em 15 min.
+  - Não há previsão numérica pública para Porto Mauá. Os boletins em PDF ficam em `sgb.gov.br/sace/boletins/Uruguai/`.
 - Começar o registro de paralisações reais da balsa (data, hora, cota e motivo).
