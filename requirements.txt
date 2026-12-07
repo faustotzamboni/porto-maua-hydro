@@ -1,2 +1,6 @@
 matplotlib
 scipy
+numpy
+pandas
+pyarrow
+pytest
