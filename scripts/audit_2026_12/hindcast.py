@@ -9,7 +9,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\User\OneDrive\Documentos\CursorCode\pessoal- balsa\porto_maua_hydro")
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from legacy.models.hydrology_physics import (  # noqa: E402
