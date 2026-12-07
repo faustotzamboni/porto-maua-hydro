@@ -7,9 +7,12 @@ name: Arquivar previsões ao vivo
 # e 15:23 (06Z) UTC em 06-07/12/2026, e o GEFS ~5h45 depois da inicialização
 # (log do branch archive). 00:40, 03:40 e 15:40 caem logo depois do ECMWF, e cada
 # rodada do GEFS tem duas execuções na janela em que é a mais recente.
+# A ECMWF 12Z (chega ~23:00, é trocada pela 18Z ~03:00) teria só a das 00:40; as extras
+# de 23:40 e 01:40 dão a ela três chances (AGENTS.md, regra "Custo zero").
 on:
   schedule:
     - cron: "40 */3 * * *"
+    - cron: "40 1,23 * * *"
   workflow_dispatch:
 
 permissions:
