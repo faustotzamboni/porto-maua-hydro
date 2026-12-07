@@ -8,8 +8,13 @@ Saídas em ``data/processed/series/``:
   preenchida, ``faltante``).
 - ``ons_<id>_horario.parquet``: vazões e nível de montante por reservatório, em UTC.
 
-Fusos (confirmados em ``reports/fuso_horario.md`` pela tarefa 2): ANA legado e ONS gravam
-hora de Brasília, UTC-3 fixo, sem horário de verão.
+Fusos (``reports/fuso_horario.md``, tarefa 2):
+- ANA legado: UTC-3 fixo. Dentro do horário de verão a ANA fica 1 h atrás do ONS e a
+  defasagem Foz -> Iraí (ANA x ANA) não muda; as falhas da ANA nas noites de transição são
+  registros perdidos, não troca de relógio.
+- ONS: hora civil de Brasília COM horário de verão (até fev/2019), rotulada pelo fim da hora.
+  Nos dias de entrada a hora 00-01 não existe (valor ausente ou parcial) e na saída a hora
+  23-24 se repete: as duas ficam sem hora UTC (``hora_ambigua``) e fora da série limpa.
 """
 
 from __future__ import annotations
@@ -27,7 +32,7 @@ from src.qc import flags
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "data" / "processed" / "series"
 ANA_UTC_OFFSET_H = 3
-ONS_UTC_OFFSET_H = 3
+ONS_TZ = "America/Sao_Paulo"
 
 
 @dataclass(frozen=True)
@@ -49,17 +54,30 @@ def to_utc(naive: pd.Series, offset_h: int) -> pd.Series:
     return (pd.to_datetime(naive) + pd.Timedelta(hours=offset_h)).dt.tz_localize("UTC")
 
 
+def civil_to_utc(naive: pd.Series, tz: str = ONS_TZ) -> pd.Series:
+    """Hora civil local -> UTC. Hora ambígua (saída do horário de verão) e inexistente viram NaT."""
+    local = pd.to_datetime(naive).dt.tz_localize(tz, ambiguous="NaT", nonexistent="NaT")
+    return local.dt.tz_convert("UTC")
+
+
 def ons_instant(din_instante: pd.Series) -> pd.Series:
     """O ONS rotula a hora pelo fim (01:00 a 23:00) e grava a 24ª hora como ``23:59``: vira 00:00 do dia seguinte."""
     t = pd.to_datetime(din_instante)
     return t.where(t.dt.minute != 59, t.dt.ceil("1h"))
 
 
+def ons_utc(din_instante: pd.Series) -> pd.Series:
+    """Fim da hora em UTC. A hora vale pelo seu início: se o início não existe ou se repete no relógio civil, NaT."""
+    start = civil_to_utc(ons_instant(din_instante) - pd.Timedelta(hours=1))
+    return start + pd.Timedelta(hours=1)
+
+
 def ana_native(code: str, qc: StageQC) -> pd.DataFrame:
     raw = ana.load_station(code)
+    utc = to_utc(raw.data_hora, ANA_UTC_OFFSET_H)
     df = pd.DataFrame(
         {
-            "time_utc": to_utc(raw.data_hora, ANA_UTC_OFFSET_H),
+            "time_utc": utc,
             "nivel_cm": raw.nivel.astype(float),
             "vazao_m3s": raw.vazao.astype(float),
             "chuva_mm": raw.chuva.astype(float),
@@ -132,6 +150,7 @@ def process_ana(code: str) -> dict:
         "parado_registros": int(native.parado.sum()),
         "degrau": int(native.degrau.sum()),
         "duplicado_conflito": int(native.duplicado_conflito.sum()),
+        "hora_ambigua": 0,
     }
 
 
@@ -147,7 +166,9 @@ ONS_FLOW_MAX = 60000.0
 
 def process_ons(raw: pd.DataFrame, reservoir: str) -> tuple[pd.DataFrame, dict]:
     df = raw[raw.id_reservatorio.str.strip() == reservoir].copy()
-    df["time_utc"] = to_utc(ons_instant(df.din_instante), ONS_UTC_OFFSET_H)
+    df["time_utc"] = ons_utc(df.din_instante)
+    ambiguous = int(df.time_utc.isna().sum())
+    df = df[df.time_utc.notna()]
     for src, dst in ONS_COLUMNS.items():
         df[dst] = pd.to_numeric(df[src].str.strip().str.replace(",", "."), errors="coerce")
     df["duplicado_conflito"] = df.groupby("time_utc").defluente_m3s.transform("nunique") > 1
@@ -176,6 +197,7 @@ def process_ons(raw: pd.DataFrame, reservoir: str) -> tuple[pd.DataFrame, dict]:
         "parado_registros": int(out.parado.sum()),
         "degrau": 0,
         "duplicado_conflito": int(df.duplicado_conflito.sum()),
+        "hora_ambigua": ambiguous,
     }
     return out, stats
 

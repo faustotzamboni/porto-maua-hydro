@@ -59,6 +59,31 @@ def test_ons_2359_becomes_next_midnight():
     assert t.dt.strftime("%Y-%m-%d %H:%M").tolist() == ["2024-05-01 23:00", "2024-05-02 00:00", "2024-05-02 01:00"]
 
 
+def test_civil_time_handles_brazilian_dst():
+    from src.qc.process import civil_to_utc
+
+    stamps = pd.Series(["2018-06-01 12:00:00", "2018-12-01 12:00:00", "2019-02-16 23:30:00", "2026-12-01 12:00:00"])
+    utc = civil_to_utc(stamps)
+    assert utc[0].strftime("%H:%M") == "15:00"
+    assert utc[1].strftime("%H:%M") == "14:00"
+    assert pd.isna(utc[2])
+    assert utc[3].strftime("%H:%M") == "15:00"
+
+
+def test_ons_hour_ending_labels_follow_civil_time():
+    from src.qc.process import ons_utc
+
+    labels = pd.Series(["2018-06-01 12:00:00", "2018-12-01 12:00:00", "2017-10-15 01:00:00", "2017-10-15 02:00:00",
+                        "2017-02-18 23:59:00", "2017-02-19 01:00:00"])
+    utc = ons_utc(labels)
+    assert utc[0].strftime("%d %H:%M") == "01 15:00"
+    assert utc[1].strftime("%d %H:%M") == "01 14:00"
+    assert pd.isna(utc[2])
+    assert utc[3].strftime("%d %H:%M") == "15 04:00"
+    assert pd.isna(utc[4])
+    assert utc[5].strftime("%d %H:%M") == "19 04:00"
+
+
 def test_long_gap_is_left_missing():
     v = pd.Series([300, np.nan, np.nan, np.nan, 300], dtype=float)
     filled, mask = flags.fill_short_gaps(v, max_fill=2, max_rise=5)
