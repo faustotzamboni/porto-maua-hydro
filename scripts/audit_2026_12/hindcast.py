@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(r"C:\Users\User\OneDrive\Documentos\CursorCode\pessoal- balsa\porto_maua_hydro")
 sys.path.insert(0, str(ROOT))
 
-from src.models.hydrology_physics import (  # noqa: E402
+from legacy.models.hydrology_physics import (  # noqa: E402
     RatingCurve, muskingum_cunge, route_muskingum, staff_stage_cm, nudge_stage,
     stage_arrival_cm, discharge_from_stage_m3s, stage_from_discharge_cm,
     cumulative_effective_rainfall_mm, potential_retention_mm, adjust_curve_number,
@@ -21,7 +21,7 @@ from src.models.hydrology_physics import (  # noqa: E402
 )
 
 P = {}
-for line in (ROOT / "config" / "calibrated_parameters.yaml").read_text(encoding="utf-8").splitlines():
+for line in (ROOT / "legacy" / "config" / "calibrated_parameters.yaml").read_text(encoding="utf-8").splitlines():
     if line and not line.startswith("#"):
         k, v = line.split(":", 1)
         try:

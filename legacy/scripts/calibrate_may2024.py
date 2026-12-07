@@ -10,18 +10,18 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scipy.optimize import minimize  # noqa: E402
 
-from src.data.gaps import regularize  # noqa: E402
-from src.data.hourly import hourly_mean  # noqa: E402
-from src.data.meteo_collector import BASIN_SAMPLE_POINTS, fetch_gridded_archive, fetch_archive_precipitation, FOZ_UPSTREAM_POINT  # noqa: E402
-from src.data.series_io import read_outflow_csv, read_stage_csv  # noqa: E402
-from src.evaluation import kling_gupta, mean_absolute_error, nash_sutcliffe, threshold_score  # noqa: E402
-from src.models.hydrology_physics import (  # noqa: E402
+from legacy.data.gaps import regularize  # noqa: E402
+from legacy.data.hourly import hourly_mean  # noqa: E402
+from legacy.data.meteo_collector import BASIN_SAMPLE_POINTS, fetch_gridded_archive, fetch_archive_precipitation, FOZ_UPSTREAM_POINT  # noqa: E402
+from legacy.data.series_io import read_outflow_csv, read_stage_csv  # noqa: E402
+from legacy.evaluation import kling_gupta, mean_absolute_error, nash_sutcliffe, threshold_score  # noqa: E402
+from legacy.models.hydrology_physics import (  # noqa: E402
     REACH_FOZ_ITAPIRANGA_M,
     REACH_ITAPIRANGA_PORTO_MAUA_M,
     FOZ_DRAINAGE_KM2,
@@ -306,7 +306,7 @@ def main() -> int:
     basal_cn = PREVIOUS["cn"]
     k_rec = PREVIOUS["k_rec"]
 
-    config = ROOT / "config" / "calibrated_parameters.yaml"
+    config = ROOT / "legacy" / "config" / "calibrated_parameters.yaml"
     config.write_text(
         "\n".join(
             [

@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
 def _load_status() -> dict:
     path = ROOT / "data" / "processed" / "forecast_status.json"
     if not path.exists():
-        raise SystemExit("rode python forecast.py antes de compilar o site")
+        raise SystemExit("rode python legacy/forecast.py antes de compilar o site")
     return json.loads(path.read_text(encoding="utf-8"))
 
 

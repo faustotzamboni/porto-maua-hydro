@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from src.models.hydrology_physics import (
+from legacy.models.hydrology_physics import (
     adjust_curve_number,
     convolve_hydrograph,
     cumulative_effective_rainfall_mm,
@@ -103,7 +103,7 @@ class RoutingTest(unittest.TestCase):
     def test_ita_release_persists_when_the_next_day_is_dry(self) -> None:
         from datetime import datetime, timedelta
 
-        from src.models.hydrology_physics import foz_release_from_upstream
+        from legacy.models.hydrology_physics import foz_release_from_upstream
 
         origin = datetime(2026, 11, 5, 23, 0)
         foz = [(origin - timedelta(hours=hour), 11_000.0) for hour in range(48, 0, -1)]
@@ -115,7 +115,7 @@ class RoutingTest(unittest.TestCase):
     def test_ita_rise_still_in_transit_arrives_before_persistence(self) -> None:
         from datetime import datetime, timedelta
 
-        from src.models.hydrology_physics import foz_release_from_upstream
+        from legacy.models.hydrology_physics import foz_release_from_upstream
 
         origin = datetime(2026, 11, 5, 23, 0)
         foz = [(origin - timedelta(hours=1), 9_000.0)]
@@ -130,7 +130,7 @@ class RoutingTest(unittest.TestCase):
     def test_itapiranga_rise_is_gone_after_two_travel_times(self) -> None:
         from datetime import datetime, timedelta
 
-        from src.models.hydrology_physics import stage_arrival_cm
+        from legacy.models.hydrology_physics import stage_arrival_cm
 
         now = datetime(2026, 11, 5, 22, 0)
         series = [

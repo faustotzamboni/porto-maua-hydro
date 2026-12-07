@@ -27,7 +27,7 @@ from src.evaluation import (  # noqa: E402
     nash_sutcliffe,
     threshold_score,
 )
-from src.models.hydrology_physics import (  # noqa: E402
+from legacy.models.hydrology_physics import (  # noqa: E402
     REACH_FOZ_ITAPIRANGA_M,
     REACH_ITAPIRANGA_PORTO_MAUA_M,
     adjust_curve_number,

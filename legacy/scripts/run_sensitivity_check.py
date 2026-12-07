@@ -6,12 +6,12 @@ import math
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.calibrate_may2024 import antecedent_from_archives, load_case, simulate  # noqa: E402
-from src.models.hydrology_physics import RatingCurve  # noqa: E402
+from legacy.scripts.calibrate_may2024 import antecedent_from_archives, load_case, simulate  # noqa: E402
+from legacy.models.hydrology_physics import RatingCurve  # noqa: E402
 
 
 def load_yaml(path: Path) -> dict[str, float]:
@@ -51,7 +51,7 @@ def stable(series: list[float]) -> bool:
 
 
 def main() -> int:
-    parameters = load_yaml(ROOT / "config" / "calibrated_parameters.yaml")
+    parameters = load_yaml(ROOT / "legacy" / "config" / "calibrated_parameters.yaml")
     case = load_case()
     antecedent = antecedent_from_archives(case["index"])
     base = {

@@ -10,7 +10,7 @@ if exist ".venv\Scripts\python.exe" (
 )
 
 echo Conectando às APIs da ANA e ONS...
-"%PY%" forecast.py
+"%PY%" legacy\forecast.py
 if errorlevel 1 (
   echo A previsão terminou com erro.
   pause
@@ -18,7 +18,7 @@ if errorlevel 1 (
 )
 
 echo Compilando o painel...
-"%PY%" src\service\build_site.py
+"%PY%" legacy\service\build_site.py
 if errorlevel 1 (
   echo A compilação do site terminou com erro.
   pause

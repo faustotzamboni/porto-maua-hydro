@@ -9,19 +9,19 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.calibrate_may2024 import BASINS, WIDTH_M, hourly_index, simulate  # noqa: E402
-from src.collectors.ana_collector import fetch_telemetry  # noqa: E402
-from src.collectors.ons_collector import monthly_url  # noqa: E402
-from src.data.gaps import regularize  # noqa: E402
-from src.data.hourly import hourly_mean  # noqa: E402
-from src.data.meteo_collector import FOZ_UPSTREAM_POINT, fetch_archive_precipitation, fetch_gridded_archive  # noqa: E402
-from src.data.series_io import write_stage_csv  # noqa: E402
-from src.evaluation import kling_gupta, mean_absolute_error, nash_sutcliffe  # noqa: E402
-from src.models.hydrology_physics import RatingCurve  # noqa: E402
+from legacy.scripts.calibrate_may2024 import BASINS, WIDTH_M, hourly_index, simulate  # noqa: E402
+from legacy.collectors.ana_collector import fetch_telemetry  # noqa: E402
+from legacy.collectors.ons_collector import monthly_url  # noqa: E402
+from legacy.data.gaps import regularize  # noqa: E402
+from legacy.data.hourly import hourly_mean  # noqa: E402
+from legacy.data.meteo_collector import FOZ_UPSTREAM_POINT, fetch_archive_precipitation, fetch_gridded_archive  # noqa: E402
+from legacy.data.series_io import write_stage_csv  # noqa: E402
+from legacy.evaluation import kling_gupta, mean_absolute_error, nash_sutcliffe  # noqa: E402
+from legacy.models.hydrology_physics import RatingCurve  # noqa: E402
 
 # Outubro/novembro de 2023 devolve 504 no serviço legado. Setembro de 2026
 # responde e a cota passou de 800 cm, fora da janela de calibração.
@@ -33,7 +33,7 @@ USER_AGENT = "porto-maua-hydro/0.1"
 
 def load_settings() -> dict[str, float]:
     values: dict[str, float] = {}
-    for line in (ROOT / "config" / "calibrated_parameters.yaml").read_text(encoding="utf-8").splitlines():
+    for line in (ROOT / "legacy" / "config" / "calibrated_parameters.yaml").read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
         key, value = line.split(":", 1)
@@ -167,7 +167,7 @@ def main() -> int:
 
 ## Fora da amostra: 08/09/2026 a 22/09/2026
 
-Outubro e novembro de 2023 não saíram do serviço legado (erro 504). Esta janela responde e a cota passou de 800 cm. Os parâmetros de `config/calibrated_parameters.yaml` ficaram congelados. A chuva é o arquivo Open-Meteo e a defluência é a série horária da Foz do Chapecó.
+Outubro e novembro de 2023 não saíram do serviço legado (erro 504). Esta janela responde e a cota passou de 800 cm. Os parâmetros de `legacy/config/calibrated_parameters.yaml` ficaram congelados. A chuva é o arquivo Open-Meteo e a defluência é a série horária da Foz do Chapecó.
 
 | Métrica | Valor |
 |---|---:|

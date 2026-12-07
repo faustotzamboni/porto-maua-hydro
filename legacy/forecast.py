@@ -10,13 +10,13 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.collectors.ana_collector import fetch_telemetry  # noqa: E402
-from src.collectors.ons_collector import monthly_url  # noqa: E402
-from src.data.meteo_collector import (  # noqa: E402
+from legacy.collectors.ana_collector import fetch_telemetry  # noqa: E402
+from legacy.collectors.ons_collector import monthly_url  # noqa: E402
+from legacy.data.meteo_collector import (  # noqa: E402
     basin_rain_volume_m3,
     fetch_gridded_ensemble,
     fetch_hourly_precipitation,
@@ -24,12 +24,12 @@ from src.data.meteo_collector import (  # noqa: E402
     five_day_total_mm,
     forecast_from,
 )
-from src.data.series_io import read_outflow_csv, read_stage_csv, write_outflow_csv, write_stage_csv  # noqa: E402
-from src.evaluation import quantile  # noqa: E402
+from legacy.data.series_io import read_outflow_csv, read_stage_csv, write_outflow_csv, write_stage_csv  # noqa: E402
+from legacy.evaluation import quantile  # noqa: E402
 import json
 
-from src.evaluation.forecast_tracker import append_forecast, historical_skill, reconcile  # noqa: E402
-from src.models.hydrology_physics import (  # noqa: E402
+from legacy.evaluation.forecast_tracker import append_forecast, historical_skill, reconcile  # noqa: E402
+from legacy.models.hydrology_physics import (  # noqa: E402
     adjust_curve_number,
     convolve_hydrograph,
     cumulative_effective_rainfall_mm,
@@ -367,9 +367,9 @@ def save_plot(
 
 
 def main() -> int:
-    parameter_path = ROOT / "config" / "calibrated_parameters.yaml"
+    parameter_path = ROOT / "legacy" / "config" / "calibrated_parameters.yaml"
     if not parameter_path.exists():
-        print("faltam parâmetros em config/calibrated_parameters.yaml")
+        print("faltam parâmetros em legacy/config/calibrated_parameters.yaml")
         return 1
     print("Conectando às APIs da ANA e ONS...")
     settings = load_calibration(parameter_path)
@@ -571,7 +571,7 @@ def main() -> int:
     print(f"gráfico: {figure}")
     if skill:
         print(skill)
-    from src.service.build_site import build
+    from legacy.service.build_site import build
 
     build()
     return 0
