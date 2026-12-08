@@ -1,0 +1,143 @@
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.backtest import config, emissions, methods
+from src.features import table
+from src.models import ladder
+from src.product import forecast, model, panel, verify
+
+
+def _const(family: str, lead: int, columns: tuple[str, ...], intercept: float, rain_coef: float = 0.0) -> model.Fitted:
+    coef = np.zeros((len(columns) + 1, len(config.QUANTILES)))
+    coef[-1, :] = intercept
+    if "chuva_prev_ecmwf_inc" in columns:
+        coef[columns.index("chuva_prev_ecmwf_inc"), :] = rain_coef
+    zeros = np.zeros(len(columns))
+    return model.Fitted(family, lead, "au_ita", columns, zeros, np.ones(len(columns)), coef, zeros)
+
+
+def _bundle() -> tuple[model.Bundle, pd.Series]:
+    base_cols = ("au_h", "ita_h")
+    rain_cols = base_cols + tuple(ladder.ECMWF)
+    fitted = {}
+    conformal = {}
+    for lead in config.LEADS:
+        fitted[("base", lead, "au_ita")] = _const("base", lead, base_cols, intercept=lead)
+        conformal[("base", lead)] = {None: np.zeros(len(config.QUANTILES))}
+    for lead in model.RAIN_LEADS:
+        fitted[("ecmwf", lead, "au_ita")] = _const("ecmwf", lead, rain_cols, intercept=0.0, rain_coef=1.0)
+        conformal[("ecmwf", lead)] = {None: np.zeros(len(config.QUANTILES))}
+    row = pd.Series({c: 0.0 for c in rain_cols})
+    row["au_h"] = 400.0
+    row["ita_h"] = 500.0
+    row["chuva_prev_ecmwf_inc"] = 30.0
+    row["tem_prev_ecmwf"] = 1.0
+    rows = {lead: row for lead in config.LEADS}
+    return model.Bundle(fitted, conformal, {"procedimento": "teste"}), rows
+
+
+def test_hourly_interpolates_and_splits_the_rain_lines():
+    bundle, rows = _bundle()
+    h0 = 500.0
+    hours, rain_ok = forecast.hourly(bundle, rows, h0, "estavel")
+    assert rain_ok is True
+    by_h = {item["h"]: item for item in hours}
+    assert list(by_h) == list(range(0, 73))
+    assert by_h[0]["p50"] == 500.0
+    assert by_h[0]["p800"] == 0.0
+    assert by_h[2]["p50"] == pytest.approx(502.0)
+    assert by_h[2]["linha"] == "m1"
+    assert by_h[2]["sem_chuva"] is None
+    assert by_h[36]["p50"] == pytest.approx(536.0)
+    assert by_h[42]["linha"] == "transicao"
+    assert by_h[42]["p50"] == pytest.approx(533.0)
+    assert by_h[48]["linha"] == "com_chuva"
+    assert by_h[48]["p50"] == pytest.approx(530.0)
+    assert by_h[48]["sem_chuva"]["p50"] == pytest.approx(500.0)
+    assert by_h[54]["sem_chuva"]["p50"] == pytest.approx(500.0)
+    assert by_h[48]["p10"] <= by_h[48]["p50"] <= by_h[48]["p90"]
+
+
+def test_without_published_rain_the_main_line_stays_on_m1():
+    bundle, rows = _bundle()
+    for lead in model.RAIN_LEADS:
+        rows[lead] = rows[lead].copy()
+        rows[lead]["tem_prev_ecmwf"] = 0.0
+    hours, rain_ok = forecast.hourly(bundle, rows, 500.0, "estavel")
+    assert rain_ok is False
+    at_48 = hours[48]
+    assert at_48["linha"] == "m1"
+    assert at_48["p50"] == pytest.approx(548.0)
+    assert at_48["sem_chuva"]["p50"] == pytest.approx(500.0)
+
+
+def test_stale_reading_has_no_verdict():
+    bundle, _rows = _bundle()
+    when = pd.Timestamp("2026-12-08 15:00", tz="UTC")
+    read = when - pd.Timedelta(hours=4)
+    doc = forecast.document_from(bundle, when, 430.0, read, 4.0, "estavel", None, "dados atrasados")
+    assert doc["veredito"] is False
+    assert doc["horas"] == []
+    page = panel.html_page(doc)
+    assert "Dados atrasados. Sem veredito." in page
+    assert "Pico de cheia tende a sair alto." in page
+    assert "Subida repentina por chuva forte pode chegar sem aviso." in page
+
+
+def test_panel_shows_the_level_the_chance_and_the_limitations():
+    bundle, rows = _bundle()
+    when = pd.Timestamp("2026-12-08 15:00", tz="UTC")
+    doc = forecast.document_from(bundle, when, 500.0, when - pd.Timedelta(hours=2), 2.0, "estavel", rows)
+    page = panel.html_page(doc)
+    assert "Dados atrasados" not in page
+    assert "500 cm" in page
+    assert "Pico de cheia tende a sair alto." in page
+    assert "Subida repentina por chuva forte pode chegar sem aviso." in page
+    assert "800" in page
+    assert "sem chuva" in page
+
+
+def test_ledger_keeps_the_first_verdict_and_scores_it(tmp_path):
+    path = tmp_path / "ledger.jsonl"
+    emitted = "2026-06-01T00:00:00Z"
+    stale = {"emitido_em": emitted, "veredito": False, "horas": []}
+    fresh = {
+        "emitido_em": emitted,
+        "veredito": True,
+        "cota_cm": 100.0,
+        "horas": [{"h": 24, "linha": "m1", "p10": 90.0, "p50": 110.0, "p90": 130.0, "p800": 0.0, "p720": 0.1, "sem_chuva": None}],
+    }
+    assert verify.append(stale, path) is True
+    assert verify.append(fresh, path) is True
+    assert verify.append(fresh, path) is False
+    saved = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert len(saved) == 1 and saved[0]["veredito"] is True
+    target = pd.Timestamp("2026-06-02 00:00", tz="UTC")
+    obs = pd.Series([120.0], index=pd.DatetimeIndex([target]))
+    summary = verify.score(saved, obs, target)
+    assert summary["janelas"]["30"]["24"]["n"] == 1
+    assert summary["janelas"]["30"]["24"]["mae_cm"] == 10.0
+    assert summary["janelas"]["30"]["24"]["mae_persistencia_cm"] == 20.0
+    assert summary["janelas"]["30"]["24"]["cobertura_p10_p90"] == 1.0
+    assert summary["janelas"]["30"]["48"]["n"] == 0
+    page = verify.html_page(summary)
+    assert "10.0" in page and "20.0" in page
+
+
+def test_live_features_match_the_frozen_table_on_a_past_hour():
+    when = pd.Timestamp("2025-06-15 12:00", tz="UTC")
+    base = emissions.build(when, when + pd.Timedelta(hours=1))
+    assert len(base) == 1
+    src = table.load_sources()
+    rows = forecast.lead_rows(src, when, start=when - pd.Timedelta(days=40))
+    dq = methods.foz_dq(base)
+    frame = ladder.lead_frame(base, 24, dq[:, config.LEADS.index(24)])
+    expected = frame.loc[when]
+    skip = {c for c in expected.index if str(c).startswith("api")}
+    for col in ladder.SETS["ecmwf"].columns(True, True):
+        if col in skip:
+            continue
+        assert rows[24][col] == pytest.approx(float(expected[col]), abs=0.05, nan_ok=True)
