@@ -2,7 +2,49 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 4 concluída e holdout aberto (passam 4 de 6 critérios). Aguardando a revisão do Claude. A Fase 5 não começou.
+## Fase atual: 5 concluída no repositório, ainda sem publicar. O painel está em `site/index.html`.
+
+## 08/12/2026 (tarde): Fase 5, produto
+
+A revisão do holdout foi aprovada para seguir com as falhas declaradas (cobertura P10–P90 de 70–74% em 36–72 h e confiabilidade de 0,13 em 24 h e 0,10 em 48 h). Nenhum arquivo de `src/models`, `src/backtest` ou `src/features` foi alterado, e nenhum teste antigo mudou de asserção.
+
+**Modelo** (`python -m src.product.train`, 5,4 min, commit `8cca673`). O procedimento é o do holdout: M1 até 36 h, M1 + ECMWF em 48, 60 e 72 h, conformal deixa-um-fold-de-fora, sem regra de cheia e sem isotônica. A fronteira do holdout foi empurrada para depois da última hora, pela função que já existia, para o ano guardado entrar no treino.
+- Última hora de treino: 2026-12-08 15:00 UTC. 52.572 emissões, 51.913 rotuladas, 9 folds.
+- Sanidade, e não desempenho: MAE fora da amostra na faixa da cota publicada, em 24 h, 29 cm (n = 3.315). O número publicado continua o do holdout: 43 cm em 24 h e 137 cm em 72 h (`reports/holdout.md`).
+- O bruto de dezembro foi atualizado (ANA das 5 estações e ONS). A cota de Porto Mauá no QC completo vai até 2026-12-08 15:00 UTC, 349 cm.
+
+**Previsão e painel** (commit `1439802`). Emissão 2026-12-08 16:00 UTC, cota usada 353 cm (leitura das 14:00 UTC, idade 2 h, tendência de descida). `python -m src.product.forecast --sem-atualizar`, 3 s.
+
+| hora | linha | mediana | P10–P90 | P(≥ 800) |
+|---|---|---|---|---|
+| 24 h | M1 | 357 cm | 331–374 | 0 |
+| 48 h | com a chuva prevista | 368 cm | 307–472 | 0 |
+| 48 h | sem chuva | 323 cm | 284–376 | 0 |
+| 72 h | com a chuva prevista | 416 cm | 295–562 | 0,003 |
+| 72 h | sem chuva | 299 cm | 258–374 | 0 |
+
+- "Sem chuva" é o mesmo M1+ECMWF com acumulado previsto 0 e o indicador de previsão ligado. Não é previsão ausente.
+- De 36 a 48 h a linha principal interpola os quantis, para não saltar. A probabilidade sai desses quantis.
+- Nas próximas 24 h, P(≥ 800) e P(≥ 720) ficam abaixo de 1%.
+- O painel (`site/index.html`) mostra a cota, as 72 h, a chance e a hora da atualização. Leitura com mais de 3 h tira o veredito e avisa em destaque. As duas limitações estão na página: pico de cheia tende a sair alto; subida repentina por chuva forte pode chegar sem aviso. Também está o 43 cm contra 153 cm da persistência, do holdout.
+- A chuva dos pluviômetros só vai até 2026-12-07 03:00 UTC. O painel avisa que, depois disso, o modelo usa a mediana do treino. São 82 postos; não entram na rodada de 3 h.
+- Cada emissão vai para `data/product/ledger.jsonl`. A página `site/verificacao.html` compara com a cota observada. Ainda não há hora alvo vencida: a primeira emissão é de hoje.
+
+**Infraestrutura.** Escolhi o GitHub Actions (workflow `forecast.yml`, commit `3a4496f`), a cada 3 h, no `ubuntu-latest`. O job aplica o modelo já treinado e grava o painel no branch `previsao`, sem mexer no `main`. Não foi publicado: o push que liga o cron está pendente.
+
+| opção | por que ficou de fora ou entrou |
+|---|---|
+| GitHub Actions | Já existe a conta e o repositório. A cota grátis é US$ 12/mês, e o Linux padrão custa US$ 0,006/min, ou 2.000 min (`docs.github.com/en/billing/concepts/product-billing/github-actions` e a tabela de preço dos runners, lidas em 08/12/2026). O arquivamento usa ~300 min. Cabe outra rodada curta. |
+| Cloudflare Workers, cron grátis | 10 ms de CPU por disparo e 5 crons por conta (`developers.cloudflare.com/workers/platform/limits/`, lido em 08/12/2026). A conta nova seria um risco, e as features teriam de ser reescritas em JavaScript. |
+| Cálculo no navegador | A multiplicação do M1 cabe no celular. A coleta da ANA, do ONS e da chuva não: o celular fica fechado, e essas fontes não respondem à página. |
+
+- O ano inteiro do Previous Runs não voltou em 20 min. A rodada pede só 8 dias para trás e 5 para a frente: em 08/12, 13,5 s até 07/12 e, com o fim em 13/12, 14 s (`python -c` chamando `update_recent_ecmwf`).
+- A previsão em si levou 3 s. O QC largo no OneDrive levou 20 min; no Actions o disco é local e o job só refaz 5 estações e 4 usinas. Para os dois jobs ficarem sob metade da cota (1.000 min), esta rodada precisa ficar perto de 2,5 min. A primeira execução mede isso. Se passar de 3 min, o cron vai para 6 h.
+- GitHub Pages no plano grátis só existe em repositório público (`docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site`). Tornar este repositório público seria publicar o painel na internet. Não foi feito.
+- Decidi o `pytest.ini` com `pythonpath = .` porque o pytest 9.1.1 não achava o pacote `src`. `python -m pytest -q`: 123 passed.
+- Sem Telegram, como pedido.
+
+**Próximo passo:** decidir o push (a pergunta no fim do chat). Com ele, a previsão passa a sair sozinha. Sem ele, o painel só muda quando alguém roda `python -m src.product.forecast` nesta máquina. A Fase 6 (régua da balsa, nota técnica, Telegram) não começou.
 
 ## 08/12/2026 (manhã): holdout aberto uma única vez
 
