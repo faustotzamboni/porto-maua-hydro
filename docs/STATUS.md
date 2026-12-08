@@ -2,7 +2,7 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 5 concluída no repositório, ainda sem publicar. O painel está em `site/index.html`.
+## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
 ## 08/12/2026 (tarde): Fase 5, produto
 
@@ -49,7 +49,11 @@ A revisão do holdout foi aprovada para seguir com as falhas declaradas (cobertu
 - O repositório **não** foi tornado público nesta etapa: o resultado da varredura vai ao usuário antes disso.
 - Nova emissão ao regenerar o painel, 2026-12-08 18:00 UTC: cota 349 cm (leitura das 15:00, idade 3,0 h, no limite). Em 24 h, mediana 356 cm (331–372). Em 72 h, com a chuva prevista 432 cm (307–578) e sem chuva 300 cm (263–366). P(≥ 800) em 72 h: 0,002.
 
-**Próximo passo:** o `main` segue para o GitHub, e o cron privado liga. Tornar o repositório público, para o GitHub Pages, só depois do usuário ver a varredura. A Fase 6 não começou.
+**Público em 08/12 à noite.** Backup completo fora do repositório: `pessoal- balsa/porto-maua-hydro-2026-12-08.bundle` (75 MB, `git bundle verify` ok; main, archive e a tag `v0-legacy`; o branch `previsao` ainda não existia). Workflows desligados, Gmail trocado por vazio com `git filter-repo` em main, archive e `v0-legacy`, `git log --all -p` com 0 ocorrências, force push, workflows religados.
+- A primeira previsão no Actions falhou no pip (numpy 2.5 exige Python 3.12). A seguinte falhou por falta do parquet dos pluviômetros, que não vai no git. A de `48170052349` passou e criou o branch `previsao`.
+- Repositório público. Pages: https://faustotzamboni.github.io/porto-maua-hydro/ (resposta 200, com o aviso experimental). O nome do autor continua no rodapé do painel antigo, em `src/service/build_site.py`.
+
+**Próximo passo:** Fase 6 (régua da balsa, nota técnica, Telegram), que não começou.
 
 ## 08/12/2026 (manhã): holdout aberto uma única vez
 

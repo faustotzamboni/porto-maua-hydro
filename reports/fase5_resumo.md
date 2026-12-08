@@ -10,4 +10,4 @@ O painel está em `site/index.html`, com o aviso "Experimental, não oficial" no
 
 Cada previsão entra em `data/product/ledger.jsonl`. A página de verificação ainda não tem o que comparar: a primeira emissão é de hoje.
 
-A previsão roda no GitHub Actions, a cada 3 h, sem usar este PC. Workers e o cálculo no navegador ficaram de fora: o cron grátis da Cloudflare tem 10 ms de CPU, e o celular não busca a ANA com o aparelho fechado. O agendamento está no repositório e só começa quando o `main` for enviado. O painel não vai para a internet: no plano grátis, o GitHub Pages exige repositório público.
+A previsão roda no GitHub Actions, a cada 3 h, sem usar este PC. O painel público é https://faustotzamboni.github.io/porto-maua-hydro/.
