@@ -17,7 +17,7 @@ from src.backtest import data
 from src.features import rain, table
 from src.ingest import ana, ons, openmeteo
 from src.ingest.http import FetchError, fetch
-from src.qc import causal, process
+from src.qc import causal, gauges, process
 
 CODES = [table.STATIONS[name] for name in ("pm", "au", "ita", "irai", "chapeco")]
 REFRESH_AFTER_S = 2 * 3600
@@ -56,6 +56,13 @@ def refresh(log=print) -> list[str]:
         notes.append("qc ok")
     except Exception as error:  # noqa: BLE001
         notes.append(f"qc erro: {error!r}"[:200])
+    zone_path = gauges.outputs(True)[1]
+    if not zone_path.exists():
+        try:
+            gauges.build(causal=True)
+            notes.append("pluviômetros gerados")
+        except Exception as error:  # noqa: BLE001
+            notes.append(f"pluviômetros erro: {error!r}"[:200])
     data.ana_observed.cache_clear()
     data.ons_observed.cache_clear()
     for note in notes:
