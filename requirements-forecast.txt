@@ -1,5 +1,6 @@
 # Só o que a previsão aplica. O treino do M1 não roda aqui.
-# Versões com que os testes da Fase 5 passaram nesta máquina (08/12/2026).
+# Versões com que os testes da Fase 5 passaram nesta máquina (Python 3.12, 08/12/2026).
+# numpy 2.5 não instala no Python 3.11.
 numpy==2.5.3
 pandas==3.0.6
 pyarrow==26.0.1
