@@ -4,9 +4,9 @@ Gerado em 08/12/2026. Comandos: `python -m src.product.train`, `python -m src.pr
 
 O modelo em produção é o M1 congelado, retreinado com todos os dados até 2026-12-08 15:00 UTC (52.572 emissões). Até 36 h ele não usa chuva prevista. De 48 a 72 h há duas linhas: com a chuva prevista do ECMWF e sem chuva (o mesmo modelo, com acumulado zero). A faixa entre 36 e 48 h é interpolada. Nada em `src/models`, `src/backtest` ou `src/features` foi mudado.
 
-Na emissão das 16:00 UTC de 08/12, a cota usada foi 353 cm (leitura das 14:00, 2 h de idade, rio descendo). Em 24 h a mediana é 357 cm, entre 331 e 374, e a chance de passar de 800 cm fica abaixo de 1%. Em 72 h, com a chuva prevista a mediana é 416 cm (295–562); sem chuva, 299 cm (258–374).
+Na emissão das 18:00 UTC de 08/12, a cota usada foi 349 cm (leitura das 15:00, 3 h de idade, rio descendo). Em 24 h a mediana é 356 cm, entre 331 e 372, e a chance de passar de 800 cm fica abaixo de 1%. Em 72 h, com a chuva prevista a mediana é 432 cm (307–578); sem chuva, 300 cm (263–366).
 
-O painel está em `site/index.html`. Se a leitura tiver mais de 3 h, ele avisa e não dá veredito. Estão escritas as duas limitações que o holdout mostrou: o pico de cheia tende a sair alto, e uma subida repentina por chuva forte pode chegar sem aviso. O erro publicado, na faixa de decisão, continua 43 cm em 24 h, contra 153 cm da persistência.
+O painel está em `site/index.html`, com o aviso "Experimental, não oficial" no topo. Se a leitura tiver mais de 3 h, ele avisa e não dá veredito. Estão escritas as duas limitações que o holdout mostrou: o pico de cheia tende a sair alto, e uma subida repentina por chuva forte pode chegar sem aviso. O erro publicado, na faixa de decisão, continua 43 cm em 24 h, contra 153 cm da persistência.
 
 Cada previsão entra em `data/product/ledger.jsonl`. A página de verificação ainda não tem o que comparar: a primeira emissão é de hoje.
 

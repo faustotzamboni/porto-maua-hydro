@@ -94,6 +94,7 @@ def test_panel_shows_the_level_the_chance_and_the_limitations():
     page = panel.html_page(doc)
     assert "Dados atrasados" not in page
     assert "500 cm" in page
+    assert "Experimental, não oficial." in page
     assert "Pico de cheia tende a sair alto." in page
     assert "Subida repentina por chuva forte pode chegar sem aviso." in page
     assert "800" in page
@@ -125,6 +126,7 @@ def test_ledger_keeps_the_first_verdict_and_scores_it(tmp_path):
     assert summary["janelas"]["30"]["48"]["n"] == 0
     page = verify.html_page(summary)
     assert "10.0" in page and "20.0" in page
+    assert "Experimental, não oficial." in page
 
 
 def test_live_features_match_the_frozen_table_on_a_past_hour():

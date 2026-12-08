@@ -155,6 +155,7 @@ def html_page(doc: dict) -> str:
 body {{ font: 16px/1.4 system-ui, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }}
 main {{ max-width: 40rem; margin: 0 auto; padding: 1rem; }}
 h1 {{ font-size: 1.15rem; margin: 0 0 0.4rem; }}
+.banner {{ background: #1d4e89; color: #fff; padding: 0.7rem; border-radius: 8px; font-weight: 700; }}
 .cota {{ font-size: 2.4rem; font-weight: 700; margin: 0.2rem 0; }}
 .alert {{ background: #9b1c1c; color: #fff; padding: 0.8rem; border-radius: 8px; font-weight: 700; }}
 .chance {{ font-size: 1.05rem; }}
@@ -169,6 +170,7 @@ a {{ color: #1d4e89; }}
 </head>
 <body>
 <main>
+<p class="banner">Experimental, não oficial. Ferramenta complementar; a referência oficial é o SGB e a Defesa Civil.</p>
 <h1>Balsa Porto Mauá–Alba Posse</h1>
 {banner}
 <p class="cota">{html.escape(cota)}</p>

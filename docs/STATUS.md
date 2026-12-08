@@ -44,7 +44,12 @@ A revisão do holdout foi aprovada para seguir com as falhas declaradas (cobertu
 - Decidi o `pytest.ini` com `pythonpath = .` porque o pytest 9.1.1 não achava o pacote `src`. `python -m pytest -q`: 123 passed.
 - Sem Telegram, como pedido.
 
-**Próximo passo:** decidir o push (a pergunta no fim do chat). Com ele, a previsão passa a sair sozinha. Sem ele, o painel só muda quando alguém roda `python -m src.product.forecast` nesta máquina. A Fase 6 (régua da balsa, nota técnica, Telegram) não começou.
+**Publicação (08/12, noite).** O usuário pediu o push agora e, em seguida, preparar o repositório público. O aviso no topo do painel e da verificação passou a ser: "Experimental, não oficial. Ferramenta complementar; a referência oficial é o SGB e a Defesa Civil."
+- Varredura de segredo em todos os commits (`git log --all -p`, 6,5 milhões de caracteres de diff): 0 tokens `ghp_`/`github_pat_`, 0 chave AWS, 0 chave privada, 0 segredo atribuído (`NETLIFY_AUTH_TOKEN=`, `ANA_HIDRO_SENHA=` etc.) e 0 token de Slack. Nenhum arquivo `.env`, `.pem` ou de credencial entrou no git. `gh secret list` veio vazio. O código só cita os nomes `ANA_HIDRO_ID`, `ANA_HIDRO_SENHA` e `NETLIFY_AUTH_TOKEN`, sem valor.
+- O repositório **não** foi tornado público nesta etapa: o resultado da varredura vai ao usuário antes disso.
+- Nova emissão ao regenerar o painel, 2026-12-08 18:00 UTC: cota 349 cm (leitura das 15:00, idade 3,0 h, no limite). Em 24 h, mediana 356 cm (331–372). Em 72 h, com a chuva prevista 432 cm (307–578) e sem chuva 300 cm (263–366). P(≥ 800) em 72 h: 0,002.
+
+**Próximo passo:** o `main` segue para o GitHub, e o cron privado liga. Tornar o repositório público, para o GitHub Pages, só depois do usuário ver a varredura. A Fase 6 não começou.
 
 ## 08/12/2026 (manhã): holdout aberto uma única vez
 
