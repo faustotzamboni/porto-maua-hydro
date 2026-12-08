@@ -94,6 +94,15 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 **Próximo passo:** revisão do Claude. Depois, abrir o holdout uma única vez com o M1 (+ ECMWF em 48-72 h) congelado e medir o
 aceite da Fase 4.
 
+**Arquivamento ao vivo (fora da Fase 4, achado no caminho):**
+- O GitHub não disparou nenhuma execução agendada entre 07/12 09:55 UTC e 08/12 03:13 UTC (`gh run list`). O workflow está ativo e o
+  cron está no `main`.
+- Disparei uma execução manual às 03:13 UTC. Ela gravou ECMWF e GEFS 18Z de 07/12 (`archive_log_2026.csv`, branch `archive`).
+- Ficaram perdidas as rodadas 12Z de 07/12 dos dois modelos, além da ECMWF 00Z, já registrada antes. A fonte não devolve rodadas
+  passadas.
+- Minutos de Actions em dezembro: 5 execuções e ~7 min antes desta (`scratch/actions_usage.py`, 08/12 03:10 UTC). Isso é menos de 1%
+  da cota de 2.000 min.
+
 **Decisões anteriores da Fase 4 (antes do desligamento):**
 - Decidi testar o M2 com duas famílias na grade (monotônica com objetivo pinball próprio e quantílica nativa sem restrição),
   escolhidas por fold nos pares aninhados, porque o LightGBM 4.7 recusa `monotone_constraints` com `objective="quantile"`.
