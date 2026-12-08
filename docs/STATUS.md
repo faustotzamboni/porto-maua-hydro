@@ -2,7 +2,73 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 4 concluída nos folds, aguardando a revisão do Claude. O holdout não foi aberto.
+## Fase atual: 4, revisão do Claude aplicada; holdout pré-registrado e ainda não aberto.
+
+## 08/12/2026 (manhã): revisão do Claude da Fase 4, antes do holdout
+
+**1. QC causal (feito).** As features usavam QC que olhava o futuro em cinco pontos:
+- pico isolado: compara com a leitura seguinte;
+- oscilação: janela centrada;
+- travado: invalidava o trecho inteiro, desde a primeira leitura;
+- correção de deriva: usa a cota consistida do HidroWeb e mediana centrada (só Porto Mauá, 5.677 horas, até 53 cm em 2019-08..2020-02);
+- pluviômetros: contador travado e "dia excessivo" invalidavam horas anteriores à detecção.
+
+As lacunas interpoladas já ficavam fora das features (só `obs` e `obs_vizinho` entram).
+- A versão causal (`python -m src.qc.causal` e `python -m src.qc.gauges --causal`) julga cada registro só com o passado: sem pico isolado, oscilação e travado só depois de detectados, sem correção de deriva.
+- As features, a cota publicada e o legado passaram a usar o QC causal. O alvo segue com o QC completo.
+- Novo `tests/test_qc_causal.py`: o QC causal até T não muda quando chegam dados depois de T. Com as flags do QC completo, o teste falha (`scratch/causal_mutation.py`).
+- **M1 com QC completo × causal, nas mesmas 43.687 emissões** (`scratch/causal_compare.py`), MAE na faixa: 2,1 × 2,1 cm em 1 h, 45,3 × 45,3 em 24 h, 127,3 × 127,0 em 48 h, 181,6 × 181,4 em 72 h. A diferença fica abaixo de 0,5% em todas as antecedências, abaixo do limite de 5%.
+- Em todas as emissões, a 1 h, o MAE sobe de 1,7 para 5,1 cm. É a deriva de 2019-2020, que ao vivo também não seria corrigida.
+- Decidi adotar a versão causal mesmo assim, porque é a que o produto vai rodar ao vivo. `PM_FEATURE_QC=completo` reproduz a versão anterior, com caches próprios.
+- O scorecard com o QC causal mantém as decisões da Fase 4:
+  - o M1 vence a Foz em 10 de 10 antecedências (MAE na faixa em 24 h: 43 × 94 cm);
+  - o M2 não entra;
+  - a chuva ECMWF entra em 48, 60 e 72 h (ganho de 12,5%, 16,4% e 23,5%);
+  - a isotônica não entra.
+
+**2. Regra de cheia (avaliada nos folds e fixada: não entra).** `src/models/extreme.py`, seção "Regra de cheia" do scorecard.
+- Na cheia de mai/2024, a Foz (20.240 m³/s) e a cota (1.501 cm) ficaram **abaixo** do máximo do treino (28.966 m³/s e 1.695 cm, cheias de 2023), mas no 1% mais alto.
+- Gatilho: Foz publicada ou cota publicada acima do P99 do treino do fold. Duas candidatas, com critério fixado antes dos números:
+  - "mistura": o M1 anda 50% até a propagação da Foz;
+  - "teto": a mesma mistura, só quando o M1 está acima da Foz.
+- Critério: MAE nas emissões com gatilho ao menos 5% menor, ganho na maioria dos folds e MAE na faixa no máximo 1% pior.
+- Em 24 h, nas 756 emissões com gatilho, o MAE é de 59 cm no M1, 128 na Foz, 84 na mistura e 68 no teto. Nenhuma candidata passou em nenhuma antecedência.
+- Fora o pico de mai/2024, a Foz erra o dobro nessas horas, inclusive na descida perto de 800 cm.
+- Erro de pico em 24 h:
+  - em mai/2024, M1 +224 cm e Foz +15 cm;
+  - em 2023-11-19, M1 −39 e Foz +161;
+  - em 2020-06-12, M1 +111 e Foz +169.
+- `ADOPTED = {}` fica congelado. A ultrapassagem de pico em cheia extrema vira ponto fraco conhecido.
+
+**5. Ponto fraco conhecido: subidas inesperadas.** Não há correção nesta fase.
+- Em 24 h, há 149 emissões com cota abaixo de 600 cm e rio a 800 cm ou mais depois, em 14 eventos.
+- A P(H ≥ 800) mediana do M1 nelas é 0,27, e só 39% têm P ≥ 0,5 (scorecard, seção "Subidas inesperadas").
+- O M1 não viu (P máxima de no máximo 0,15 em 24 h) as subidas de 2023-06-25 (803 cm), **2023-11-19 (1.695 cm)** e 2024-12-09 (803 cm).
+- A causa provável é chuva intensa nos afluentes sem sinal a montante na emissão. Com chuva prevista, a P mediana em 72 h passa de 0,05 para 0,14.
+
+**3. Pré-registro do holdout** (escrito antes de abrir):
+- **Modelo congelado: commit `70caa17`.** Comando: `python -m src.backtest.holdout`, uma única vez. O script se recusa a rodar se `reports/holdout.md` existir.
+- Produto (`M1 congelado (produto)`):
+  - M1 com QC causal de 1 a 36 h;
+  - M1 + chuva prevista ECMWF em 48, 60 e 72 h;
+  - sem regra de cheia e sem isotônica.
+- Treino: todas as emissões dos folds até 144 h antes de 2025-12-07 00 UTC.
+- Calibração: conformal por quantil, antecedência e grupo, com as previsões fora da amostra (deixa-um-fold-de-fora) do treino. Para o M1 + ECMWF, só com emissões de 2024-02-06 em diante.
+- Baselines: persistência, tendência amortecida, propagação da Foz (β do treino) e legado em produção. As faixas vêm do erro no treino.
+- Janela: emissões de 2025-12-07 00 UTC a 2026-12-06 23 UTC, com alvo até 2026-12-07 00 UTC.
+- Faixa de decisão: obs, cota publicada ou previsão de algum dos 5 métodos entre 600 e 1000 cm.
+- **Critérios de aceite** (os do PLANO_MESTRE, Fase 4, mais o dos folds), todos medidos no holdout:
+  1. MAE na faixa menor que o da persistência e o da tendência amortecida, em todas as antecedências (1 a 72 h).
+  2. CRPS na faixa menor que o da persistência e o da tendência amortecida, em todas as antecedências.
+  3. Cobertura P10-P90 entre 75% e 85% na faixa conhecida na emissão, em todas as antecedências. A faixa observada vai ao lado, e as subidas inesperadas são contadas à parte com a P(> 800).
+  4. BSS de P(H ≥ 800) contra a climatologia do treino maior que 0, em 24 e 48 h.
+  5. Confiabilidade próxima da diagonal. Quantifiquei antes de abrir: média simples de |freq. observada − prob. média| nos bins com n ≥ 10, fora do bin 0,0-0,1, de no máximo 0,10 em 24 e 48 h. Sem tirar o bin 0,0-0,1, que tem ~98% das emissões, a média ponderada dava 0,00 no ensaio e não dizia nada.
+  6. Como nos folds: MAE na faixa menor que o da propagação da Foz, em todas as antecedências.
+- Relato: tudo, inclusive o que falhar, com destaque para set/2026 e out-nov/2026. Depois disso, nenhum ajuste com base no holdout.
+- **Ensaio** (`python -m src.backtest.holdout --ensaio`, `reports/holdout_ensaio.md`): o mesmo código em 2024-12-07..2025-12-07, que são dados de fold, com treino só antes.
+  - Passam os critérios 1, 2, 4 e 6.
+  - Falham o 3 (cobertura de 50-70%; a persistência também cobre só 58-87% nesse ano, que foi o pior fold na Fase 4) e o 5 (0,12 em 24 h e 0,10 em 48 h).
+  - Nada foi ajustado por causa do ensaio.
 
 ## 08/12/2026 (madrugada): Fase 4, escada de modelos
 
