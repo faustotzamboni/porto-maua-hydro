@@ -13,7 +13,7 @@ Só horas observadas são pontuadas, como alvo e como entrada.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 from src.backtest import config, data, emissions, folds as fl, methods as mt, metrics, sanity, uncertainty
-from src.models import ladder as ld
+from src.models import extreme as ext, ladder as ld
 from src.report import md_table
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,7 +35,8 @@ KEY_LEADS = (12, 24, 48, 72)
 SCORECARD_A = [mt.PERSISTENCE, mt.TREND, mt.FOZ, mt.LEGACY, mt.LEGACY_PERFECT, ld.M1, ld.M2, ld.M1_TETO]
 SCORECARD_B = [mt.PERSISTENCE, mt.TREND, mt.FOZ, mt.LEGACY, mt.LEGACY_FORECAST, mt.LEGACY_PERFECT, ld.M1, ld.M2, ld.M1_ECMWF,
                ld.M1_TETO]
-LADDER = [mt.PERSISTENCE, mt.TREND, mt.FOZ, ld.M1, ld.M2]
+M1_RULE = "M1 + regra de cheia"
+LADDER = [mt.PERSISTENCE, mt.TREND, mt.FOZ, ld.M1, ld.M2, M1_RULE]
 RESERVES = [mt.PERSISTENCE, mt.FOZ, ld.M1, ld.M1_NO_AU, ld.M1_NO_ITA, ld.M1_NO_ONS]
 # Critérios fixados antes de olhar os resultados (revisão do Claude, 07/12/2026):
 # um degrau entra se vencer a propagação da Foz no MAE da faixa 600-1000 no agregado e em pelo menos
@@ -65,6 +66,8 @@ class Context:
     q: dict = field(default_factory=dict)
     p: dict = field(default_factory=dict)
     clim: dict = field(default_factory=dict)
+    rule_table: pd.DataFrame | None = None
+    rule: dict = field(default_factory=dict)
 
 
 def first_observation() -> pd.Timestamp:
@@ -87,7 +90,70 @@ def build_context() -> Context:
     for name, use in decisions.items():
         if use:
             models[name]["pa"], models[name]["pb"] = models[name]["pa_iso"], models[name]["pb_iso"]
+    ctx.rule_table, ctx.rule = extreme_rule(ctx)
     return fit_uncertainty(ctx)
+
+
+def foz_now(index: pd.DatetimeIndex) -> np.ndarray:
+    """Defluência da Foz publicada na emissão (tabela de features)."""
+    from src.features import table
+
+    return table.load()["foz_q"].reindex(index).to_numpy(float)
+
+
+def rule_triggers(ctx: Context, foz_q: np.ndarray) -> np.ndarray:
+    """Gatilho da regra de cheia em cada emissão pontuada, com os limiares do treino do próprio fold."""
+    h0 = ctx.base.h0.to_numpy(float)
+    on = np.zeros(len(h0), bool)
+    for f in ctx.folds:
+        test = ctx.labels == f.name
+        if test.any():
+            thr = ext.thresholds(foz_q, h0, fl.train_mask(ctx.base.index, ctx.folds, f.name))
+            on[test] = ext.active(foz_q[test], h0[test], thr)
+    return on
+
+
+def extreme_rule(ctx: Context) -> tuple[pd.DataFrame, dict]:
+    """Regra de cheia (``src/models/extreme.py``): veredito por antecedência e o método ``M1_RULE`` com ela onde entra."""
+    m1, foz = ctx.models[ld.M1], ctx.point[mt.FOZ]
+    on = rule_triggers(ctx, foz_now(ctx.base.index))
+    variants = {mode: ext.apply(m1, foz, on, list(config.LEADS), mode) for mode in ext.MODES}
+    start = ctx.base.index[0]
+    every, regular = rows_mask(ctx, start, include_may=True), rows_mask(ctx, start)
+    lo, hi = config.DECISION_BAND
+    h0 = ctx.base.h0.to_numpy()
+    rows, adopt = [], {}
+    for j, L in enumerate(config.LEADS):
+        y = ctx.y[:, j]
+        ok = every & np.isfinite(y) & np.isfinite(m1["point"][:, j]) & np.isfinite(foz[:, j])
+        trig = ok & on
+        inside = lambda v: (v >= lo) & (v <= hi)  # noqa: E731
+        band = regular & ok & (inside(y) | inside(h0) | inside(m1["point"][:, j]))
+        mae = lambda p, m: float(np.mean(np.abs(p[m, j] - y[m]))) if m.any() else np.nan  # noqa: E731
+        base_trig = mae(m1["point"], trig)
+        r = {"antecedência": f"{L} h", "emissões com gatilho": int(trig.sum()), "MAE M1 no gatilho": _fmt(base_trig),
+             "MAE Foz no gatilho": _fmt(mae(foz, trig))}
+        folds_ok = [f for f in sorted(set(ctx.labels[trig])) if (trig & (ctx.labels == f)).sum() >= ext.MIN_PAIRS]
+        passed = []
+        for mode, v in variants.items():
+            gain = 1 - mae(v["point"], trig) / base_trig if trig.any() else np.nan
+            wins = sum(mae(v["point"], trig & (ctx.labels == f)) < mae(m1["point"], trig & (ctx.labels == f)) for f in folds_ok)
+            loss = mae(v["point"], band) / mae(m1["point"], band) - 1
+            if gain >= ext.MIN_GAIN and wins > len(folds_ok) / 2 and loss <= ext.MAX_LOSS:
+                passed.append(mode)
+            r[f"{mode}: MAE no gatilho"] = _fmt(mae(v["point"], trig))
+            r[f"{mode}: folds com ganho"] = f"{wins}/{len(folds_ok)}"
+            r[f"{mode}: MAE na faixa"] = f"{loss:+.1%}"
+        adopt[L] = "mistura" if "mistura" in passed else (passed[0] if passed else None)
+        r["entra"] = adopt[L] or "não"
+        rows.append(r)
+    arrs = m1
+    for L, mode in adopt.items():
+        if mode:
+            arrs = ext.apply(arrs, foz, on, [L], mode)
+    ctx.models[M1_RULE] = arrs
+    ctx.point[M1_RULE] = arrs["point"]
+    return pd.DataFrame(rows), {L: m for L, m in adopt.items() if m}
 
 
 def isotonic_decisions(ctx: Context) -> tuple[pd.DataFrame, dict]:
@@ -130,7 +196,7 @@ def fit_uncertainty(ctx: Context, train_start: pd.Timestamp | None = None) -> Co
     no scorecard (b) a calibração deles também usa só emissões de ``train_start`` em diante.
     """
     base, folds, labels, y, point = ctx.base, ctx.folds, ctx.labels, ctx.y, ctx.point
-    ctx = Context(base, folds, labels, y, point, ctx.models, ctx.iso_table)
+    ctx = replace(ctx, q={}, p={}, clim={})
     gid = uncertainty.groups(base.h0.to_numpy(), base.tendencia.to_numpy())
     since = np.ones(len(base), bool) if train_start is None else np.asarray(base.index >= train_start)
     train_masks = {f.name: fl.train_mask(base.index, folds, f.name) & since for f in folds}
@@ -773,6 +839,15 @@ def fase4_section(ctx, ctx_b, start) -> list[str]:
         f"- **Modelo escolhido:** {chosen or 'nenhum degrau vence a Foz em todas as antecedências'}.",
         "",
     ]
+    if ctx.rule_table is not None:
+        adopted = ", ".join(f"{L} h ({m})" for L, m in ctx.rule.items()) or "nenhuma antecedência"
+        lines += ["### Regra de cheia acima do que o treino cobre bem (`src/models/extreme.py`)", "",
+                  f"Gatilho: defluência da Foz publicada ou cota publicada acima do P{ext.TRIGGER_Q * 100:.0f} das emissões de treino do fold.",
+                  f"'mistura': a previsão do M1 anda {ext.WEIGHT:.0%} do caminho até a propagação da Foz; 'teto': o mesmo, só quando o M1",
+                  f"está acima da Foz. Entra na antecedência em que o MAE nas emissões com gatilho (todos os folds, com mai/2024) cai pelo",
+                  f"menos {ext.MIN_GAIN:.0%}, com ganho na maioria dos folds com >= {ext.MIN_PAIRS} emissões com gatilho, e o MAE na faixa dos",
+                  f"folds regulares não piora mais que {ext.MAX_LOSS:.0%}. Critério fixado antes dos resultados.", "",
+                  md_table(ctx.rule_table), "", f"- **'{M1_RULE}':** o M1 com a regra em {adopted}.", ""]
     for L in DECISION_LEADS:
         j = config.LEADS.index(L)
         res, n_rows = fold_values(ctx, LADDER, j, _mae(ctx), start)
