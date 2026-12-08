@@ -2,23 +2,99 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 4 em andamento (escada de modelos). O holdout não foi aberto.
+## Fase atual: 4 concluída nos folds, aguardando a revisão do Claude. O holdout não foi aberto.
 
-## 07/12/2026 (noite): Fase 4 em andamento
+## 08/12/2026 (madrugada): Fase 4, escada de modelos
 
-**Como retomar:** `python -m src.models.ladder` treina e grava cada antecedência em `data/processed/backtest/fase4/lead_LL.npz`
-assim que ela termina (~6 min cada, ~1 h no total) e pula as que já estão gravadas. Depois, `python -m src.backtest.scorecard`.
+**Resultado:** o modelo escolhido é o **M1, regressão linear por quantis** por antecedência, com a chuva prevista ECMWF só em
+48, 60 e 72 h. O M2 (LightGBM) não entrou. Tudo abaixo vem de `reports/scorecard.md`, seção "Fase 4"
+(`python -m src.models.ladder`, 36 min, e depois `python -m src.backtest.scorecard`). Os valores são do scorecard (a), na faixa
+600-1000 cm, no agregado dos folds sem a cheia de mai/2024. O holdout não foi aberto.
 
-**Feito até aqui (commit `5903dbf` e seguinte):**
-- `src/models/linear_quantile.py` (M1), `src/models/gbm.py` (M2), `src/models/calibration.py` (conformal, quantis densos,
-  P(H >= limiar), isotônica candidata) e `src/models/ladder.py` (folds externos + 28 pares aninhados por antecedência).
-- Seção "Fase 4" no scorecard, com cada métrica por fold e o pior fold (revisão do Claude às Fases 2-3).
-- Testes: 103 passed (12 em `tests/test_models.py`).
-- Primeira execução completa (antes do desligamento; números provisórios, a refazer com o conformal final): o M1 venceu a
-  propagação da Foz em todas as antecedências na faixa 600-1000 (24 h: 43 contra 94 cm; 48 h: 123 contra 186 cm); o M2 não ganhou
-  do M1 por 5% em folds suficientes; a cobertura P10-P90 do M1 na faixa ficou em 61-79%, abaixo do alvo de 24 h em diante.
+**Degrau 1, M1 contra a propagação da Foz** (MAE na faixa, cm):
 
-**Decisões até aqui:**
+| | 1 h | 6 h | 12 h | 24 h | 48 h | 72 h |
+|---|---|---|---|---|---|---|
+| Foz | 17 | 40 | 63 | 94 | 186 | 230 |
+| M1 | 2 | 7 | 15 | 43 | 123 | 175 |
+
+- O M1 vence em todas as 10 antecedências e em 5 de 5 folds válidos em cada uma.
+- Pior fold: ano_2020 (n = 81 pares em 24 h), com 74 cm em 24 h contra 179 da Foz.
+- Acerto do lado de 800 cm: 94% contra 91% em 24 h, e 91% contra 84% em 48 h. Pior fold, ano_2020: 90% e 72%.
+- Brier de P(H >= 800): 0,0034 contra 0,0057 em 24 h, e 0,0092 contra 0,0134 em 48 h. Pior fold, ano_2023: 0,0070 e 0,0200.
+- O M1 perde para a Foz em um fold: ano_2024 em 24 h, com Brier 0,0043 contra 0,0036.
+- Erro do pico em 24 h (média por evento >= 800 cm): 71 cm e 6 h contra 70 cm e 13 h. A altura empata e a hora é melhor. Em 48 h:
+  100 cm e 21 h contra 135 cm e 25 h.
+- Pior evento em 24 h: 2022-05-31, 181 cm acima. Na cheia de mai/2024, o M1 passa 220 cm do pico em 24 h; a Foz passa 15 cm.
+- CRPS e MAE na faixa ficam abaixo da persistência e da tendência amortecida em todas as antecedências: CRPS de 32 contra 107 e 99 em
+  24 h, e de 142 contra 189 e 192 em 72 h.
+- BSS contra a climatologia: 0,82 em 24 h e 0,54 em 48 h.
+
+**Degrau 2, M2 (LightGBM) contra o M1:**
+- A grade tem duas famílias: uma monotônica com pinball próprio e 7 folhas, e a quantílica nativa com 31 folhas. A escolha é por
+  fold, nos pares aninhados. A monotônica ganhou em 48-72 h (8 de 8 folds) e a nativa até 24 h.
+- MAE agregado parecido: 43 contra 43 em 24 h, e 130 contra 123 em 48 h. O ganho de pelo menos 5% em 4 de 5 folds aconteceu em
+  0 das 7 antecedências >= 12 h.
+- Brier pior em 24 e 48 h: 0,0037 e 0,0097 contra 0,0034 e 0,0092.
+- **Não entra.** Fica o M1, que é mais simples.
+
+**Degrau 3, ensemble meteorológico:** não executado. O ensemble só é arquivado desde 06/12/2026 e não há histórico para o backtest
+(princípio 1). O scorecard (b) usa a previsão determinística ECMWF no lugar dele.
+
+**Degrau 4, calibração:**
+- Quantis ordenados, depois conformal de Mondrian por quantil, antecedência e grupo. O grupo é a faixa de max(cota, P95 previsto)
+  cruzada com a tendência de 6 h. A calibração usa só as previsões dos pares aninhados, sem nenhuma linha do fold avaliado.
+- Cobertura P10-P90 do M1 na faixa do scorecard, antes e depois do conformal:
+
+  | | 1 h | 24 h | 36 h | 48 h | 72 h |
+  |---|---|---|---|---|---|
+  | antes | 76% | 68% | 63% | 62% | 58% |
+  | depois | 79% | 75% | 71% | 70% | 67% |
+
+  **Abaixo de 75% de 36 h em diante.**
+- Na faixa conhecida na emissão (cota publicada ou mediana do M1 em 600-1000), a cobertura fica em 76-80% em todas as antecedências.
+  A diferença são as emissões que entram na faixa só pela cota observada: 402 pares em 24 h e 1.278 em 72 h. São as subidas que nada
+  na emissão anunciava. Isso vira pergunta RISCO, porque muda como o critério de aceite é medido.
+- Pior fold em 24 h: ano_2025 com 60% e ano_2020 com 63%. Em 48 h: ano_2020 com 34% (n = 104).
+- P5-P95: 80-90%. Fica no alvo de 85-95% até 36 h.
+- Isotônica candidata para P(H >= 800): reduz o Brier do M1 em 48 h (0,0092 para 0,0090, ganho em 3 de 5 folds), mas empata em
+  24 h (0,0034, ganho em 2 de 5). O critério pede melhora em 24 e em 48 h, no agregado e na maioria dos folds com evento. Nenhum
+  método passou.
+- No diagrama de confiabilidade de 48 h (`reports/figuras/confiabilidade_a_800_48h.png`), o M1 fica perto da diagonal até 0,6. Acima
+  disso é subconfiante: prevê 0,65-0,75 e observa 0,80-0,86.
+
+**Degrau 5, reservas** (MAE na faixa em 24 h, cm; cada reserva simula a fonte caída em todas as emissões):
+- Sem Alto Uruguai: 47. Sem Itapiranga: 46. Sem ONS: 50. O M1 completo fica em 44 e a Foz em 95.
+- Todas as reservas vencem a Foz em todas as antecedências.
+- A cobertura das reservas é igual à do M1.
+- A reserva sem chuva prevista é o próprio M1.
+
+**Chuva prevista ECMWF no M1** (scorecard (b), de 2024-02 até o holdout, 2 folds válidos):
+
+| | 24 h | 36 h | 48 h | 60 h | 72 h |
+|---|---|---|---|---|---|
+| ganho sobre o M1 | +0,6% | +4,6% | +12,2% | +16,3% | +23,3% |
+
+- Em 72 h, o MAE cai de 166 para 127 cm. A chuva perfeita (teto) fica igual, em 127.
+- Entra em 48, 60 e 72 h.
+- Na cobertura da faixa conhecida na emissão, o M1 + ECMWF fica em 73-83%.
+
+**Degrau 6, LSTM:** não executado. O M2 não ganhou do M1, e com ~21 eventos não há dados para redes neurais.
+
+**Decisões:**
+- Decidi pedir à chuva prevista a mesma folga de 5% sobre o M1 que foi pedida ao M2, em todos os folds válidos. Ela é mais uma
+  fonte que pode cair ao vivo, e empate fica com o mais simples. Sem a folga, entraria também em 12, 18 e 36 h, com ganho de
+  1,0-4,7% (`scratch/rain_margin.py`).
+- Decidi não adotar a isotônica, pelo critério fixado antes dos resultados (tabela "Calibração isotônica" no scorecard).
+- O produto junta dois modelos: o M1 até 36 h e o M1 + ECMWF de 48 a 72 h. Na Fase 5, a faixa horária entre 36 e 48 h precisa ser
+  interpolada sem salto.
+- Testes: `python -m pytest -q` com 103 passed. Os 12 em `tests/test_models.py` são novos, e nenhum teste antigo mudou.
+- `requirements.txt` ganhou joblib, lightgbm e scikit-learn. A coleta do Actions usa `requirements-archive.txt`, que não mudou.
+
+**Próximo passo:** revisão do Claude. Depois, abrir o holdout uma única vez com o M1 (+ ECMWF em 48-72 h) congelado e medir o
+aceite da Fase 4.
+
+**Decisões anteriores da Fase 4 (antes do desligamento):**
 - Decidi testar o M2 com duas famílias na grade (monotônica com objetivo pinball próprio e quantílica nativa sem restrição),
   escolhidas por fold nos pares aninhados, porque o LightGBM 4.7 recusa `monotone_constraints` com `objective="quantile"`.
 - Decidi agrupar o conformal pelo P95 previsto (e não pela mediana): nos folds (`scratch/conformal_v5.py`), a cobertura do M1 na

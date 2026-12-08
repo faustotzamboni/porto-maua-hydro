@@ -6,3 +6,4 @@ pyarrow
 pytest
 joblib
 lightgbm>=4
+scikit-learn

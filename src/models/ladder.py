@@ -152,7 +152,6 @@ def jobs_for(prob: Problem, kind: str, X: np.ndarray, avail: np.ndarray, cfg=Non
 
 
 def run_jobs(jobs: list, n_jobs: int) -> dict:
-    keys = [k for k, _ in jobs]
     res = Parallel(n_jobs=n_jobs, max_nbytes="1M")(delayed(_fit_predict)(*args) for _, args in jobs)
     return {k: (args[5], r) for (k, args), r in zip(jobs, res)}
 

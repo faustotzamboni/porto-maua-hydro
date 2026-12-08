@@ -47,6 +47,8 @@ MIN_FOLD_WINS = 4
 MIN_FOLD_PAIRS = 30
 M2_MARGIN = 0.05
 M2_FOLD_SHARE = 0.7
+# A chuva prevista é mais uma fonte que pode cair ao vivo: pede a mesma folga do M2 sobre o M1.
+RAIN_MARGIN = M2_MARGIN
 DECISION_LEADS = (6, 12, 24, 48, 72)
 ISO_LEADS = (24, 48)
 
@@ -611,18 +613,21 @@ def ladder_verdict(ctx, start) -> tuple[pd.DataFrame, dict]:
 
 
 def rain_verdict(ctx_b) -> tuple[pd.DataFrame, list[int]]:
-    """Chuva prevista no M1, período (b): entra na antecedência em que vence o M1 no agregado e em todos os folds válidos."""
+    """Chuva prevista no M1, período (b): entra na antecedência em que fica RAIN_MARGIN abaixo do M1 no agregado e em todos os folds válidos."""
     names = [mt.FOZ, ld.M1, ld.M1_ECMWF, ld.M1_TETO]
     rows, gain_leads = [], []
     for j, L in enumerate(config.LEADS):
         res, n_rows = fold_values(ctx_b, names, j, _mae(ctx_b), config.FORECAST_RAIN_START)
         folds_ = usable(n_rows)
-        wins = sum(res[ld.M1_ECMWF][f] < res[ld.M1][f] for f in folds_)
-        ok = res[ld.M1_ECMWF]["agregado"] < res[ld.M1]["agregado"] and folds_ and wins == len(folds_)
+        gain = {f: 1 - res[ld.M1_ECMWF][f] / res[ld.M1][f] for f in folds_ + ["agregado"]}
+        wins = sum(gain[f] >= RAIN_MARGIN for f in folds_)
+        ok = bool(folds_) and gain["agregado"] >= RAIN_MARGIN and wins == len(folds_)
         if ok:
             gain_leads.append(L)
         rows.append({"antecedência": f"{L} h", **{n: _fmt(res[n]["agregado"]) for n in names},
-                     "chuva prevista vence o M1 (folds)": f"{'sim' if ok else 'não'} ({wins}/{len(folds_)})", "n (pares)": n_rows["agregado"]})
+                     "ganho da chuva prevista no agregado": f"{gain['agregado']:+.1%}",
+                     f"folds com ganho >= {RAIN_MARGIN:.0%}": f"{wins}/{len(folds_)}",
+                     "entra": "sim" if ok else "não", "n (pares)": n_rows["agregado"]})
     return pd.DataFrame(rows), gain_leads
 
 
@@ -766,9 +771,11 @@ def fase4_section(ctx, ctx_b, start) -> list[str]:
     rain_tab, rain_leads = rain_verdict(ctx_b)
     lines += ["### Chuva no M1, scorecard (b) (2024-02 até o holdout): MAE na faixa (cm), agregado", "",
               f"'{ld.M1_TETO}' usa o ERA5 observado como se fosse previsão: é o teto, não é previsão. A chuva prevista entra numa",
-              "antecedência se vencer o M1 no agregado e em todos os folds válidos do período (b).", "",
+              f"antecedência se tiver MAE ao menos {RAIN_MARGIN:.0%} abaixo do M1 no agregado e em todos os folds válidos do período (b):",
+              "é mais uma fonte que pode cair ao vivo, e empate fica com o mais simples (mesma folga pedida ao M2).", "",
               md_table(rain_tab), "",
-              f"- **Chuva prevista ECMWF no M1:** entra em {', '.join(f'{L} h' for L in rain_leads) or 'nenhuma antecedência'}.", ""]
+              f"- **Chuva prevista ECMWF no M1:** entra em {', '.join(f'{L} h' for L in rain_leads) or 'nenhuma antecedência'}."
+              + (" Nas outras fica o M1 sem chuva, que é também a reserva quando a previsão ECMWF não chega." if rain_leads else ""), ""]
     for L in (24, 48, 72):
         j = config.LEADS.index(L)
         res, n_rows = fold_values(ctx_b, rain_names, j, _mae(ctx_b), b_start)
