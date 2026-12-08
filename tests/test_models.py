@@ -130,6 +130,15 @@ def test_calibrate_end_to_end_on_toy_folds():
     assert np.all(np.diff(dense[scored], axis=1) >= -1e-9)
 
 
+def test_event_of_maps_times_inside_events_only():
+    from src.backtest.scorecard import _event_of
+
+    t = lambda s: pd.Timestamp(s, tz="UTC")  # noqa: E731
+    ev = pd.DataFrame({"inicio_utc": [t("2024-05-01"), t("2023-01-01")], "fim_utc": [t("2024-05-03"), t("2023-01-02")]})
+    times = pd.DatetimeIndex([t("2022-12-31"), t("2023-01-01 12:00"), t("2023-06-01"), t("2024-05-03"), t("2024-05-04")])
+    assert _event_of(times, ev).tolist() == [-1, 1, -1, 0, -1]
+
+
 def test_lead_checkpoint_roundtrip(tmp_path, monkeypatch):
     monkeypatch.setattr(ladder, "CACHE", tmp_path)
     base = pd.DataFrame(index=pd.date_range("2024-01-01", periods=5, freq="1h", tz="UTC"))

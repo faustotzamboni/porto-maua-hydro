@@ -51,11 +51,32 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
   | antes | 76% | 68% | 63% | 62% | 58% |
   | depois | 79% | 75% | 71% | 70% | 67% |
 
-  **Abaixo de 75% de 36 h em diante.**
-- Na faixa conhecida na emissão (cota publicada ou mediana do M1 em 600-1000), a cobertura fica em 76-80% em todas as antecedências.
-  A diferença são as emissões que entram na faixa só pela cota observada: 402 pares em 24 h e 1.278 em 72 h. São as subidas que nada
-  na emissão anunciava. Isso vira pergunta RISCO, porque muda como o critério de aceite é medido.
-- Pior fold em 24 h: ano_2025 com 60% e ano_2020 com 63%. Em 48 h: ano_2020 com 34% (n = 104).
+  Nessa faixa, a cobertura fica abaixo de 75% de 36 h em diante.
+- **Critério novo (decisão do usuário, 08/12; PLANO_MESTRE atualizado em `e80b8cc`):** a cobertura passa a ser medida na faixa
+  conhecida na emissão (cota publicada ou mediana do próprio método em 600-1000), com a faixa do scorecard ao lado.
+- Nesse critério, o M1 cobre 76-80% em todas as antecedências no scorecard (a). A diferença para a faixa do scorecard são as emissões
+  que entram nela só pela cota observada: 402 pares em 24 h e 1.278 em 72 h.
+- Pior fold na faixa conhecida na emissão: ano_2025 com 62% em 24 h, e ano_2020 com 43% em 48 h (n = 70).
+- No scorecard (b) (2024-02 em diante), o M1 fica em 73-74% em 6 e 12 h, e o M1 + ECMWF em 73% em 48 h. As outras antecedências
+  ficam em 75-83%.
+- **Atenção: nesse recorte, a cobertura não separa os modelos.** No scorecard (a), a persistência também cobre 75-80%, porque o
+  intervalo dela é largo. A nitidez aparece no CRPS: 32 cm do M1 contra 107 da persistência em 24 h.
+- **Subidas inesperadas** (cota publicada abaixo de 600 cm e rio a 800 cm ou mais L horas depois; inclui mai/2024; seção "Subidas
+  inesperadas" do scorecard):
+
+  | | 24 h | 48 h | 72 h |
+  |---|---|---|---|
+  | emissões | 149 | 365 | 540 |
+  | eventos | 14 | 13 | 13 |
+  | P(H >= 800) mediana do M1 | 0,27 | 0,10 | 0,07 |
+  | M1 com P >= 0,5 | 38% | 16% | 2% |
+  | P mediana da Foz | 0,03 | 0,02 | 0,02 |
+  | P mediana do M2 | 0,48 | 0,15 | 0,11 |
+
+  - O M2 avisa mais nessas emissões, mas tem Brier pior no conjunto e por isso não entrou.
+  - Eventos que o M1 não viu em 24 h (P máxima de no máximo 0,15): 2023-06-25 (803 cm), 2023-11-19 (1.695 cm), 2024-12-09 (803 cm).
+  - Eventos que o M1 viu: 2022-10-13 (P mediana 0,99) e 2024-07-09 (0,91).
+  - No scorecard (b), a chuva prevista sobe a P mediana em 72 h de 0,05 para 0,14, e a fração com P >= 0,5 de 2% para 8%.
 - P5-P95: 80-90%. Fica no alvo de 85-95% até 36 h.
 - Isotônica candidata para P(H >= 800): reduz o Brier do M1 em 48 h (0,0092 para 0,0090, ganho em 3 de 5 folds), mas empata em
   24 h (0,0034, ganho em 2 de 5). O critério pede melhora em 24 e em 48 h, no agregado e na maioria dos folds com evento. Nenhum
@@ -88,7 +109,8 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 - Decidi não adotar a isotônica, pelo critério fixado antes dos resultados (tabela "Calibração isotônica" no scorecard).
 - O produto junta dois modelos: o M1 até 36 h e o M1 + ECMWF de 48 a 72 h. Na Fase 5, a faixa horária entre 36 e 48 h precisa ser
   interpolada sem salto.
-- Testes: `python -m pytest -q` com 103 passed. Os 12 em `tests/test_models.py` são novos, e nenhum teste antigo mudou.
+- Testes: `python -m pytest -q` com 105 passed. Os 13 em `tests/test_models.py` e 1 em `tests/test_live_archive.py` são novos, e
+  nenhum teste antigo mudou.
 - `requirements.txt` ganhou joblib, lightgbm e scikit-learn. A coleta do Actions usa `requirements-archive.txt`, que não mudou.
 
 **Próximo passo:** revisão do Claude. Depois, abrir o holdout uma única vez com o M1 (+ ECMWF em 48-72 h) congelado e medir o

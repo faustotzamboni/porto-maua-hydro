@@ -183,6 +183,13 @@ def band_mask(ctx: Context, names: list[str], j: int) -> np.ndarray:
     return m
 
 
+def known_mask(ctx: Context, n: str, j: int) -> np.ndarray:
+    """Faixa conhecida na emissão: cota publicada ou mediana do próprio método em 600-1000 cm (critério da cobertura, 08/12/2026)."""
+    lo, hi = config.DECISION_BAND
+    h0, med = ctx.base.h0.to_numpy(), ctx.q[n][:, j, qi(0.5)]
+    return ((h0 >= lo) & (h0 <= hi)) | ((med >= lo) & (med <= hi))
+
+
 def _fmt(v, nd=0):
     return "" if v is None or (isinstance(v, float) and not np.isfinite(v)) else round(float(v), nd)
 
@@ -235,7 +242,7 @@ def prob_table(ctx, rows, names, extra=None):
     return pd.DataFrame(out)
 
 
-def coverage_table(ctx, rows, names, extra=None):
+def coverage_table(ctx, rows, names, extra=None, known=False):
     out = []
     for n in names:
         r = {"método": n}
@@ -243,6 +250,8 @@ def coverage_table(ctx, rows, names, extra=None):
             m = common(ctx, rows, names, j)
             if extra is not None:
                 m &= extra(j)
+            if known:
+                m &= known_mask(ctx, n, j)
             q = ctx.q[n][m, j]
             c80 = metrics.coverage(q[:, qi(0.10)], q[:, qi(0.90)], ctx.y[m, j])
             c90 = metrics.coverage(q[:, qi(0.05)], q[:, qi(0.95)], ctx.y[m, j])
@@ -487,7 +496,11 @@ def scorecard_section(ctx, tag, title, start, names, intro):
               "### CRPS (cm), faixa de decisão", "",
               "Faixa empírica: previsão + quantis do erro medido nos outros folds (grupo: faixa da cota x tendência de 6 h).", "",
               md_table(prob_table(ctx, rows, names, band)), "",
-              "### Cobertura P10-P90 / P5-P95 (%), faixa de decisão (alvo 75-85 / 85-95)", "", md_table(coverage_table(ctx, rows, names, band)), "",
+              "### Cobertura P10-P90 / P5-P95 (%), faixa conhecida na emissão (critério de aceite; alvo 75-85 / 85-95)", "",
+              "Emissões com a cota publicada ou a mediana do próprio método em 600-1000 cm (decisão do usuário, 08/12/2026).", "",
+              md_table(coverage_table(ctx, rows, names, known=True)), "",
+              "Ao lado, na faixa de decisão do scorecard, que inclui as emissões que só a cota observada pôs na faixa:", "",
+              md_table(coverage_table(ctx, rows, names, band)), "",
               "### Pinball por quantil em 24 h (cm), todo o período", "", md_table(pinball_table(ctx, rows, names)), ""]
     for k, thr in enumerate(config.THRESHOLDS):
         lines += [f"### Decisão P(H >= {thr:.0f} cm), todo o período", "",
@@ -527,8 +540,11 @@ def regular_folds(ctx, start) -> list[str]:
     return [f.name for f in ctx.folds if f.name != MAY and ((ctx.labels == f.name) & since).any()]
 
 
-def fold_values(ctx, names, j, fn, start, band=True) -> tuple[dict, dict]:
-    """Valor de ``fn(método, máscara, j)`` por fold regular, no agregado (sem mai/2024) e na cheia de mai/2024."""
+def fold_values(ctx, names, j, fn, start, band=True, per_method=None) -> tuple[dict, dict]:
+    """Valor de ``fn(método, máscara, j)`` por fold regular, no agregado (sem mai/2024) e na cheia de mai/2024.
+
+    ``per_method(método, j)`` restringe as linhas de cada método; o n devolvido é então o do primeiro método.
+    """
     base_rows = rows_mask(ctx, start)
     groups = [(f, base_rows & (ctx.labels == f)) for f in regular_folds(ctx, start)]
     groups += [("agregado", base_rows), ("cheia mai/2024", rows_mask(ctx, start, only_may=True))]
@@ -537,9 +553,11 @@ def fold_values(ctx, names, j, fn, start, band=True) -> tuple[dict, dict]:
         m = common(ctx, rows, names, j)
         if band:
             m &= band_mask(ctx, names, j)
-        n_rows[g] = int(m.sum())
-        for n in names:
-            res[n][g] = fn(n, m, j) if m.any() else np.nan
+        for k, n in enumerate(names):
+            mm = m if per_method is None else m & per_method(n, j)
+            if k == 0:
+                n_rows[g] = int(mm.sum())
+            res[n][g] = fn(n, mm, j) if mm.any() else np.nan
     return res, n_rows
 
 
@@ -633,17 +651,15 @@ def rain_verdict(ctx_b) -> tuple[pd.DataFrame, list[int]]:
 
 def coverage_split(ctx, names, start) -> pd.DataFrame:
     """Cobertura P10-P90 na faixa do scorecard e na faixa conhecida na emissão (cota publicada ou mediana do método em 600-1000)."""
-    lo, hi = config.DECISION_BAND
-    inside = lambda v: (v >= lo) & (v <= hi)  # noqa: E731
     rows = rows_mask(ctx, start)
     out = []
     for n in names:
-        for tag in ("faixa do scorecard", "faixa conhecida na emissão", "n só pela observação"):
+        for tag in ("faixa conhecida na emissão", "faixa do scorecard", "n só pela observação"):
             r = {"método": n, "recorte": tag}
             for j, L in enumerate(config.LEADS):
                 m = common(ctx, rows, [n], j)
                 band = m & band_mask(ctx, names, j)
-                known = m & (inside(ctx.base.h0.to_numpy()) | inside(ctx.q[n][:, j, qi(0.5)]))
+                known = m & known_mask(ctx, n, j)
                 if tag == "n só pela observação":
                     r[f"{L} h"] = int((band & ~known).sum())
                     continue
@@ -651,6 +667,54 @@ def coverage_split(ctx, names, start) -> pd.DataFrame:
                 r[f"{L} h"] = _fmt(100 * metrics.coverage(ctx.q[n][sel, j, qi(0.10)], ctx.q[n][sel, j, qi(0.90)], ctx.y[sel, j]))
             out.append(r)
     return pd.DataFrame(out)
+
+
+SURPRISE_BELOW_CM = 600.0
+SURPRISE_LEADS = (24, 36, 48, 60, 72)
+
+
+def surprise_masks(ctx, names, start) -> dict[int, np.ndarray]:
+    """Emissões com cota publicada abaixo de 600 cm em que o rio estava >= 800 cm L horas depois (inclui mai/2024)."""
+    rows = rows_mask(ctx, start, include_may=True)
+    low = ctx.base.h0.to_numpy() < SURPRISE_BELOW_CM
+    return {j: common(ctx, rows, names, j) & low & (ctx.y[:, j] >= config.SHUTDOWN_CM) for j in range(len(config.LEADS))}
+
+
+def _event_of(times: pd.DatetimeIndex, ev: pd.DataFrame) -> np.ndarray:
+    """Índice do evento >= 800 cm que contém cada hora (-1 se nenhum)."""
+    ev = ev.sort_values("inicio_utc")
+    i = pd.DatetimeIndex(ev.inicio_utc).searchsorted(times, side="right") - 1
+    ic = np.clip(i, 0, None)
+    ok = (i >= 0) & np.asarray(times <= pd.DatetimeIndex(ev.fim_utc)[ic])
+    return np.where(ok, ev.index.to_numpy()[ic], -1)
+
+
+def surprise_tables(ctx, names, start, focus) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Quantas subidas inesperadas houve e que P(H >= 800) cada método deu: por antecedência e, para ``focus``, por evento."""
+    k = config.THRESHOLDS.index(config.SHUTDOWN_CM)
+    ev = load_events(config.SHUTDOWN_CM)
+    masks = surprise_masks(ctx, names, start)
+    per_lead, per_event = [], {}
+    for L in SURPRISE_LEADS:
+        j = config.LEADS.index(L)
+        m = masks[j]
+        ids = _event_of(ctx.base.index[m] + pd.Timedelta(hours=L), ev)
+        r = {"antecedência": f"{L} h", "emissões": int(m.sum()), "eventos": len(set(ids) - {-1})}
+        for n in names:
+            p = ctx.p[n][m, j, k].astype(float)
+            r[f"{n}: P mediana"] = _fmt(np.median(p), 2) if len(p) else ""
+            r[f"{n}: P >= 0,5"] = f"{np.mean(p >= 0.5):.0%}" if len(p) else ""
+        per_lead.append(r)
+        p = ctx.p[focus][m, j, k].astype(float)
+        for e in set(ids) - {-1}:
+            sel = ids == e
+            per_event.setdefault(e, {})[f"{L} h"] = f"{int(sel.sum())}: {np.median(p[sel]):.2f} / {p[sel].max():.2f}"
+    rows = []
+    for e in sorted(per_event, key=lambda e: ev.loc[e, "hora_pico_utc"]):
+        pk = ev.loc[e, "hora_pico_utc"]
+        rows.append({"evento (pico UTC)": f"{pk:%Y-%m-%d %H}h", "fold": event_fold(ctx, pk), "pico obs (cm)": ev.loc[e, "pico_cm"],
+                     **{f"{L} h": per_event[e].get(f"{L} h", "") for L in SURPRISE_LEADS}})
+    return pd.DataFrame(per_lead), pd.DataFrame(rows)
 
 
 def peak_fold_summary(pk: pd.DataFrame, names, L) -> pd.DataFrame:
@@ -733,28 +797,40 @@ def fase4_section(ctx, ctx_b, start) -> list[str]:
             per_event[n] = [f"{e:+.0f} cm, {t:+.0f} h" if np.isfinite(e) else "" for e, t in
                             zip(pk.get(f"{n} 24 h: erro pico", np.nan), pk.get(f"{n} 24 h: atraso (h)", np.nan))]
         lines += ["Pico em 24 h, evento a evento (erro de altura, erro de hora):", "", md_table(per_event), ""]
+    known = lambda n, j: known_mask(ctx, n, j)  # noqa: E731
     cov_rows = []
     for n in (ld.M1, ld.M2):
         for kind, fn in (("antes do conformal", _coverage(ctx, raw=True)), ("depois do conformal", _coverage(ctx))):
-            r = {"método": n, "faixa": kind}
+            r = {"método": n, "quantis": kind}
             for j, L in enumerate(config.LEADS):
-                res, _ = fold_values(ctx, LADDER, j, fn, start)
+                res, _ = fold_values(ctx, LADDER, j, fn, start, band=False, per_method=known)
                 r[f"{L} h"] = _fmt(res[n]["agregado"])
             cov_rows.append(r)
-    lines += ["### Cobertura P10-P90 na faixa de decisão, antes e depois do conformal (%, alvo 75-85)", "",
-              "Conformal por quantil, antecedência e grupo (faixa de max(cota, P95 previsto) x tendência de 6 h),",
+    lines += ["### Cobertura P10-P90 na faixa conhecida na emissão, antes e depois do conformal (%, alvo 75-85)", "",
+              "Critério de aceite (decisão do usuário, 08/12/2026): emissões com a cota publicada ou a mediana do próprio método em",
+              "600-1000 cm. Conformal por quantil, antecedência e grupo (faixa de max(cota, P95 previsto) x tendência de 6 h),",
               "calibrado nas previsões dos pares aninhados (nenhuma linha do fold testado).", "", md_table(pd.DataFrame(cov_rows)), "",
-              "**Cobertura por recorte da faixa.** A faixa do scorecard inclui as emissões em que só a cota observada caiu em",
-              "600-1000 cm. Esse recorte é escolhido pelo resultado: são as subidas que nada na emissão anunciava, e nenhuma previsão",
-              "calibrada as cobre a 80%. A 'faixa conhecida na emissão' usa só a cota publicada ou a mediana do próprio método.", "",
+              "**Ao lado, a faixa do scorecard.** Ela inclui as emissões em que só a cota observada caiu em 600-1000 cm. Esse recorte",
+              "é escolhido pelo resultado: são as subidas que nada na emissão anunciava (tabela seguinte), e nenhuma previsão",
+              "calibrada as cobre a 80%.", "",
               md_table(coverage_split(ctx, [mt.FOZ, ld.M1, ld.M2], start)), "",
               "Mesmo recorte no scorecard (b), com a chuva prevista:", "",
               md_table(coverage_split(ctx_b, [ld.M1, ld.M1_ECMWF], config.FORECAST_RAIN_START)), ""]
     for L in (24, 48):
         j = config.LEADS.index(L)
-        res, n_rows = fold_values(ctx, LADDER, j, _coverage(ctx), start)
-        names = [mt.FOZ, ld.M1, ld.M2]
-        lines += [f"Cobertura P10-P90 por fold, {L} h (%):", "", md_table(fold_table_of(res, n_rows, names, worst="min")), ""]
+        names = [ld.M1, ld.M2, mt.FOZ]
+        res, n_rows = fold_values(ctx, names, j, _coverage(ctx), start, band=False, per_method=known)
+        lines += [f"Cobertura P10-P90 por fold na faixa conhecida na emissão, {L} h (%; n do M1):", "",
+                  md_table(fold_table_of(res, n_rows, names, worst="min")), ""]
+    sur_lead, sur_event = surprise_tables(ctx, [mt.FOZ, ld.M1, ld.M2], start, ld.M1)
+    sur_lead_b, _ = surprise_tables(ctx_b, [ld.M1, ld.M1_ECMWF], config.FORECAST_RAIN_START, ld.M1_ECMWF)
+    lines += ["### Subidas inesperadas: cota abaixo de 600 cm na emissão e rio >= 800 cm depois", "",
+              f"Emissões com a cota publicada abaixo de {SURPRISE_BELOW_CM:.0f} cm em que o rio estava em 800 cm ou mais L horas depois,",
+              "e a P(H >= 800) que cada método deu nelas. Inclui a cheia de mai/2024. 'Eventos' conta os eventos >= 800 cm distintos.", "",
+              md_table(sur_lead), "",
+              f"Por evento, {ld.M1}: emissões: P mediana / P máxima.", "",
+              md_table(sur_event) if not sur_event.empty else "(nenhuma)", "",
+              "Scorecard (b), com a chuva prevista (2024-02 até o holdout):", "", md_table(sur_lead_b), ""]
     rows = rows_mask(ctx, start)
     res_tab = det_table(ctx, rows, RESERVES, lambda j: band_mask(ctx, RESERVES, j))
     lines += ["### Modelos de reserva (tarefa 5): MAE na faixa (cm), agregado", "",

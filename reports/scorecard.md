@@ -1,6 +1,6 @@
 # Scorecard (Fase 2: o juiz; Fase 4: modelos)
 
-Gerado em 2026-12-08 03:11 UTC por `python -m src.backtest.scorecard`. Horas em UTC.
+Gerado em 2026-12-08 03:24 UTC por `python -m src.backtest.scorecard`. Horas em UTC.
 
 ## Desenho
 
@@ -247,62 +247,105 @@ Pico em 24 h, evento a evento (erro de altura, erro de hora):
 | 2025-06-24 19h | ano_2025 | 801 | +0 cm, +26 h | +108 cm, +19 h | +6 cm, +15 h | +32 cm, +6 h | +69 cm, +6 h |
 | 2025-07-01 01h | ano_2025 | 1203 | +0 cm, +26 h | +123 cm, +14 h | +70 cm, +6 h | +80 cm, +2 h | +64 cm, +1 h |
 
-### Cobertura P10-P90 na faixa de decisão, antes e depois do conformal (%, alvo 75-85)
+### Cobertura P10-P90 na faixa conhecida na emissão, antes e depois do conformal (%, alvo 75-85)
 
-Conformal por quantil, antecedência e grupo (faixa de max(cota, P95 previsto) x tendência de 6 h),
+Critério de aceite (decisão do usuário, 08/12/2026): emissões com a cota publicada ou a mediana do próprio método em
+600-1000 cm. Conformal por quantil, antecedência e grupo (faixa de max(cota, P95 previsto) x tendência de 6 h),
 calibrado nas previsões dos pares aninhados (nenhuma linha do fold testado).
 
-| método | faixa | 1 h | 3 h | 6 h | 12 h | 18 h | 24 h | 36 h | 48 h | 60 h | 72 h |
+| método | quantis | 1 h | 3 h | 6 h | 12 h | 18 h | 24 h | 36 h | 48 h | 60 h | 72 h |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| M1 regressão quantílica | antes do conformal | 76 | 75 | 72 | 71 | 71 | 68 | 63 | 62 | 60 | 58 |
-| M1 regressão quantílica | depois do conformal | 79 | 79 | 79 | 77 | 77 | 75 | 71 | 70 | 69 | 67 |
-| M2 LightGBM | antes do conformal | 71 | 67 | 63 | 60 | 55 | 54 | 50 | 56 | 53 | 51 |
-| M2 LightGBM | depois do conformal | 79 | 79 | 78 | 77 | 77 | 75 | 71 | 72 | 69 | 68 |
+| M1 regressão quantílica | antes do conformal | 76 | 75 | 73 | 72 | 72 | 71 | 68 | 71 | 71 | 69 |
+| M1 regressão quantílica | depois do conformal | 79 | 79 | 80 | 78 | 78 | 77 | 76 | 78 | 79 | 79 |
+| M2 LightGBM | antes do conformal | 71 | 68 | 64 | 61 | 57 | 56 | 55 | 64 | 61 | 62 |
+| M2 LightGBM | depois do conformal | 80 | 80 | 79 | 79 | 80 | 78 | 77 | 79 | 76 | 76 |
 
-**Cobertura por recorte da faixa.** A faixa do scorecard inclui as emissões em que só a cota observada caiu em
-600-1000 cm. Esse recorte é escolhido pelo resultado: são as subidas que nada na emissão anunciava, e nenhuma previsão
-calibrada as cobre a 80%. A 'faixa conhecida na emissão' usa só a cota publicada ou a mediana do próprio método.
+**Ao lado, a faixa do scorecard.** Ela inclui as emissões em que só a cota observada caiu em 600-1000 cm. Esse recorte
+é escolhido pelo resultado: são as subidas que nada na emissão anunciava (tabela seguinte), e nenhuma previsão
+calibrada as cobre a 80%.
 
 | método | recorte | 1 h | 3 h | 6 h | 12 h | 18 h | 24 h | 36 h | 48 h | 60 h | 72 h |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| propagação da Foz | faixa do scorecard | 75 | 73 | 71 | 64 | 62 | 57 | 48 | 46 | 46 | 46 |
 | propagação da Foz | faixa conhecida na emissão | 78 | 78 | 77 | 72 | 71 | 67 | 62 | 63 | 64 | 64 |
+| propagação da Foz | faixa do scorecard | 75 | 73 | 71 | 64 | 62 | 57 | 48 | 46 | 46 | 46 |
 | propagação da Foz | n só pela observação | 90 | 143 | 220 | 366 | 453 | 564 | 876 | 1179 | 1293 | 1364 |
-| M1 regressão quantílica | faixa do scorecard | 79 | 79 | 79 | 77 | 77 | 74 | 71 | 69 | 69 | 67 |
 | M1 regressão quantílica | faixa conhecida na emissão | 79 | 79 | 80 | 78 | 78 | 77 | 76 | 78 | 79 | 79 |
+| M1 regressão quantílica | faixa do scorecard | 79 | 79 | 79 | 77 | 77 | 74 | 71 | 69 | 69 | 67 |
 | M1 regressão quantílica | n só pela observação | 25 | 42 | 74 | 164 | 284 | 402 | 608 | 880 | 1103 | 1278 |
-| M2 LightGBM | faixa do scorecard | 79 | 79 | 78 | 77 | 77 | 75 | 71 | 71 | 68 | 67 |
 | M2 LightGBM | faixa conhecida na emissão | 80 | 80 | 79 | 79 | 80 | 78 | 77 | 79 | 76 | 76 |
+| M2 LightGBM | faixa do scorecard | 79 | 79 | 78 | 77 | 77 | 75 | 71 | 71 | 68 | 67 |
 | M2 LightGBM | n só pela observação | 28 | 38 | 70 | 178 | 284 | 367 | 576 | 900 | 1095 | 1203 |
 
 Mesmo recorte no scorecard (b), com a chuva prevista:
 
 | método | recorte | 1 h | 3 h | 6 h | 12 h | 18 h | 24 h | 36 h | 48 h | 60 h | 72 h |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| M1 regressão quantílica | faixa do scorecard | 77 | 74 | 72 | 71 | 72 | 70 | 67 | 62 | 63 | 63 |
 | M1 regressão quantílica | faixa conhecida na emissão | 78 | 75 | 74 | 73 | 75 | 75 | 77 | 76 | 77 | 78 |
+| M1 regressão quantílica | faixa do scorecard | 77 | 74 | 72 | 71 | 72 | 70 | 67 | 62 | 63 | 63 |
 | M1 regressão quantílica | n só pela observação | 8 | 12 | 24 | 35 | 69 | 114 | 201 | 323 | 441 | 512 |
-| M1 + chuva prevista ECMWF | faixa do scorecard | 80 | 78 | 77 | 77 | 76 | 72 | 69 | 65 | 67 | 69 |
 | M1 + chuva prevista ECMWF | faixa conhecida na emissão | 80 | 78 | 78 | 79 | 79 | 76 | 76 | 73 | 78 | 83 |
+| M1 + chuva prevista ECMWF | faixa do scorecard | 80 | 78 | 77 | 77 | 76 | 72 | 69 | 65 | 67 | 69 |
 | M1 + chuva prevista ECMWF | n só pela observação | 8 | 11 | 23 | 34 | 68 | 109 | 176 | 264 | 315 | 405 |
 
-Cobertura P10-P90 por fold, 24 h (%):
+Cobertura P10-P90 por fold na faixa conhecida na emissão, 24 h (%; n do M1):
 
 | método | ano_2019 | ano_2020 | ano_2021 | ano_2022 | ano_2023 | ano_2024 | ano_2025 | agregado | cheia mai/2024 | pior fold |
 |---|---|---|---|---|---|---|---|---|---|---|
-| propagação da Foz | 0 | 49 |  | 60 | 56 | 64 | 50 | 57 | 66 | ano_2020 (49) |
-| M1 regressão quantílica | 0 | 63 |  | 76 | 79 | 77 | 60 | 75 | 86 | ano_2025 (60) |
-| M2 LightGBM | 0 | 48 |  | 83 | 81 | 68 | 58 | 75 | 81 | ano_2020 (48) |
-| n (pares) | 4 | 81 | 0 | 747 | 1181 | 682 | 445 | 3140 | 340 |  |
+| M1 regressão quantílica |  | 77 |  | 76 | 81 | 79 | 62 | 77 | 90 | ano_2025 (62) |
+| M2 LightGBM |  | 59 |  | 85 | 86 | 71 | 59 | 78 | 90 | ano_2025 (59) |
+| propagação da Foz |  | 68 |  | 71 | 64 | 73 | 59 | 67 | 72 | ano_2025 (59) |
+| n (pares) | 0 | 66 | 0 | 600 | 1037 | 582 | 349 | 2634 | 262 |  |
 
-Cobertura P10-P90 por fold, 48 h (%):
+Cobertura P10-P90 por fold na faixa conhecida na emissão, 48 h (%; n do M1):
 
 | método | ano_2019 | ano_2020 | ano_2021 | ano_2022 | ano_2023 | ano_2024 | ano_2025 | agregado | cheia mai/2024 | pior fold |
 |---|---|---|---|---|---|---|---|---|---|---|
-| propagação da Foz | 0 | 30 | 100 | 41 | 42 | 60 | 45 | 46 | 58 | ano_2020 (30) |
-| M1 regressão quantílica | 0 | 34 | 0 | 76 | 71 | 74 | 58 | 70 | 86 | ano_2020 (34) |
-| M2 LightGBM | 25 | 14 | 20 | 85 | 70 | 70 | 67 | 72 | 91 | ano_2020 (14) |
-| n (pares) | 4 | 104 | 5 | 953 | 1342 | 826 | 559 | 3793 | 417 |  |
+| M1 regressão quantílica |  | 43 | 0 | 83 | 77 | 86 | 65 | 78 | 83 | ano_2020 (43) |
+| M2 LightGBM |  | 19 |  | 94 | 77 | 77 | 69 | 79 | 93 | ano_2020 (19) |
+| propagação da Foz |  | 51 |  | 59 | 56 | 78 | 65 | 63 | 79 | ano_2020 (51) |
+| n (pares) | 0 | 70 | 5 | 665 | 1078 | 604 | 359 | 2781 | 257 |  |
+
+### Subidas inesperadas: cota abaixo de 600 cm na emissão e rio >= 800 cm depois
+
+Emissões com a cota publicada abaixo de 600 cm em que o rio estava em 800 cm ou mais L horas depois,
+e a P(H >= 800) que cada método deu nelas. Inclui a cheia de mai/2024. 'Eventos' conta os eventos >= 800 cm distintos.
+
+| antecedência | emissões | eventos | propagação da Foz: P mediana | propagação da Foz: P >= 0,5 | M1 regressão quantílica: P mediana | M1 regressão quantílica: P >= 0,5 | M2 LightGBM: P mediana | M2 LightGBM: P >= 0,5 |
+|---|---|---|---|---|---|---|---|---|
+| 24 h | 149 | 14 | 0.03 | 22% | 0.27 | 38% | 0.48 | 48% |
+| 36 h | 266 | 14 | 0.03 | 18% | 0.21 | 26% | 0.25 | 33% |
+| 48 h | 365 | 13 | 0.02 | 10% | 0.1 | 16% | 0.15 | 16% |
+| 60 h | 455 | 13 | 0.02 | 5% | 0.07 | 8% | 0.11 | 4% |
+| 72 h | 540 | 13 | 0.02 | 2% | 0.07 | 2% | 0.11 | 3% |
+
+Por evento, M1 regressão quantílica: emissões: P mediana / P máxima.
+
+| evento (pico UTC) | fold | pico obs (cm) | 24 h | 36 h | 48 h | 60 h | 72 h |
+|---|---|---|---|---|---|---|---|
+| 2020-06-12 17h | ano_2020 | 814 | 9: 0.72 / 0.94 | 18: 0.18 / 0.85 | 18: 0.09 / 0.19 | 18: 0.00 / 0.05 | 18: 0.00 / 0.00 |
+| 2022-05-31 11h | ano_2022 | 1226 | 14: 0.13 / 0.82 | 26: 0.09 / 0.83 | 38: 0.07 / 0.71 | 50: 0.07 / 0.62 | 62: 0.07 / 0.52 |
+| 2022-06-24 23h | ano_2022 | 1084 | 15: 0.62 / 0.98 | 27: 0.44 / 0.94 | 39: 0.29 / 0.71 | 51: 0.17 / 0.52 | 63: 0.09 / 0.34 |
+| 2022-10-13 10h | ano_2022 | 1189 | 21: 0.99 / 1.00 | 33: 0.91 / 1.00 | 45: 0.41 / 0.97 | 57: 0.19 / 0.86 | 59: 0.07 / 0.70 |
+| 2023-06-25 04h | ano_2023 | 803 | 4: 0.04 / 0.12 | 4: 0.01 / 0.02 | 4: 0.00 / 0.00 | 4: 0.00 / 0.00 | 4: 0.00 / 0.00 |
+| 2023-07-14 05h | ano_2023 | 1116 | 18: 0.34 / 0.96 | 30: 0.20 / 0.96 | 42: 0.15 / 0.81 | 54: 0.06 / 0.66 | 66: 0.05 / 0.44 |
+| 2023-11-05 01h | ano_2023 | 1438 | 10: 0.23 / 0.55 | 22: 0.29 / 0.65 | 34: 0.06 / 0.56 | 46: 0.06 / 0.43 | 58: 0.07 / 0.30 |
+| 2023-11-19 05h | ano_2023 | 1695 | 3: 0.12 / 0.15 | 15: 0.25 / 0.33 | 27: 0.19 / 0.33 | 39: 0.11 / 0.29 | 50: 0.09 / 0.22 |
+| 2024-05-04 19h | cheia_2024_05 | 1501 | 12: 0.19 / 0.98 | 24: 0.01 / 0.99 | 36: 0.02 / 0.94 | 48: 0.06 / 0.88 | 60: 0.09 / 0.72 |
+| 2024-07-09 18h | ano_2024 | 894 | 16: 0.91 / 0.98 | 28: 0.53 / 0.94 | 36: 0.19 / 0.72 | 36: 0.05 / 0.29 | 36: 0.07 / 0.08 |
+| 2024-10-12 13h | ano_2024 | 809 | 7: 0.03 / 0.25 | 7: 0.09 / 0.13 | 7: 0.00 / 0.00 | 7: 0.00 / 0.04 | 7: 0.00 / 0.00 |
+| 2024-12-09 09h | ano_2024 | 803 | 4: 0.04 / 0.09 | 4: 0.22 / 0.22 | 4: 0.11 / 0.16 | 4: 0.00 / 0.00 | 4: 0.00 / 0.00 |
+| 2025-06-24 19h | ano_2025 | 801 | 3: 0.29 / 0.44 | 3: 0.12 / 0.13 |  |  |  |
+| 2025-07-01 01h | ano_2025 | 1203 | 13: 0.05 / 0.34 | 25: 0.04 / 0.50 | 35: 0.05 / 0.41 | 41: 0.08 / 0.42 | 53: 0.09 / 0.29 |
+
+Scorecard (b), com a chuva prevista (2024-02 até o holdout):
+
+| antecedência | emissões | eventos | M1 regressão quantílica: P mediana | M1 regressão quantílica: P >= 0,5 | M1 + chuva prevista ECMWF: P mediana | M1 + chuva prevista ECMWF: P >= 0,5 |
+|---|---|---|---|---|---|---|
+| 24 h | 55 | 6 | 0.09 | 27% | 0.16 | 27% |
+| 36 h | 91 | 6 | 0.09 | 21% | 0.13 | 24% |
+| 48 h | 118 | 5 | 0.03 | 12% | 0.14 | 14% |
+| 60 h | 136 | 5 | 0.05 | 4% | 0.13 | 9% |
+| 72 h | 160 | 5 | 0.05 | 2% | 0.14 | 8% |
 
 ### Modelos de reserva (tarefa 5): MAE na faixa (cm), agregado
 
@@ -542,7 +585,22 @@ Faixa empírica: previsão + quantis do erro medido nos outros folds (grupo: fai
 | M2 LightGBM | 2 | 4 | 7 | 15 | 23 | 34 | 62 | 96 | 125 | 145 |
 | M1 + chuva perfeita (teto) | 2 | 3 | 6 | 12 | 20 | 30 | 56 | 76 | 91 | 99 |
 
-### Cobertura P10-P90 / P5-P95 (%), faixa de decisão (alvo 75-85 / 85-95)
+### Cobertura P10-P90 / P5-P95 (%), faixa conhecida na emissão (critério de aceite; alvo 75-85 / 85-95)
+
+Emissões com a cota publicada ou a mediana do próprio método em 600-1000 cm (decisão do usuário, 08/12/2026).
+
+| método | 1 h | 3 h | 6 h | 12 h | 18 h | 24 h | 36 h | 48 h | 60 h | 72 h |
+|---|---|---|---|---|---|---|---|---|---|---|
+| persistência | 80 / 89 | 79 / 88 | 79 / 88 | 78 / 87 | 78 / 87 | 78 / 86 | 77 / 89 | 75 / 86 | 75 / 86 | 77 / 86 |
+| tendência amortecida | 78 / 88 | 77 / 88 | 76 / 87 | 74 / 85 | 72 / 83 | 71 / 83 | 69 / 82 | 68 / 77 | 67 / 78 | 67 / 78 |
+| propagação da Foz | 78 / 87 | 78 / 88 | 77 / 86 | 72 / 85 | 71 / 83 | 67 / 78 | 62 / 73 | 63 / 72 | 64 / 75 | 64 / 74 |
+| legado (produção, sem chuva) | 75 / 85 | 74 / 84 | 72 / 83 | 72 / 83 | 73 / 84 | 74 / 86 | 71 / 84 | 68 / 76 | 68 / 76 | 66 / 75 |
+| legado + chuva perfeita (teto) | 75 / 85 | 74 / 84 | 72 / 83 | 72 / 83 | 73 / 84 | 74 / 85 | 70 / 83 | 65 / 74 | 65 / 73 | 64 / 73 |
+| M1 regressão quantílica | 79 / 90 | 79 / 90 | 80 / 90 | 78 / 90 | 78 / 89 | 77 / 88 | 76 / 88 | 78 / 87 | 79 / 90 | 79 / 90 |
+| M2 LightGBM | 80 / 89 | 80 / 90 | 79 / 90 | 79 / 90 | 80 / 89 | 78 / 90 | 77 / 90 | 79 / 91 | 76 / 91 | 76 / 89 |
+| M1 + chuva perfeita (teto) | 79 / 90 | 79 / 90 | 80 / 90 | 77 / 90 | 79 / 89 | 78 / 89 | 78 / 89 | 80 / 88 | 79 / 88 | 78 / 89 |
+
+Ao lado, na faixa de decisão do scorecard, que inclui as emissões que só a cota observada pôs na faixa:
 
 | método | 1 h | 3 h | 6 h | 12 h | 18 h | 24 h | 36 h | 48 h | 60 h | 72 h |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -1069,7 +1127,24 @@ Faixa empírica: previsão + quantis do erro medido nos outros folds (grupo: fai
 | M1 + chuva prevista ECMWF | 2 | 3 | 6 | 12 | 19 | 30 | 57 | 77 | 87 | 92 |
 | M1 + chuva perfeita (teto) | 2 | 3 | 6 | 12 | 20 | 31 | 60 | 77 | 87 | 88 |
 
-### Cobertura P10-P90 / P5-P95 (%), faixa de decisão (alvo 75-85 / 85-95)
+### Cobertura P10-P90 / P5-P95 (%), faixa conhecida na emissão (critério de aceite; alvo 75-85 / 85-95)
+
+Emissões com a cota publicada ou a mediana do próprio método em 600-1000 cm (decisão do usuário, 08/12/2026).
+
+| método | 1 h | 3 h | 6 h | 12 h | 18 h | 24 h | 36 h | 48 h | 60 h | 72 h |
+|---|---|---|---|---|---|---|---|---|---|---|
+| persistência | 58 / 70 | 53 / 69 | 50 / 66 | 48 / 66 | 50 / 69 | 51 / 68 | 52 / 68 | 48 / 67 | 39 / 67 | 42 / 69 |
+| tendência amortecida | 66 / 77 | 63 / 75 | 61 / 74 | 58 / 70 | 54 / 69 | 49 / 67 | 52 / 67 | 55 / 67 | 52 / 69 | 44 / 67 |
+| propagação da Foz | 55 / 70 | 56 / 72 | 54 / 70 | 58 / 72 | 54 / 72 | 54 / 71 | 44 / 61 | 46 / 63 | 47 / 64 | 49 / 66 |
+| legado (produção, sem chuva) | 61 / 79 | 62 / 80 | 63 / 81 | 68 / 85 | 68 / 86 | 71 / 90 | 74 / 87 | 64 / 76 | 70 / 74 | 65 / 72 |
+| legado + chuva prevista ECMWF | 62 / 79 | 63 / 80 | 64 / 82 | 68 / 86 | 70 / 86 | 71 / 88 | 75 / 86 | 64 / 74 | 67 / 72 | 66 / 72 |
+| legado + chuva perfeita (teto) | 61 / 79 | 62 / 80 | 63 / 81 | 68 / 85 | 67 / 85 | 71 / 89 | 73 / 86 | 63 / 75 | 67 / 73 | 63 / 71 |
+| M1 regressão quantílica | 78 / 87 | 75 / 86 | 74 / 84 | 73 / 83 | 75 / 86 | 75 / 89 | 77 / 86 | 76 / 83 | 77 / 84 | 78 / 84 |
+| M2 LightGBM | 77 / 88 | 74 / 88 | 73 / 86 | 73 / 85 | 69 / 81 | 72 / 89 | 75 / 88 | 69 / 87 | 64 / 89 | 72 / 90 |
+| M1 + chuva prevista ECMWF | 80 / 90 | 78 / 90 | 78 / 88 | 79 / 88 | 79 / 89 | 76 / 89 | 76 / 86 | 73 / 84 | 78 / 87 | 83 / 87 |
+| M1 + chuva perfeita (teto) | 77 / 88 | 75 / 87 | 74 / 84 | 73 / 84 | 74 / 86 | 73 / 88 | 74 / 85 | 77 / 85 | 76 / 83 | 78 / 85 |
+
+Ao lado, na faixa de decisão do scorecard, que inclui as emissões que só a cota observada pôs na faixa:
 
 | método | 1 h | 3 h | 6 h | 12 h | 18 h | 24 h | 36 h | 48 h | 60 h | 72 h |
 |---|---|---|---|---|---|---|---|---|---|---|
