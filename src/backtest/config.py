@@ -8,7 +8,16 @@ Revisar quando o log tiver mais medições.
 
 from __future__ import annotations
 
+import os
+
 import pandas as pd
+
+# QC das entradas (features e cota publicada na emissão). "causal" só olha o passado, como ao vivo
+# (``src/qc/causal.py``); "completo" é o QC da Fase 1, que segue valendo para o alvo.
+# ``PM_FEATURE_QC=completo`` reproduz a Fase 4 de antes; cada modo tem os próprios caches.
+FEATURE_QC = os.environ.get("PM_FEATURE_QC", "causal")
+assert FEATURE_QC in ("causal", "completo"), FEATURE_QC
+CACHE_TAG = "" if FEATURE_QC == "causal" else "_qc_completo"
 
 LEADS = (1, 3, 6, 12, 18, 24, 36, 48, 60, 72)
 MAX_LEAD = max(LEADS)

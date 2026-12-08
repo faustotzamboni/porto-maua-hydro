@@ -1,7 +1,8 @@
 """Séries para o backtest, com controle do que estava disponível em cada emissão.
 
-O alvo é a cota de Porto Mauá só nas horas observadas (``origem`` = ``obs`` ou ``obs_vizinho``).
-Horas interpoladas ficam fora: o valor delas depende da leitura seguinte, que ainda não existia.
+O alvo é a cota de Porto Mauá só nas horas observadas (``origem`` = ``obs`` ou ``obs_vizinho``), com o QC
+completo. Horas interpoladas ficam fora: o valor delas depende da leitura seguinte, que ainda não existia.
+As entradas (``ana_input``) usam o QC de ``config.FEATURE_QC``.
 """
 
 from __future__ import annotations
@@ -24,11 +25,17 @@ def hourly_grid(start: pd.Timestamp, end: pd.Timestamp) -> pd.DatetimeIndex:
 
 
 @lru_cache(maxsize=None)
-def ana_observed(code: str) -> pd.Series:
-    """Cota horária limpa só nas horas observadas, numa grade horária completa."""
-    df = pd.read_parquet(SERIES_DIR / f"ana_{code}_horario.parquet", columns=["time_utc", "nivel_cm", "origem"])
+def ana_observed(code: str, qc: str = "completo") -> pd.Series:
+    """Cota horária limpa só nas horas observadas, numa grade horária completa. ``qc``: "completo" ou "causal"."""
+    tag = "_causal" if qc == "causal" else ""
+    df = pd.read_parquet(SERIES_DIR / f"ana_{code}_horario{tag}.parquet", columns=["time_utc", "nivel_cm", "origem"])
     s = df.set_index("time_utc").nivel_cm.where(df.set_index("time_utc").origem.isin(OBSERVED))
     return s.asfreq("1h")
+
+
+def ana_input(code: str) -> pd.Series:
+    """Cota que entra como variável (e como cota publicada na emissão), no QC de ``config.FEATURE_QC``."""
+    return ana_observed(code, config.FEATURE_QC)
 
 
 @lru_cache(maxsize=None)

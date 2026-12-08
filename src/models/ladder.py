@@ -38,7 +38,7 @@ from src.features import table
 from src.models import baselines, calibration, gbm, linear_quantile
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = ROOT / "data" / "processed" / "backtest" / "fase4"
+CACHE = ROOT / "data" / "processed" / "backtest" / f"fase4{config.CACHE_TAG}"
 QUANTILES = config.QUANTILES
 TREND_CODE = {"desce": 0, "estavel": 1, "sobe": 2}
 

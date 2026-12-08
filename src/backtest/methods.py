@@ -113,7 +113,7 @@ def _forecast_rain_fn():
 
 def legacy_forecasts(base: pd.DataFrame, variant: str, leads=config.LEADS, refresh: bool = False) -> np.ndarray:
     tag = {LEGACY: "sem_chuva", LEGACY_PERFECT: "chuva_perfeita", LEGACY_FORECAST: "chuva_prevista"}[variant]
-    path = CACHE / f"legado_{tag}.parquet"
+    path = CACHE / f"legado_{tag}{config.CACHE_TAG}.parquet"
     cols = [f"L{L}" for L in leads]
     if path.exists() and not refresh:
         cached = pd.read_parquet(path)
@@ -123,7 +123,7 @@ def legacy_forecasts(base: pd.DataFrame, variant: str, leads=config.LEADS, refre
     if variant == LEGACY_FORECAST:
         rows = base[base.index >= config.FORECAST_RAIN_START + pd.Timedelta(days=6)]
     rain_fn = {LEGACY: None, LEGACY_PERFECT: _era5_rain_fn, LEGACY_FORECAST: _forecast_rain_fn}[variant]
-    fc = legacy_runner.run(rows, data.ons_observed("RIUHFC"), data.ana_observed("74329000"), leads, config.DELAY_H["ons"],
+    fc = legacy_runner.run(rows, data.ons_observed("RIUHFC"), data.ana_input("74329000"), leads, config.DELAY_H["ons"],
                            config.DELAY_H["ana"], rain_fn() if rain_fn else None)
     out = pd.DataFrame(np.nan, index=base.index, columns=cols)
     out.loc[rows.index] = fc

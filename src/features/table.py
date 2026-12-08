@@ -27,7 +27,7 @@ from src.features import rain
 from src.models import legacy_runner
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "data" / "processed" / "features"
+OUT_DIR = ROOT / "data" / "processed" / "features" / f"tabela{config.CACHE_TAG}"
 ZONES_CSV = ROOT / "data" / "processed" / "basins" / "zones.csv"
 START = pd.Timestamp("2018-12-01", tz="UTC")
 
@@ -65,9 +65,9 @@ class Sources:
 def load_sources() -> Sources:
     from src.qc import gauges
 
-    ana = {k: data.ana_observed(code) for k, code in STATIONS.items()}
+    ana = {k: data.ana_input(code) for k, code in STATIONS.items()}
     ons = {k: pd.DataFrame({"q": data.ons_observed(r), "afl": data.ons_observed(r, "afluente_m3s")}) for k, r in PLANTS.items()}
-    gz = gauges.load_zones()
+    gz = gauges.load_zones(causal=config.FEATURE_QC == "causal")
     soil = pd.concat({f"{k}_{z}": s for k, col in SOIL_LAYERS.items() for z, s in rain.zone_rain("era5_land", col).items()}, axis=1)
     prev = {m: rain.load_prev(p) for m, p in FORECAST_MODELS.items()}
     area = pd.read_csv(ZONES_CSV).set_index("zona").area_km2
