@@ -2,7 +2,33 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 3 concluída. Próxima: Fase 4 (modelos e incerteza)
+## Fase atual: 4 em andamento (escada de modelos). O holdout não foi aberto.
+
+## 07/12/2026 (noite): Fase 4 em andamento
+
+**Como retomar:** `python -m src.models.ladder` treina e grava cada antecedência em `data/processed/backtest/fase4/lead_LL.npz`
+assim que ela termina (~6 min cada, ~1 h no total) e pula as que já estão gravadas. Depois, `python -m src.backtest.scorecard`.
+
+**Feito até aqui (commit `5903dbf` e seguinte):**
+- `src/models/linear_quantile.py` (M1), `src/models/gbm.py` (M2), `src/models/calibration.py` (conformal, quantis densos,
+  P(H >= limiar), isotônica candidata) e `src/models/ladder.py` (folds externos + 28 pares aninhados por antecedência).
+- Seção "Fase 4" no scorecard, com cada métrica por fold e o pior fold (revisão do Claude às Fases 2-3).
+- Testes: 103 passed (12 em `tests/test_models.py`).
+- Primeira execução completa (antes do desligamento; números provisórios, a refazer com o conformal final): o M1 venceu a
+  propagação da Foz em todas as antecedências na faixa 600-1000 (24 h: 43 contra 94 cm; 48 h: 123 contra 186 cm); o M2 não ganhou
+  do M1 por 5% em folds suficientes; a cobertura P10-P90 do M1 na faixa ficou em 61-79%, abaixo do alvo de 24 h em diante.
+
+**Decisões até aqui:**
+- Decidi testar o M2 com duas famílias na grade (monotônica com objetivo pinball próprio e quantílica nativa sem restrição),
+  escolhidas por fold nos pares aninhados, porque o LightGBM 4.7 recusa `monotone_constraints` com `objective="quantile"`.
+- Decidi agrupar o conformal pelo P95 previsto (e não pela mediana): nos folds (`scratch/conformal_v5.py`), a cobertura do M1 na
+  faixa em 72 h subiu de 61% para 67%, e a cobertura total ficou em 80%. Grupos mais finos e resíduo escalado não ajudaram.
+- A cobertura na faixa só fica abaixo de 75% nas emissões que entram na faixa só porque a cota observada chegou lá: na faixa
+  conhecida na emissão (cota publicada ou mediana em 600-1000), o M1 cobre 76-79% em todas as antecedências (`scratch/cov_diag.py`).
+- Folds com menos de 30 pares na faixa (ano_2019, 4; ano_2021, 0) não contam vitória nem pior fold. O critério de entrada passa de
+  4 de 7 folds para 4 de 5: mais duro que o fixado.
+- Apaguei o cache da primeira execução (7 arquivos de ~225 MB no OneDrive), recriável com `python -m src.models.ladder`. O cache
+  novo guarda só os 7 quantis em float32.
 
 ## 07/12/2026 (noite): Fase 3, variáveis
 

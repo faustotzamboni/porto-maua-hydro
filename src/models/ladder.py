@@ -1,5 +1,8 @@
 """Escada de modelos da Fase 4: ``python -m src.models.ladder`` (o scorecard chama sozinho se faltar o cache).
 
+Cada antecedência é gravada em ``data/processed/backtest/fase4/lead_LL.npz`` assim que termina; uma nova
+execução retoma da primeira que falta (``--refazer`` apaga tudo e começa do zero).
+
 Alvo: ΔH(L) = H(t + L) − cota publicada em t, um modelo por antecedência. Tudo fora da amostra:
 - fold externo k (deixa um ano de fora, carência de 72 h): treina sem k e prevê k;
 - par aninhado {j, k}: treina sem j e sem k e prevê os dois. As previsões dos pares (j, k), j ≠ k,
@@ -222,33 +225,51 @@ def problems(base: pd.DataFrame, folds: list[fl.Fold], dq: np.ndarray):
         yield Problem(L, j, frame, y, h0, weights(h0, frame.pm_d6.to_numpy()), labels, names, tm)
 
 
-def _empty(n: int) -> dict:
-    nl = len(config.LEADS)
-    return {"point": np.full((n, nl), np.nan), "qraw": np.full((n, nl, len(QUANTILES)), np.nan),
-            "qa": np.full((n, nl, len(config.ALL_Q)), np.nan), "pa": np.full((n, nl, len(config.THRESHOLDS)), np.nan),
-            "q7a": np.full((n, nl, len(QUANTILES)), np.nan), "pa_iso": np.full((n, nl, len(config.THRESHOLDS)), np.nan),
-            "qb": np.full((n, nl, len(config.ALL_Q)), np.nan), "pb": np.full((n, nl, len(config.THRESHOLDS)), np.nan),
-            "pb_iso": np.full((n, nl, len(config.THRESHOLDS)), np.nan)}
+# Campos gravados por método e antecedência (float32). Os quantis densos do scorecard saem dos 7 conformais na leitura.
+FIELDS = ("point", "qraw", "q7a", "pa", "pa_iso", "q7b", "pb", "pb_iso")
 
 
-def _store(out: dict, prob: Problem, outer: np.ndarray, nested: dict, trend: np.ndarray, since_b: np.ndarray) -> None:
-    j = prob.j
+def _calibrated(prob: Problem, outer: np.ndarray, nested: dict, trend: np.ndarray, since_b: np.ndarray) -> dict:
     y_abs = prob.h0 + prob.y
     med = QUANTILES.index(0.5)
-    out["point"][:, j] = prob.h0 + outer[:, med]
-    out["qraw"][:, j] = calibration.sort_quantiles(prob.h0[:, None] + outer)
-    out["qa"][:, j], out["pa"][:, j], out["pa_iso"][:, j], out["q7a"][:, j] = calibrate(prob, outer, nested, trend, y_abs,
-                                                                                        np.ones(len(y_abs), bool))
-    out["qb"][:, j], out["pb"][:, j], out["pb_iso"][:, j], _ = calibrate(prob, outer, nested, trend, y_abs, since_b)
+    out = {"point": prob.h0 + outer[:, med], "qraw": calibration.sort_quantiles(prob.h0[:, None] + outer)}
+    _, out["pa"], out["pa_iso"], out["q7a"] = calibrate(prob, outer, nested, trend, y_abs, np.ones(len(y_abs), bool))
+    _, out["pb"], out["pb_iso"], out["q7b"] = calibrate(prob, outer, nested, trend, y_abs, since_b)
+    return out
 
 
-def run(base: pd.DataFrame, folds: list[fl.Fold], dq: np.ndarray, n_jobs: int = -1, log=print) -> dict[str, dict]:
+def lead_path(L: int) -> Path:
+    return CACHE / f"lead_{L:02d}.npz"
+
+
+def _lead_done(L: int, base: pd.DataFrame) -> bool:
+    path = lead_path(L)
+    if not path.exists():
+        return False
+    with np.load(path) as z:
+        return np.array_equal(z["index"], _key(base))
+
+
+def _save_lead(L: int, base: pd.DataFrame, per_method: dict, cfg_rows: list) -> None:
+    """Grava a antecedência assim que termina: um desligamento perde no máximo a antecedência em curso."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    payload = {f"{SLUG[m]}__{k}": np.asarray(v, "float32") for m, arrs in per_method.items() for k, v in arrs.items()}
+    tmp = CACHE / f"lead_{L:02d}.tmp.npz"
+    np.savez_compressed(tmp, index=_key(base), **payload)
+    tmp.replace(lead_path(L))
+    pd.DataFrame(cfg_rows).to_csv(CACHE / f"m2_config_{L:02d}.csv", index=False)
+
+
+def run(base: pd.DataFrame, folds: list[fl.Fold], dq: np.ndarray, n_jobs: int = -1, log=print) -> None:
+    """Treina e calibra cada antecedência que ainda não está no cache (retoma de onde parou)."""
     n = len(base)
     trend = base.tendencia.map(TREND_CODE).to_numpy(int)
     since_b = np.asarray(base.index >= config.FORECAST_RAIN_START)
-    results = {m: _empty(n) for m in [*LINEAR_METHODS, M2]}
-    results[M2]["config"] = {}
     for prob in problems(base, folds, dq):
+        if _lead_done(prob.L, base):
+            log(f"  {prob.L:>2} h: já no cache")
+            continue
+        results, cfg_rows = {}, []
         t0 = time.time()
         avail = {k: np.isfinite(prob.frame[c].to_numpy(float)) for k, c in CASCADE.items()}
         per_set = {}
@@ -274,7 +295,7 @@ def run(base: pd.DataFrame, folds: list[fl.Fold], dq: np.ndarray, n_jobs: int = 
                 outer = np.where(np.isnan(outer), o, outer)
                 for k in prob.names:
                     nested[k] = np.where(np.isnan(nested[k]), nd[k], nested[k])
-            _store(results[method], prob, outer, nested, trend, since_b)
+            results[method] = _calibrated(prob, outer, nested, trend, since_b)
         t1 = time.time()
         X2 = prob.frame[M2_FEATURES].to_numpy(float)
         mono = [1 if c.startswith(MONOTONE_PREFIX) else 0 for c in M2_FEATURES]
@@ -291,60 +312,62 @@ def run(base: pd.DataFrame, folds: list[fl.Fold], dq: np.ndarray, n_jobs: int = 
                 cal = np.isfinite(nd[k]).all(axis=1)
                 scores.append(pinball_score(nd[k][cal], prob.y[cal], prob.w[cal]))
             c = int(np.argmin(scores))
-            results[M2]["config"][(k, prob.L)] = (c, scores)
+            cfg_rows.append({"fold": k, "antecedência": prob.L, "config": c, **{f"pinball_cfg{i}": s for i, s in enumerate(scores)}})
             test = prob.labels == k
             outer[test] = by_cfg[c][0][test]
             nested[k] = by_cfg[c][1][k]
-        _store(results[M2], prob, outer, nested, trend, since_b)
-        log(f"  {prob.L:>2} h: lineares {t1 - t0:.0f} s, LightGBM {time.time() - t1:.0f} s")
-    return results
+        results[M2] = _calibrated(prob, outer, nested, trend, since_b)
+        _save_lead(prob.L, base, results, cfg_rows)
+        log(f"  {prob.L:>2} h: lineares {t1 - t0:.0f} s, LightGBM {time.time() - t1:.0f} s, gravado")
 
 
 def _key(base: pd.DataFrame) -> np.ndarray:
     return base.index.asi8
 
 
-def save(results: dict, base: pd.DataFrame) -> None:
-    CACHE.mkdir(parents=True, exist_ok=True)
-    for method, arrs in results.items():
-        payload = {k: v for k, v in arrs.items() if k != "config"}
-        np.savez_compressed(CACHE / f"{SLUG[method]}.npz", index=_key(base), **payload)
-    cfg = results[M2]["config"]
-    rows = [{"fold": k, "antecedência": L, "config": c, **{f"pinball_cfg{i}": s for i, s in enumerate(sc)}} for (k, L), (c, sc) in cfg.items()]
-    pd.DataFrame(rows).to_csv(CACHE / "m2_config.csv", index=False)
+def m2_configs() -> pd.DataFrame:
+    files = sorted(CACHE.glob("m2_config_*.csv"))
+    return pd.concat([pd.read_csv(f) for f in files], ignore_index=True) if files else pd.DataFrame()
 
 
 def load(base: pd.DataFrame) -> dict[str, dict] | None:
-    out = {}
-    for method, slug in SLUG.items():
-        path = CACHE / f"{slug}.npz"
-        if not path.exists():
-            return None
-        z = np.load(path)
-        if not np.array_equal(z["index"], _key(base)):
-            return None
-        out[method] = {k: z[k] for k in z.files if k != "index"}
+    """Junta as antecedências gravadas; None se faltar alguma. Acrescenta os quantis densos ``qa``/``qb``."""
+    if not all(_lead_done(L, base) for L in config.LEADS):
+        return None
+    out = {m: {} for m in SLUG}
+    per_lead = [np.load(lead_path(L)) for L in config.LEADS]
+    for m, slug in SLUG.items():
+        for k in FIELDS:
+            out[m][k] = np.stack([z[f"{slug}__{k}"] for z in per_lead], axis=1)
+        for v in ("a", "b"):
+            out[m][f"q{v}"] = calibration.dense_quantiles(out[m][f"q7{v}"], QUANTILES, config.ALL_Q).astype("float32")
+    for z in per_lead:
+        z.close()
     return out
 
 
-def load_or_run(base: pd.DataFrame, folds: list[fl.Fold], dq: np.ndarray, refresh: bool = False) -> dict[str, dict]:
-    res = None if refresh else load(base)
+def load_or_run(base: pd.DataFrame, folds: list[fl.Fold], dq: np.ndarray) -> dict[str, dict]:
+    res = load(base)
     if res is None:
-        print("Fase 4: treinando a escada de modelos (folds externos e pares aninhados, ~1 h)...", flush=True)
-        res = run(base, folds, dq, log=lambda s: print(s, flush=True))
-        save(res, base)
+        print("Fase 4: treinando a escada de modelos (folds externos e pares aninhados, ~6 min por antecedência)...", flush=True)
+        run(base, folds, dq, log=lambda s: print(s, flush=True))
         res = load(base)
     return res
 
 
 def main() -> int:
-    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--refazer", action="store_true", help="apaga o cache da Fase 4 e treina tudo de novo")
+    args = parser.parse_args()
     from src.backtest import emissions, methods, scorecard
 
+    if args.refazer:
+        for f in [*CACHE.glob("lead_*.npz"), *CACHE.glob("m2_config_*.csv")]:
+            f.unlink()
     first = scorecard.first_observation()
     folds = fl.build_folds(first)
     base = emissions.build(first, config.HOLDOUT_START)
-    load_or_run(base, folds, methods.foz_dq(base), refresh=True)
+    load_or_run(base, folds, methods.foz_dq(base))
     print(f"gravado {CACHE.relative_to(ROOT)}")
     return 0
 

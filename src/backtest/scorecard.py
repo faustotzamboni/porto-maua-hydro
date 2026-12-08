@@ -773,9 +773,8 @@ def fase4_section(ctx, ctx_b, start) -> list[str]:
         j = config.LEADS.index(L)
         res, n_rows = fold_values(ctx_b, rain_names, j, _mae(ctx_b), b_start)
         lines += [f"Chuva no M1 por fold, {L} h (cm):", "", md_table(fold_table_of(res, n_rows, rain_names)), ""]
-    cfg_path = ld.CACHE / "m2_config.csv"
-    if cfg_path.exists():
-        cfg = pd.read_csv(cfg_path)
+    cfg = ld.m2_configs()
+    if not cfg.empty:
         share = cfg.groupby("antecedência").config.apply(lambda s: f"{(s == 0).sum()}/{len(s)}")
         lines += ["### Configuração do M2 escolhida nos pares aninhados", "",
                   "Folds em que a escolha foi a monotônica (7 folhas); no resto, a quantílica nativa sem restrição (31 folhas).", "",

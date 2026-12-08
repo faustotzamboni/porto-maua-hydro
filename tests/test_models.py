@@ -130,6 +130,20 @@ def test_calibrate_end_to_end_on_toy_folds():
     assert np.all(np.diff(dense[scored], axis=1) >= -1e-9)
 
 
+def test_lead_checkpoint_roundtrip(tmp_path, monkeypatch):
+    monkeypatch.setattr(ladder, "CACHE", tmp_path)
+    base = pd.DataFrame(index=pd.date_range("2024-01-01", periods=5, freq="1h", tz="UTC"))
+    n = len(base)
+    arrs = {k: np.full((n, len(TAUS)) if k.startswith("q") else (n, 2) if k.startswith("p") and k != "point" else (n,), 1.5)
+            for k in ladder.FIELDS}
+    ladder._save_lead(24, base, {m: arrs for m in ladder.SLUG}, [{"fold": "ano_2020", "antecedência": 24, "config": 0}])
+    assert ladder._lead_done(24, base) and not ladder._lead_done(48, base)
+    other = pd.DataFrame(index=base.index + pd.Timedelta(hours=1))
+    assert not ladder._lead_done(24, other)
+    assert not list(tmp_path.glob("*.tmp.npz"))
+    assert len(ladder.m2_configs()) == 1
+
+
 def test_isotonic_map_is_monotone_and_bounded():
     rng = np.random.default_rng(7)
     p = rng.uniform(0, 1, 5000)
