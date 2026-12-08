@@ -1,0 +1,62 @@
+name: Previsão da balsa
+
+# Fase 5. Aplica o M1 já treinado (não retreina) e grava o painel no branch previsao.
+# O main não é atualizado: a cada 3 h isso inchava o histórico do código.
+#
+# ubuntu-latest custa US$ 0,006/min e a cota grátis é US$ 12/mês, ou 2.000 min
+# (docs.github.com/en/billing/concepts/product-billing/github-actions, 08/12/2026).
+# O arquivamento já usa cerca de 300 min. Este job precisa ficar perto de 2 min
+# para os dois juntos não passarem de metade da cota. O tempo medido entra no STATUS.
+on:
+  schedule:
+    - cron: "20 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: previsao
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-forecast.txt
+      - name: Dependências
+        run: pip install -r requirements-forecast.txt
+      - name: Livro já emitido
+        run: |
+          git fetch origin previsao || true
+          if git rev-parse --verify origin/previsao >/dev/null 2>&1; then
+            git checkout origin/previsao -- data/product/ledger.jsonl || true
+          fi
+      - name: Previsão
+        run: python -m src.product.forecast
+      - name: Publicar no branch previsao
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/pm/site /tmp/pm/product
+          cp -a site/. /tmp/pm/site/
+          cp data/product/forecast.json data/product/ledger.jsonl data/product/m1_producao.json /tmp/pm/product/
+          if git rev-parse --verify origin/previsao >/dev/null 2>&1; then
+            git checkout -f -B previsao origin/previsao
+          else
+            git checkout --orphan previsao
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p site data/product
+          cp -a /tmp/pm/site/. site/
+          cp /tmp/pm/product/* data/product/
+          git add site data/product/forecast.json data/product/ledger.jsonl data/product/m1_producao.json
+          git diff --staged --quiet && exit 0
+          git commit -q -m "previsao: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin previsao

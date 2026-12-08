@@ -1,0 +1,7 @@
+# Só o que a previsão aplica. O treino do M1 não roda aqui.
+# Versões com que os testes da Fase 5 passaram nesta máquina (08/12/2026).
+numpy==2.5.3
+pandas==3.0.6
+pyarrow==26.0.1
+scipy==1.18.1
+joblib==1.6.0
