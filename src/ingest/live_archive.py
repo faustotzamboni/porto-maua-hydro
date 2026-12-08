@@ -47,6 +47,7 @@ MODELS = {"ecmwf_ifs025": "ecmwf_ifs025_ensemble", "ncep_gefs025": "ncep_gefs025
 FORECAST_DAYS = 7
 RUN_STEP = timedelta(hours=6)
 RECOVER_DAYS = 2
+LOSS_ALERT = 0.30
 ANA_URL = "https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos"
 # A rota legada chegou a levar ~100 s por consulta em 06/12/2026; poucas estações e sem nova tentativa, para caber nos minutos da Action.
 ANA_STATIONS = ("74720000", "74500000", "74329000")
@@ -291,14 +292,54 @@ def run(out_dir: Path, now: datetime | None = None, with_latency: bool = True) -
     return rows
 
 
+def loss_by_month(log: list[dict]) -> pd.DataFrame:
+    """Rodadas arquivadas e perdidas por modelo e mês de inicialização (decisão de 08/12/2026: acima de LOSS_ALERT, disparador externo)."""
+    out = []
+    for model in MODELS:
+        kept, lost = logged_inits(log, model, ("gravado", "recuperado")), logged_inits(log, model, ("perdida",))
+        lost -= kept
+        for month in sorted({f"{d:%Y-%m}" for d in kept | lost}):
+            k = sum(f"{d:%Y-%m}" == month for d in kept)
+            n = sum(f"{d:%Y-%m}" == month for d in lost)
+            out.append({"modelo": model, "mês": month, "arquivadas": k, "perdidas": n, "fração perdida": n / (k + n)})
+    return pd.DataFrame(out, columns=["modelo", "mês", "arquivadas", "perdidas", "fração perdida"])
+
+
+def read_log_git(ref: str = "origin/archive") -> list[dict]:
+    import subprocess
+
+    listing = subprocess.run(["git", "ls-tree", "-r", "--name-only", ref, "data/archive/log"], capture_output=True, text=True, cwd=ROOT, check=True).stdout
+    rows: list[dict] = []
+    for path in sorted(p for p in listing.splitlines() if p.endswith(".csv")):
+        text = subprocess.run(["git", "show", f"{ref}:{path}"], capture_output=True, text=True, encoding="utf-8", cwd=ROOT, check=True).stdout
+        rows += list(csv.DictReader(text.splitlines()))
+    return rows
+
+
+def print_losses(log: list[dict]) -> None:
+    table = loss_by_month(log)
+    for r in table.to_dict("records"):
+        share = r["fração perdida"]
+        line = f"{r['modelo']:<14} {r['mês']}  arquivadas {r['arquivadas']:3d}  perdidas {r['perdidas']:3d}  ({share:.0%})"
+        print(f"::warning::{line}, acima de {LOSS_ALERT:.0%}" if share > LOSS_ALERT else line)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=ROOT / "data" / "archive")
     parser.add_argument("--no-latency", action="store_true")
+    parser.add_argument("--perdas", action="store_true", help="só mostra as rodadas perdidas por mês, lendo o log do branch archive")
     args = parser.parse_args()
+    if args.perdas:
+        import subprocess
+
+        subprocess.run(["git", "fetch", "--quiet", "origin", "archive"], cwd=ROOT)
+        print_losses(read_log_git())
+        return 0
     rows = run(args.out, with_latency=not args.no_latency)
     for row in rows:
         print(f"{row['status']:>12}  {row['source']:<28} {row['item']:<9} {row['reference_time']:<22} {row['detail']}")
+    print_losses(read_log(args.out))
     ensemble_failed = [r for r in rows if r["source"].startswith("open-meteo") and r["item"] != "rodada_anterior" and r["status"] == "erro"]
     return 1 if len(ensemble_failed) == len(MODELS) else 0
 

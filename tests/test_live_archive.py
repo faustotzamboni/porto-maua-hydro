@@ -121,3 +121,18 @@ def test_run_logs_errors_without_raising(tmp_path, monkeypatch):
     assert [r["status"] for r in rows] == ["erro", "erro"]
     log = pd.read_csv(tmp_path / "log" / "archive_log_2026.csv")
     assert len(log) == 2
+
+
+def test_loss_by_month_counts_each_run_once():
+    def row(ref, status, model="ecmwf_ifs025"):
+        return {"source": f"open-meteo:{model}", "reference_time": ref, "status": status}
+
+    log = [row("2026-12-06T12:00:00Z", "gravado"), row("2026-12-06T12:00:00Z", "ja_arquivado"),
+           row("2026-12-07T00:00:00Z", "perdida"), row("2026-12-07T06:00:00Z", "perdida"),
+           row("2026-12-07T06:00:00Z", "recuperado"), row("2027-01-01T00:00:00Z", "perdida"),
+           {"source": "ana:legado", "reference_time": "2026-12-07 06:30:00", "status": "ok"}]
+    table = la.loss_by_month(log).set_index(["modelo", "mês"])
+    dec = table.loc[("ecmwf_ifs025", "2026-12")]
+    assert (dec["arquivadas"], dec["perdidas"]) == (2, 1)
+    assert table.loc[("ecmwf_ifs025", "2027-01"), "fração perdida"] == 1.0
+    assert "ncep_gefs025" not in table.index.get_level_values(0)
