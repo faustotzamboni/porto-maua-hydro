@@ -247,7 +247,12 @@ def run(codes: list[str] | None = None) -> pd.DataFrame:
         rows.append(stats)
         print(stats, flush=True)
     summary = pd.DataFrame(rows)
-    summary.to_csv(OUT_DIR / "resumo_qc.csv", index=False)
+    path = OUT_DIR / "resumo_qc.csv"
+    if codes is not None and path.exists():
+        previous = pd.read_csv(path, dtype={"serie": str})
+        kept = previous[~previous.serie.isin(summary.serie)]
+        summary = pd.concat([summary, kept], ignore_index=True)
+    summary.to_csv(path, index=False)
     return summary
 
 

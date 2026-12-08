@@ -1,1 +1,1 @@
-"""JSON de saída, painel e alertas."""
+"""Previsão operacional: artefato do M1, JSON, painel e verificação."""
