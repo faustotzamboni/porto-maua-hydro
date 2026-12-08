@@ -2,7 +2,51 @@
 
 Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão no topo.
 
-## Fase atual: 4, revisão do Claude aplicada; holdout pré-registrado e ainda não aberto.
+## Fase atual: 4 concluída e holdout aberto (passam 4 de 6 critérios). Aguardando a revisão do Claude. A Fase 5 não começou.
+
+## 08/12/2026 (manhã): holdout aberto uma única vez
+
+`python -m src.backtest.holdout` (modelo `70caa17`, pré-registro `2db5bdc`, resultado em `reports/holdout.md`, commit `306bb07`). 8.741 emissões, de 2025-12-07 00h a 2026-12-06 23h UTC. Na faixa de decisão, são 1.329 pares em 1 h e 2.254 em 72 h.
+
+| critério pré-registrado | resultado |
+|---|---|
+| 1. MAE na faixa < persistência e tendência, 1-72 h | **passa**: em 24 h, 43 × 153 × 128 cm; em 72 h, 137 × 247 × 252 |
+| 2. CRPS na faixa < persistência e tendência, 1-72 h | **passa**: em 24 h, 33 × 98 × 90 cm |
+| 3. Cobertura P10-P90 em 75-85% na faixa conhecida | **falha** em 36 h (73%), 48 h (72%), 60 h (70%) e 72 h (74%). De 1 a 24 h fica entre 76% e 77% |
+| 4. BSS de P(H ≥ 800) × climatologia > 0 em 24 e 48 h | **passa**: 0,78 e 0,33 (em 72 h, 0,05) |
+| 5. Confiabilidade ≤ 0,10 em 24 e 48 h | **falha**: 0,13 em 24 h. Em 48 h dá 0,103 e falha por pouco |
+| 6. MAE na faixa < propagação da Foz, 1-72 h | **passa**: em 24 h, 43 × 83 cm; em 72 h, 137 × 227 |
+
+- Os valores de confiabilidade de 0,129 e 0,103 são a média das 9 linhas acima de 0,1 nas tabelas de `reports/holdout.md`.
+- Na faixa, o MAE do holdout é igual ao dos folds: 43 cm em 24 h, contra 43 no scorecard (a). O legado erra de 54 cm (1 h) a 214 cm (72 h), com viés de −44 a −110 cm.
+- **O que falhou:**
+  - Em 36-72 h, a faixa do produto é estreita demais, com cobertura de 70-74% (P5-P95 de 83-84%).
+  - A persistência também cobre menos que o alvo em 48 h (74%), e a Foz cobre 67-69% em 36-72 h.
+  - No ensaio de 2025, a cobertura foi de 50-70%. No holdout melhorou, mas não chegou a 75%.
+  - Em 24 h, as P entre 0,3 e 0,8 saem altas demais. Por exemplo, o bin 0,3-0,4 tem frequência observada de 0,09. A falha é alarme exagerado, não cheia perdida: o POD é de 0,87 com FAR de 0,14.
+  - Em 48 h, o bin 0,9-1,0 tem frequência observada de 0,66.
+- **Pico** (9 eventos ≥ 800 cm). Em 24 h, o produto erra o pico para cima em todos os 9, de +21 a +160 cm (mediana de +108).
+  - Em 48 h, o erro fica entre −89 e +231 cm.
+  - A propagação da Foz erra de −22 a +177 cm em 24 h.
+  - É o mesmo padrão do pico de mai/2024. A faixa como um todo tem viés negativo: −10 cm em 24 h e −32 cm em 72 h.
+- **Subidas inesperadas:**
+  - Em 24 h, são 87 emissões em 6 eventos, com P mediana de 0,68 (nos folds, 0,27).
+  - Em 72 h, a P mediana é de 0,07.
+  - O evento de 2026-10-25 (pico de 1.022 cm) repetiu o ponto fraco, com P mediana de 0,03 em 24 h.
+- **set/2026** (08 a 22/09, hora local, 357 emissões):
+  - Na faixa, o produto tem MAE de 63 cm em 24 h, contra 190 da persistência, 152 da tendência e 115 da Foz. Em 72 h, tem 150, contra 288 da Foz.
+  - Erro de pico em 24 h: +138 cm na cheia de 13/09 (1.058 cm). Em 48 h, −25 cm.
+  - A cobertura da janela fica entre 59% e 78% e fica baixa a partir de 6 h.
+  - O viés chega a −56 cm em 72 h, porque o modelo atrasa a subida.
+- **out-nov/2026** (29/10 a 09/11, 274 emissões):
+  - Na faixa, o produto tem MAE de 46 cm em 24 h, contra 67 da Foz e 154 da persistência. Em 72 h, tem 186, contra 243 da Foz.
+  - A cobertura fica entre 74% e 88%.
+  - O viés chega a −87 cm em 72 h.
+  - Erro de pico em 24 h: +84 cm na cheia de 06/11 (1.007 cm).
+  - Na cheia de 25/10, o erro é de +160 cm em 24 h e +231 cm em 48 h, logo depois de a subida ter sido prevista com P de 0,03.
+- Depois de abrir o holdout, não fiz nenhum ajuste. Os critérios 3 e 5 ficam registrados como falha.
+
+**Próximo passo:** revisão do Claude, que decide se o produto segue para a Fase 5 com as falhas de cobertura em 36-72 h e de confiabilidade em 24 h declaradas. A Fase 5 não começou.
 
 ## 08/12/2026 (manhã): revisão do Claude da Fase 4, antes do holdout
 
