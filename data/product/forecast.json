@@ -1,0 +1,65 @@
+{
+  "emitido_em": "2026-12-08T21:00:00Z",
+  "veredito": false,
+  "motivo": "dados atrasados",
+  "cota_cm": 349.0,
+  "cota_lida_em": "2026-12-08T15:00:00Z",
+  "idade_horas": 6.0,
+  "tendencia": "desce",
+  "modelo": "M1 congelado, retreinado com todos os dados até a última hora",
+  "treino_ate_utc": "2026-12-08 15:00",
+  "desempenho_publicado": {
+    "fonte": "reports/holdout.md",
+    "comando": "python -m src.backtest.holdout",
+    "gerado_em_utc": "2026-12-08 04:38",
+    "janela_utc": "2025-12-07 00:00 a 2026-12-06 23:00",
+    "emissoes": 8741,
+    "mae_faixa_cm": {
+      "24": 43,
+      "72": 137
+    },
+    "mae_faixa_persistencia_cm": {
+      "24": 153,
+      "72": 247
+    },
+    "mae_faixa_tendencia_cm": {
+      "24": 128,
+      "72": 252
+    },
+    "crps_faixa_cm": {
+      "24": 33
+    },
+    "bss_800": {
+      "24": 0.78,
+      "48": 0.33,
+      "72": 0.05
+    },
+    "cobertura_p10_p90_faixa_conhecida_pct": {
+      "1": 77,
+      "24": 76,
+      "36": 73,
+      "48": 72,
+      "60": 70,
+      "72": 74
+    },
+    "cobertura_alvo_pct": [
+      75,
+      85
+    ],
+    "confiabilidade_media_bins": {
+      "24": 0.13,
+      "48": 0.1
+    },
+    "falhas": [
+      "Cobertura P10-P90 abaixo de 75% em 36, 48, 60 e 72 h.",
+      "Confiabilidade de P(cota >= 800) fora de 0,10 em 24 h (0,13) e em 48 h (0,10 no relatório; 0,103 no STATUS)."
+    ]
+  },
+  "limitacoes": [
+    "Pico de cheia tende a sair alto.",
+    "Subida repentina por chuva forte pode chegar sem aviso."
+  ],
+  "chuva_prevista": false,
+  "chuva_observada_ate_utc": "2026-12-07 03:00",
+  "horas": []
+}
