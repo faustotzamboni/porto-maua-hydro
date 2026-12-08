@@ -4,3 +4,5 @@ numpy
 pandas
 pyarrow
 pytest
+joblib
+lightgbm>=4

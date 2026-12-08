@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from src.backtest import config, data, emissions, folds as fl, methods as mt, metrics, sanity, uncertainty
+from src.models import ladder as ld
 from src.report import md_table
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,11 +29,26 @@ REPORT = ROOT / "reports" / "scorecard.md"
 FIG_DIR = ROOT / "reports" / "figuras"
 EVENTS_CSV = ROOT / "data" / "processed" / "eventos_porto_maua.csv"
 MAY = "cheia_2024_05"
-ALL_Q = tuple(sorted(set(config.QUANTILES) | {round((k - 0.5) / 20, 3) for k in range(1, 21)}))
+ALL_Q = config.ALL_Q
 CRPS_TAUS = np.array([round((k - 0.5) / 20, 3) for k in range(1, 21)])
 KEY_LEADS = (12, 24, 48, 72)
-SCORECARD_A = [mt.PERSISTENCE, mt.TREND, mt.FOZ, mt.LEGACY, mt.LEGACY_PERFECT]
-SCORECARD_B = [mt.PERSISTENCE, mt.TREND, mt.FOZ, mt.LEGACY, mt.LEGACY_FORECAST, mt.LEGACY_PERFECT]
+SCORECARD_A = [mt.PERSISTENCE, mt.TREND, mt.FOZ, mt.LEGACY, mt.LEGACY_PERFECT, ld.M1, ld.M2, ld.M1_TETO]
+SCORECARD_B = [mt.PERSISTENCE, mt.TREND, mt.FOZ, mt.LEGACY, mt.LEGACY_FORECAST, mt.LEGACY_PERFECT, ld.M1, ld.M2, ld.M1_ECMWF,
+               ld.M1_TETO]
+LADDER = [mt.PERSISTENCE, mt.TREND, mt.FOZ, ld.M1, ld.M2]
+RESERVES = [mt.PERSISTENCE, mt.FOZ, ld.M1, ld.M1_NO_AU, ld.M1_NO_ITA, ld.M1_NO_ONS]
+# Critérios fixados antes de olhar os resultados (revisão do Claude, 07/12/2026):
+# um degrau entra se vencer a propagação da Foz no MAE da faixa 600-1000 no agregado e em pelo menos
+# MIN_FOLD_WINS folds regulares; o M2 só entra se tiver MAE ao menos M2_MARGIN abaixo do M1 em pelo menos
+# M2_FOLD_SHARE dos folds regulares, na maioria das antecedências >= 12 h.
+# Só contam folds com pelo menos MIN_FOLD_PAIRS pares na faixa (ano_2019 tem 4, ano_2021 tem 0 até 36 h):
+# com 5 folds válidos, o critério passa de 4 de 7 para 4 de 5, mais duro que o fixado.
+MIN_FOLD_WINS = 4
+MIN_FOLD_PAIRS = 30
+M2_MARGIN = 0.05
+M2_FOLD_SHARE = 0.7
+DECISION_LEADS = (6, 12, 24, 48, 72)
+ISO_LEADS = (24, 48)
 
 
 @dataclass
@@ -42,6 +58,8 @@ class Context:
     labels: np.ndarray
     y: np.ndarray
     point: dict
+    models: dict = field(default_factory=dict)
+    iso_table: pd.DataFrame | None = None
     q: dict = field(default_factory=dict)
     p: dict = field(default_factory=dict)
     clim: dict = field(default_factory=dict)
@@ -59,17 +77,67 @@ def build_context() -> Context:
     labels = fl.assign(base.index, folds).to_numpy()
     y = emissions.targets(base)
     point = mt.all_forecasts(base, folds)
-    return fit_uncertainty(Context(base, folds, labels, y, point))
+    models = ld.load_or_run(base, folds, mt.foz_dq(base))
+    for name, arrs in models.items():
+        point[name] = arrs["point"]
+    ctx = Context(base, folds, labels, y, point, models)
+    ctx.iso_table, decisions = isotonic_decisions(ctx)
+    for name, use in decisions.items():
+        if use:
+            models[name]["pa"], models[name]["pb"] = models[name]["pa_iso"], models[name]["pb_iso"]
+    return fit_uncertainty(ctx)
+
+
+def isotonic_decisions(ctx: Context) -> tuple[pd.DataFrame, dict]:
+    """Isotônica só onde o Brier de P(H >= 800) melhora em 24 e 48 h no agregado e na maioria dos folds com evento.
+
+    Agregado sem a cheia de mai/2024. O M1 com chuva prevista é julgado no período (b), os outros no (a).
+    """
+    rows, use = [], {}
+    for name, arrs in ctx.models.items():
+        start = config.FORECAST_RAIN_START if name == ld.M1_ECMWF else ctx.base.index[0]
+        key_c, key_i = ("pb", "pb_iso") if name == ld.M1_ECMWF else ("pa", "pa_iso")
+        since = np.asarray(ctx.base.index >= start) & pd.notna(ctx.labels) & (ctx.labels != MAY)
+        ok_all = True
+        for L in ISO_LEADS:
+            j = config.LEADS.index(L)
+            m = since & np.isfinite(ctx.y[:, j]) & np.isfinite(arrs[key_c][:, j, 0])
+            o = (ctx.y[:, j] >= config.SHUTDOWN_CM).astype(float)
+            b_c, b_i = metrics.brier(arrs[key_c][m, j, 0], o[m]), metrics.brier(arrs[key_i][m, j, 0], o[m])
+            wins = total = 0
+            for f in set(ctx.labels[m]):
+                mf = m & (ctx.labels == f)
+                if o[mf].sum() == 0:
+                    continue
+                total += 1
+                wins += metrics.brier(arrs[key_i][mf, j, 0], o[mf]) < metrics.brier(arrs[key_c][mf, j, 0], o[mf])
+            better = b_i < b_c and wins > total / 2
+            ok_all &= better
+            rows.append({"método": name, "antecedência": f"{L} h", "Brier conformal": _fmt(b_c, 4), "Brier isotônica": _fmt(b_i, 4),
+                         "folds com evento em que a isotônica ganha": f"{wins}/{total}"})
+        use[name] = bool(ok_all)
+    table = pd.DataFrame(rows)
+    table["adotada"] = table["método"].map(lambda n: "sim" if use[n] else "não")
+    return table, use
 
 
 def fit_uncertainty(ctx: Context, train_start: pd.Timestamp | None = None) -> Context:
-    """Faixas e probabilidades por fold; com ``train_start``, todos os métodos aprendem só com as mesmas emissões a partir dele."""
+    """Faixas e probabilidades por fold; com ``train_start``, todos os métodos aprendem só com as mesmas emissões a partir dele.
+
+    Os modelos da Fase 4 trazem as próprias faixas (conformal com os pares aninhados, ``src/models/ladder.py``);
+    no scorecard (b) a calibração deles também usa só emissões de ``train_start`` em diante.
+    """
     base, folds, labels, y, point = ctx.base, ctx.folds, ctx.labels, ctx.y, ctx.point
-    ctx = Context(base, folds, labels, y, point)
+    ctx = Context(base, folds, labels, y, point, ctx.models, ctx.iso_table)
     gid = uncertainty.groups(base.h0.to_numpy(), base.tendencia.to_numpy())
     since = np.ones(len(base), bool) if train_start is None else np.asarray(base.index >= train_start)
     train_masks = {f.name: fl.train_mask(base.index, folds, f.name) & since for f in folds}
+    variant = "a" if train_start is None else "b"
     for name, fc in point.items():
+        if name in ctx.models:
+            ctx.q[name] = ctx.models[name][f"q{variant}"].astype("float32")
+            ctx.p[name] = ctx.models[name][f"p{variant}"].astype("float32")
+            continue
         q = np.full((len(base), len(config.LEADS), len(ALL_Q)), np.nan, dtype="float32")
         p = np.full((len(base), len(config.LEADS), len(config.THRESHOLDS)), np.nan, dtype="float32")
         for f in folds:
@@ -234,7 +302,7 @@ def reliability_tables(ctx, rows, names, tag, thr_idx=0):
             rel = metrics.reliability(ctx.p[n][m, j, thr_idx].astype(float), o)
             ok = rel.n >= 10
             ax.plot(rel["prob. média"][ok], rel["freq. observada"][ok], "o-", label=n)
-            if n in (mt.PERSISTENCE, mt.LEGACY, mt.LEGACY_FORECAST):
+            if n in (mt.PERSISTENCE, mt.FOZ, mt.LEGACY, mt.LEGACY_FORECAST, ld.M1, ld.M2, ld.M1_ECMWF):
                 t = rel.copy()
                 t["prob. média"] = t["prob. média"].round(3)
                 t["freq. observada"] = t["freq. observada"].round(3)
@@ -452,15 +520,283 @@ def scorecard_section(ctx, tag, title, start, names, intro):
     return lines, pk
 
 
+def regular_folds(ctx, start) -> list[str]:
+    since = np.asarray(ctx.base.index >= start)
+    return [f.name for f in ctx.folds if f.name != MAY and ((ctx.labels == f.name) & since).any()]
+
+
+def fold_values(ctx, names, j, fn, start, band=True) -> tuple[dict, dict]:
+    """Valor de ``fn(método, máscara, j)`` por fold regular, no agregado (sem mai/2024) e na cheia de mai/2024."""
+    base_rows = rows_mask(ctx, start)
+    groups = [(f, base_rows & (ctx.labels == f)) for f in regular_folds(ctx, start)]
+    groups += [("agregado", base_rows), ("cheia mai/2024", rows_mask(ctx, start, only_may=True))]
+    res, n_rows = {n: {} for n in names}, {}
+    for g, rows in groups:
+        m = common(ctx, rows, names, j)
+        if band:
+            m &= band_mask(ctx, names, j)
+        n_rows[g] = int(m.sum())
+        for n in names:
+            res[n][g] = fn(n, m, j) if m.any() else np.nan
+    return res, n_rows
+
+
+def _mae(ctx):
+    return lambda n, m, j: metrics.deterministic(ctx.point[n][m, j], ctx.y[m, j])["MAE"]
+
+
+def _side(ctx):
+    thr = config.SHUTDOWN_CM
+    return lambda n, m, j: 100.0 * float(np.mean((ctx.point[n][m, j] >= thr) == (ctx.y[m, j] >= thr)))
+
+
+def _brier(ctx):
+    return lambda n, m, j: metrics.brier(ctx.p[n][m, j, 0].astype(float), (ctx.y[m, j] >= config.SHUTDOWN_CM).astype(float))
+
+
+def _coverage(ctx, raw=False):
+    """Cobertura P10-P90; ``raw`` usa os quantis do modelo antes do conformal."""
+    def fn(n, m, j):
+        if raw:
+            if n not in ctx.models:
+                return np.nan
+            q = ctx.models[n]["qraw"][m, j]
+            lo, hi = q[:, ld.QUANTILES.index(0.10)], q[:, ld.QUANTILES.index(0.90)]
+        else:
+            lo, hi = ctx.q[n][m, j, qi(0.10)], ctx.q[n][m, j, qi(0.90)]
+        return 100.0 * metrics.coverage(lo, hi, ctx.y[m, j])
+    return fn
+
+
+def usable(n_rows: dict) -> list[str]:
+    return [g for g, k in n_rows.items() if g not in ("agregado", "cheia mai/2024") and k >= MIN_FOLD_PAIRS]
+
+
+def fold_table_of(res, n_rows, names, worst="max", nd=0, unit="") -> pd.DataFrame:
+    """Uma coluna por fold; o pior fold só entre os que têm pelo menos ``MIN_FOLD_PAIRS`` pares."""
+    out = []
+    folds_ = usable(n_rows)
+    for n in names:
+        r = {"método": n}
+        for g in n_rows:
+            r[g] = _fmt(res[n][g], nd)
+        vals = {f: res[n][f] for f in folds_ if np.isfinite(res[n][f])}
+        if vals:
+            f = (max if worst == "max" else min)(vals, key=vals.get)
+            r["pior fold"] = f"{f} ({vals[f]:.{nd}f}{unit})"
+        out.append(r)
+    out.append({"método": "n (pares)", **{g: n_rows[g] for g in n_rows}, "pior fold": ""})
+    return pd.DataFrame(out)
+
+
+def ladder_verdict(ctx, start) -> tuple[pd.DataFrame, dict]:
+    rows, enter = [], {ld.M1: [], ld.M2: [], "M2>M1": []}
+    for j, L in enumerate(config.LEADS):
+        res, n_rows = fold_values(ctx, LADDER, j, _mae(ctx), start)
+        folds_ = usable(n_rows)
+        foz = res[mt.FOZ]
+        r = {"antecedência": f"{L} h", f"MAE {mt.FOZ}": _fmt(foz["agregado"])}
+        for n in (ld.M1, ld.M2):
+            wins = sum(res[n][f] < foz[f] for f in folds_)
+            ok = res[n]["agregado"] < foz["agregado"] and wins >= min(MIN_FOLD_WINS, len(folds_))
+            enter[n].append(ok)
+            r[f"MAE {n}"] = _fmt(res[n]["agregado"])
+            r[f"{n} vence a Foz (folds)"] = f"{'sim' if ok else 'não'} ({wins}/{len(folds_)})"
+        gains = sum((res[ld.M1][f] - res[ld.M2][f]) / res[ld.M1][f] >= M2_MARGIN for f in folds_)
+        if L >= 12:
+            enter["M2>M1"].append(gains >= int(np.ceil(M2_FOLD_SHARE * len(folds_))))
+        r[f"folds com M2 >= {M2_MARGIN:.0%} melhor que M1"] = f"{gains}/{len(folds_)}"
+        rows.append(r)
+    return pd.DataFrame(rows), enter
+
+
+def rain_verdict(ctx_b) -> tuple[pd.DataFrame, list[int]]:
+    """Chuva prevista no M1, período (b): entra na antecedência em que vence o M1 no agregado e em todos os folds válidos."""
+    names = [mt.FOZ, ld.M1, ld.M1_ECMWF, ld.M1_TETO]
+    rows, gain_leads = [], []
+    for j, L in enumerate(config.LEADS):
+        res, n_rows = fold_values(ctx_b, names, j, _mae(ctx_b), config.FORECAST_RAIN_START)
+        folds_ = usable(n_rows)
+        wins = sum(res[ld.M1_ECMWF][f] < res[ld.M1][f] for f in folds_)
+        ok = res[ld.M1_ECMWF]["agregado"] < res[ld.M1]["agregado"] and folds_ and wins == len(folds_)
+        if ok:
+            gain_leads.append(L)
+        rows.append({"antecedência": f"{L} h", **{n: _fmt(res[n]["agregado"]) for n in names},
+                     "chuva prevista vence o M1 (folds)": f"{'sim' if ok else 'não'} ({wins}/{len(folds_)})", "n (pares)": n_rows["agregado"]})
+    return pd.DataFrame(rows), gain_leads
+
+
+def coverage_split(ctx, names, start) -> pd.DataFrame:
+    """Cobertura P10-P90 na faixa do scorecard e na faixa conhecida na emissão (cota publicada ou mediana do método em 600-1000)."""
+    lo, hi = config.DECISION_BAND
+    inside = lambda v: (v >= lo) & (v <= hi)  # noqa: E731
+    rows = rows_mask(ctx, start)
+    out = []
+    for n in names:
+        for tag in ("faixa do scorecard", "faixa conhecida na emissão", "n só pela observação"):
+            r = {"método": n, "recorte": tag}
+            for j, L in enumerate(config.LEADS):
+                m = common(ctx, rows, [n], j)
+                band = m & band_mask(ctx, names, j)
+                known = m & (inside(ctx.base.h0.to_numpy()) | inside(ctx.q[n][:, j, qi(0.5)]))
+                if tag == "n só pela observação":
+                    r[f"{L} h"] = int((band & ~known).sum())
+                    continue
+                sel = band if tag == "faixa do scorecard" else known
+                r[f"{L} h"] = _fmt(100 * metrics.coverage(ctx.q[n][sel, j, qi(0.10)], ctx.q[n][sel, j, qi(0.90)], ctx.y[sel, j]))
+            out.append(r)
+    return pd.DataFrame(out)
+
+
+def peak_fold_summary(pk: pd.DataFrame, names, L) -> pd.DataFrame:
+    out = []
+    groups = [(f, pk[pk.fold == f]) for f in pk.fold.unique() if f != MAY] + [("agregado", pk[pk.fold != MAY]),
+                                                                             ("cheia mai/2024", pk[pk.fold == MAY])]
+    for n in names:
+        ce, ct = f"{n} {L} h: erro pico", f"{n} {L} h: atraso (h)"
+        if ce not in pk:
+            continue
+        r = {"método": n}
+        for g, sub in groups:
+            r[g] = f"{sub[ce].abs().mean():.0f} cm / {sub[ct].abs().mean():.0f} h" if len(sub) and sub[ce].notna().any() else ""
+        reg = pk[pk.fold != MAY]
+        k = reg[ce].abs().idxmax()
+        r["pior evento"] = f"{reg.loc[k, 'evento (pico UTC)']}: {reg.loc[k, ce]:+.0f} cm, {reg.loc[k, ct]:+.0f} h"
+        out.append(r)
+    return pd.DataFrame(out)
+
+
+def fase4_section(ctx, ctx_b, start) -> list[str]:
+    folds_ = regular_folds(ctx, start)
+    verdict, enter = ladder_verdict(ctx, start)
+    m1_all = all(enter[ld.M1])
+    m2_leads = sum(enter["M2>M1"])
+    j24, j48 = config.LEADS.index(24), config.LEADS.index(48)
+    brier = {n: [fold_values(ctx, LADDER, j, _brier(ctx), start, band=False)[0][n]["agregado"] for j in (j24, j48)] for n in LADDER}
+    m2_brier_ok = all(b2 <= b1 for b1, b2 in zip(brier[ld.M1], brier[ld.M2]))
+    m2_in = m2_leads >= 4 and m2_brier_ok and all(enter[ld.M2])
+    chosen = ld.M2 if m2_in else (ld.M1 if m1_all else None)
+    lost_m1 = [f"{L} h" for L, ok in zip(config.LEADS, enter[ld.M1]) if not ok]
+    lines = [
+        "## Fase 4: escada de modelos",
+        "",
+        "Gerado a partir de `data/processed/backtest/fase4/` (`python -m src.models.ladder`, treino fora da amostra por fold).",
+        "Tudo nesta seção é o scorecard (a): sem chuva futura, faixa de decisão 600-1000 cm, agregado sem a cheia de mai/2024,",
+        f"que aparece na última coluna. Folds regulares: {', '.join(folds_)}. O holdout não foi aberto.",
+        "",
+        "**Critérios, fixados antes dos resultados (revisão do Claude):**",
+        f"- só contam folds com pelo menos {MIN_FOLD_PAIRS} pares na faixa (ano_2019 tem 4 e ano_2021 tem 0 até 36 h); o pior fold",
+        "  também sai só deles;",
+        f"- um degrau entra se o MAE na faixa for menor que o da propagação da Foz no agregado e em pelo menos {MIN_FOLD_WINS} folds",
+        "  válidos, em cada antecedência (com 5 folds válidos, 4 de 5: mais duro que os 4 de 7 fixados antes de contar os pares);",
+        f"- o M2 (LightGBM) só entra se, além disso, tiver MAE ao menos {M2_MARGIN:.0%} abaixo do M1 em {M2_FOLD_SHARE:.0%} dos folds válidos",
+        "  (4 de 5), na maioria das antecedências >= 12 h (4 de 7), sem piorar o Brier de P(H >= 800) em 24 e 48 h;",
+        "- com ~21 eventos, empate fica com o mais simples.",
+        "",
+        "### Veredito por antecedência (MAE na faixa, cm)",
+        "",
+        md_table(verdict),
+        "",
+        f"- **M1 contra a Foz:** {'vence em todas as antecedências' if m1_all else 'não vence em ' + ', '.join(lost_m1)}.",
+        f"- **M2 contra o M1:** ganho de pelo menos {M2_MARGIN:.0%} em {M2_FOLD_SHARE:.0%} dos folds em {m2_leads} de 7 antecedências >= 12 h; "
+        f"Brier 24/48 h M1 {brier[ld.M1][0]:.4f}/{brier[ld.M1][1]:.4f}, M2 {brier[ld.M2][0]:.4f}/{brier[ld.M2][1]:.4f}. "
+        f"{'Entra.' if m2_in else 'Não entra: fica o M1, que é mais simples.' if m1_all else 'Não entra.'}",
+        f"- **Modelo escolhido:** {chosen or 'nenhum degrau vence a Foz em todas as antecedências'}.",
+        "",
+    ]
+    for L in DECISION_LEADS:
+        j = config.LEADS.index(L)
+        res, n_rows = fold_values(ctx, LADDER, j, _mae(ctx), start)
+        lines += [f"### MAE na faixa por fold, {L} h (cm)", "", md_table(fold_table_of(res, n_rows, LADDER)), ""]
+    for L in (24, 48):
+        j = config.LEADS.index(L)
+        res, n_rows = fold_values(ctx, LADDER, j, _side(ctx), start)
+        lines += [f"### Acerto do lado de 800 cm por fold, {L} h (%, previsão central, faixa de decisão)", "",
+                  md_table(fold_table_of(res, n_rows, LADDER, worst="min")), ""]
+        res, n_rows = fold_values(ctx, LADDER, j, _brier(ctx), start, band=False)
+        lines += [f"### Brier de P(H >= 800) por fold, {L} h (todas as emissões do fold)", "",
+                  md_table(fold_table_of(res, n_rows, LADDER, nd=4)), ""]
+    pk = peak_table(ctx, LADDER, start)
+    if not pk.empty:
+        for L in (24, 48):
+            lines += [f"### Erro do pico por fold, {L} h (|altura| / |hora| médios por evento >= 800 cm)", "",
+                      "Pico previsto = maior previsão central com hora válida no evento ± 24 h; atraso positivo = pico previsto depois do observado.",
+                      "", md_table(peak_fold_summary(pk, LADDER, L)), ""]
+        cols = ["evento (pico UTC)", "fold", "pico obs (cm)"]
+        per_event = pk[cols].copy()
+        for n in LADDER:
+            per_event[n] = [f"{e:+.0f} cm, {t:+.0f} h" if np.isfinite(e) else "" for e, t in
+                            zip(pk.get(f"{n} 24 h: erro pico", np.nan), pk.get(f"{n} 24 h: atraso (h)", np.nan))]
+        lines += ["Pico em 24 h, evento a evento (erro de altura, erro de hora):", "", md_table(per_event), ""]
+    cov_rows = []
+    for n in (ld.M1, ld.M2):
+        for kind, fn in (("antes do conformal", _coverage(ctx, raw=True)), ("depois do conformal", _coverage(ctx))):
+            r = {"método": n, "faixa": kind}
+            for j, L in enumerate(config.LEADS):
+                res, _ = fold_values(ctx, LADDER, j, fn, start)
+                r[f"{L} h"] = _fmt(res[n]["agregado"])
+            cov_rows.append(r)
+    lines += ["### Cobertura P10-P90 na faixa de decisão, antes e depois do conformal (%, alvo 75-85)", "",
+              "Conformal por quantil, antecedência e grupo (faixa de max(cota, P95 previsto) x tendência de 6 h),",
+              "calibrado nas previsões dos pares aninhados (nenhuma linha do fold testado).", "", md_table(pd.DataFrame(cov_rows)), "",
+              "**Cobertura por recorte da faixa.** A faixa do scorecard inclui as emissões em que só a cota observada caiu em",
+              "600-1000 cm. Esse recorte é escolhido pelo resultado: são as subidas que nada na emissão anunciava, e nenhuma previsão",
+              "calibrada as cobre a 80%. A 'faixa conhecida na emissão' usa só a cota publicada ou a mediana do próprio método.", "",
+              md_table(coverage_split(ctx, [mt.FOZ, ld.M1, ld.M2], start)), "",
+              "Mesmo recorte no scorecard (b), com a chuva prevista:", "",
+              md_table(coverage_split(ctx_b, [ld.M1, ld.M1_ECMWF], config.FORECAST_RAIN_START)), ""]
+    for L in (24, 48):
+        j = config.LEADS.index(L)
+        res, n_rows = fold_values(ctx, LADDER, j, _coverage(ctx), start)
+        names = [mt.FOZ, ld.M1, ld.M2]
+        lines += [f"Cobertura P10-P90 por fold, {L} h (%):", "", md_table(fold_table_of(res, n_rows, names, worst="min")), ""]
+    rows = rows_mask(ctx, start)
+    res_tab = det_table(ctx, rows, RESERVES, lambda j: band_mask(ctx, RESERVES, j))
+    lines += ["### Modelos de reserva (tarefa 5): MAE na faixa (cm), agregado", "",
+              "Cada reserva roda em todas as emissões como se a fonte tivesse caído. O M1 já usa as reservas sem Alto Uruguai e",
+              "sem Itapiranga quando a leitura falta no histórico.", "", md_table(res_tab), ""]
+    cov_res = coverage_table(ctx, rows, RESERVES, lambda j: band_mask(ctx, RESERVES, j))
+    lines += ["Cobertura P10-P90 / P5-P95 das reservas (%):", "", md_table(cov_res), ""]
+    if ctx.iso_table is not None:
+        lines += ["### Calibração isotônica de P(H >= 800) (candidata)", "",
+                  "Ajustada nas previsões dos pares aninhados já com o conformal; adotada só se o Brier melhorar em 24 e 48 h no agregado",
+                  f"e na maioria dos folds com evento. '{ld.M1_ECMWF}' é julgado no período (b).", "", md_table(ctx.iso_table), ""]
+    rain_names = [mt.FOZ, ld.M1, ld.M1_ECMWF, ld.M1_TETO]
+    b_start = config.FORECAST_RAIN_START
+    rain_tab, rain_leads = rain_verdict(ctx_b)
+    lines += ["### Chuva no M1, scorecard (b) (2024-02 até o holdout): MAE na faixa (cm), agregado", "",
+              f"'{ld.M1_TETO}' usa o ERA5 observado como se fosse previsão: é o teto, não é previsão. A chuva prevista entra numa",
+              "antecedência se vencer o M1 no agregado e em todos os folds válidos do período (b).", "",
+              md_table(rain_tab), "",
+              f"- **Chuva prevista ECMWF no M1:** entra em {', '.join(f'{L} h' for L in rain_leads) or 'nenhuma antecedência'}.", ""]
+    for L in (24, 48, 72):
+        j = config.LEADS.index(L)
+        res, n_rows = fold_values(ctx_b, rain_names, j, _mae(ctx_b), b_start)
+        lines += [f"Chuva no M1 por fold, {L} h (cm):", "", md_table(fold_table_of(res, n_rows, rain_names)), ""]
+    cfg_path = ld.CACHE / "m2_config.csv"
+    if cfg_path.exists():
+        cfg = pd.read_csv(cfg_path)
+        share = cfg.groupby("antecedência").config.apply(lambda s: f"{(s == 0).sum()}/{len(s)}")
+        lines += ["### Configuração do M2 escolhida nos pares aninhados", "",
+                  "Folds em que a escolha foi a monotônica (7 folhas); no resto, a quantílica nativa sem restrição (31 folhas).", "",
+                  md_table(pd.DataFrame({"antecedência": [f"{L} h" for L in share.index], "monotônica": share.to_numpy()})), ""]
+    lines += ["### Degraus não executados", "",
+              "- **Ensemble meteorológico (degrau 3):** o ensemble ECMWF só é arquivado desde 12/2026 e não existe no histórico. Sem",
+              "  backtest, não entra (princípio 1). O scorecard (b) mede a previsão determinística ECMWF como substituta.",
+              "- **LSTM e redes (degrau 6):** só se o M2 estagnar e houver dados. Com ~21 eventos, não há dados para isso.", ""]
+    return lines
+
+
 def run() -> str:
     ctx = build_context()
     sanity_now = sanity.persistence_mae()
     sanity_delay = sanity.persistence_mae(delay_h=config.DELAY_H["ana"])
     now = datetime.now(timezone.utc)
     start_a = ctx.base.index[0]
-    folds_t = fold_table(ctx, SCORECARD_A)
+    folds_t = fold_table(ctx, [mt.PERSISTENCE, mt.TREND, mt.FOZ, mt.LEGACY, ld.M1, ld.M2])
+    ctx_b = fit_uncertainty(ctx, config.FORECAST_RAIN_START)
     lines = [
-        "# Scorecard (Fase 2: o juiz)",
+        "# Scorecard (Fase 2: o juiz; Fase 4: modelos)",
         "",
         f"Gerado em {now:%Y-%m-%d %H:%M} UTC por `python -m src.backtest.scorecard`. Horas em UTC.",
         "",
@@ -474,11 +810,15 @@ def run() -> str:
         "- Alvo: só horas observadas de Porto Mauá (horas interpoladas, travadas ou com oscilação ficam fora). A cota diária do HidroWeb serve só",
         "  para conferir picos que a telemetria perdeu.",
         f"- Folds: ano hidrológico começando em 1º de março, deixa-um-ano-de-fora, carência de {config.EMBARGO_H} h; a cheia de mai/2024 é um fold",
-        "  próprio, fora das tabelas principais e relatada à parte. Só a propagação da Foz e as faixas de incerteza aprendem algo, e só nos outros folds.",
+        "  próprio, fora das tabelas principais e relatada à parte. Tudo o que aprende (Foz, faixas, modelos) aprende só nos outros folds.",
         "- Métodos: persistência; tendência das últimas 6 h amortecida (meia-vida 12 h); propagação da Foz (ΔH = β·ΔQ da defluência defasada, β por",
         "  antecedência e faixa de cota); legado congelado (`legacy/`, sem chuva, como em produção); legado com chuva perfeita (teto: ERA5 observado);",
         "  legado com chuva prevista real (Previous Runs ECMWF IFS 0,25, só o previous_dayN já publicado na emissão, latência de 12 h).",
-        "- Faixa P10-P90 e P(H >= limiar): erro empírico de cada método nos folds de treino (`src/backtest/uncertainty.py`). Não há previsão",
+        f"- Fase 4 (`src/models/ladder.py`), alvo ΔH por antecedência: '{ld.M1}' (linear por quantis, em cascata conforme a leitura de",
+        f"  Alto Uruguai e Itapiranga existe); '{ld.M2}' (quantílico, grade monotônica/nativa escolhida nos pares aninhados);",
+        f"  '{ld.M1_ECMWF}' (M1 com a chuva prevista publicada); '{ld.M1_TETO}' (M1 com o ERA5 observado: teto, não é previsão).",
+        "- Faixa P10-P90 e P(H >= limiar): nos baselines, erro empírico nos folds de treino (`src/backtest/uncertainty.py`); nos modelos da",
+        "  Fase 4, quantis do próprio modelo com calibração conformal nos pares aninhados. Não há previsão",
         "  oficial do SGB para Porto Mauá (Fase 1), por isso esse baseline não aparece.",
         "- O ensemble arquivado ao vivo só existe desde 12/2026 e não entra no backtest.",
         "",
@@ -506,15 +846,15 @@ def run() -> str:
         md_table(missed_peaks_table()),
         "",
     ]
+    lines += fase4_section(ctx, ctx_b, start_a)
     intro_a = ["Período inteiro com telemetria de Porto Mauá, sem chuva futura; o legado com chuva perfeita é o teto (ERA5 observado",
                "usado como previsão, não é previsão). Mesmas emissões para todos os métodos em cada antecedência."]
     sec_a, _ = scorecard_section(ctx, "a", "2018-12 até o holdout, sem chuva futura e com chuva perfeita (teto)", start_a, SCORECARD_A, intro_a)
     intro_b = [f"De {config.FORECAST_RAIN_START:%Y-%m-%d} (primeiro previous_day3 do ECMWF) até o holdout. A linha "
                f"'{mt.LEGACY_FORECAST}' usa a chuva que estava publicada na emissão. **Só este scorecard decide se a chuva prevista ajuda:**",
-               f"compare '{mt.LEGACY_FORECAST}' com '{mt.LEGACY}'.",
+               f"compare '{mt.LEGACY_FORECAST}' com '{mt.LEGACY}', e '{ld.M1_ECMWF}' com '{ld.M1}'.",
                "Para a comparação ser justa, as faixas e probabilidades de todos os métodos deste scorecard aprendem só com emissões "
                f"de {config.FORECAST_RAIN_START:%Y-%m-%d} em diante (fora do fold testado), onde existe chuva prevista."]
-    ctx_b = fit_uncertainty(ctx, config.FORECAST_RAIN_START)
     sec_b, _ = scorecard_section(ctx_b, "b", "2024-02 até o holdout, com a chuva prevista real", config.FORECAST_RAIN_START, SCORECARD_B, intro_b)
     lines += sec_a + sec_b
     text = "\n".join(lines)

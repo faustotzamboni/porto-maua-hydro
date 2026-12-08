@@ -21,6 +21,8 @@ DECISION_BAND = (600.0, 1000.0)
 QUANTILES = (0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95)
 # Quantis densos para o CRPS (média das perdas pinball x 2).
 CRPS_QUANTILES = tuple(round(q, 3) for q in [i / 20 for i in range(1, 20)])
+# Quantis guardados por método no scorecard: os publicados mais os pontos médios de 20 faixas (CRPS).
+ALL_Q = tuple(sorted(set(QUANTILES) | {round((k - 0.5) / 20, 3) for k in range(1, 21)}))
 
 # Ano hidrológico começa em 1º de março: mês de cota mais baixa (mediana diária 194 cm, HidroWeb 2018-2026).
 HYDRO_YEAR_START_MONTH = 3

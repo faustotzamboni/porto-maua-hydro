@@ -29,10 +29,14 @@ LEGACY_FORECAST = "legado + chuva prevista ECMWF"
 RAIN_ZONES = (legacy_runner.UPSTREAM_ZONE, *legacy_runner.TRIBUTARY_ZONES.values())
 
 
-def foz_forecasts(base: pd.DataFrame, folds: list[fl.Fold], leads=config.LEADS) -> tuple[np.ndarray, dict]:
+def foz_dq(base: pd.DataFrame, leads=config.LEADS) -> np.ndarray:
     foz = data.ons_observed("RIUHFC")
     last = data.last_available(foz, base.index, config.DELAY_H["ons"])
-    dq = baselines.foz_delta_q(base.index, pd.DatetimeIndex(base.t0), base.h0.to_numpy(), foz, pd.DatetimeIndex(last.hora), leads)
+    return baselines.foz_delta_q(base.index, pd.DatetimeIndex(base.t0), base.h0.to_numpy(), foz, pd.DatetimeIndex(last.hora), leads)
+
+
+def foz_forecasts(base: pd.DataFrame, folds: list[fl.Fold], leads=config.LEADS) -> tuple[np.ndarray, dict]:
+    dq = foz_dq(base, leads)
     dh = emissions.targets(base, leads) - base.h0.to_numpy()[:, None]
     band = baselines.foz_band(base.h0.to_numpy())
     labels = fl.assign(base.index, folds).to_numpy()
