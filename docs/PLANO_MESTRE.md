@@ -209,7 +209,7 @@ Escada de modelos. Só suba um degrau se o anterior estiver medido.
 
 Aceite, medido no holdout final, na faixa de decisão:
 - MAE e CRPS melhores que a persistência e que a tendência amortecida **em todas** as antecedências; onde não forem, documentar.
-- Cobertura de P10–P90 entre 75% e 85%.
+- Cobertura de P10–P90 entre 75% e 85%, medida na faixa conhecida na emissão: cota publicada ou mediana prevista entre 600 e 1000 cm (decisão do usuário em 08/12/2026). A cobertura na faixa que inclui a cota observada aparece ao lado. As subidas inesperadas (cota abaixo de 600 cm na emissão e rio a 800 cm ou mais depois) são contadas à parte, com a P(> 800) que o modelo deu.
 - Brier Skill Score > 0 para P(> 800) em 24 h e 48 h.
 - Diagrama de confiabilidade próximo da diagonal.
 
