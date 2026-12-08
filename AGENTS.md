@@ -47,6 +47,8 @@ O usuário não lê os comandos, e cada pergunta custa a atenção dele. Decida 
 
 Na dúvida entre opções, escolha a mais simples e reversível, anote uma linha no STATUS.md ("Decidi X porque Y") e siga.
 
+Quando a decisão só aplica uma regra que o usuário já deu (por exemplo, um gatilho ou um limiar registrado no STATUS.md), decida sozinho e só avise. Não pergunte de novo.
+
 **Não trave esperando resposta.** Se uma ação cair no teste acima, não a faça. Siga com o resto do bloco e junte as perguntas `RISCO:` numa mensagem só, no fim. Pergunte no meio só se nada mais puder avançar sem a resposta.
 
 ## Como fazer perguntas ao usuário
