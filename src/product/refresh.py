@@ -102,5 +102,6 @@ def update_recent_ecmwf(days: int = 8, log=print) -> str:
             old = pd.read_parquet(path)
             old = old[old.index < fresh.index.min()]
             fresh = pd.concat([old, fresh.astype("float32")])
+        path.parent.mkdir(parents=True, exist_ok=True)
         fresh.to_parquet(path, compression="zstd")
     return f"ecmwf {start.isoformat()}..{end.isoformat()}"
