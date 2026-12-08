@@ -129,7 +129,8 @@ aceite da Fase 4.
 - Contagem: `python -m src.ingest.live_archive --perdas` lê o log do branch `archive`. Cada execução da Action imprime a mesma tabela e
   marca com `::warning::` o modelo que passar de 30%.
 - **Perdas em dezembro (08/12 03:15 UTC):** ECMWF com 2 de 6 rodadas perdidas (33%, acima do gatilho; 00Z e 12Z de 07/12), GEFS com
-  1 de 5 (20%). A amostra é de 2 dias: é preciso decidir se o gatilho vale já ou no fim do mês.
+  1 de 5 (20%). A amostra é de 2 dias. **Decisão do usuário (08/12):** o gatilho é avaliado com o mês fechado (dezembro, em 01/01/2027). Abaixo
+  de 30%, segue só o agendador do GitHub; acima, liga-se o disparador externo.
 
 **Decisões anteriores da Fase 4 (antes do desligamento):**
 - Decidi testar o M2 com duas famílias na grade (monotônica com objetivo pinball próprio e quantílica nativa sem restrição),
