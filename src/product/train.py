@@ -70,7 +70,7 @@ def _station_ok(avail: dict[str, np.ndarray], has_au: bool, has_ita: bool) -> np
 
 
 def fit_family(base, frame, y, w, h0, y_abs, trend, labels, names, tm, family: str, lead: int, n_jobs: int, log=print):
-    spec = ld.SETS["ecmwf" if family == "ecmwf" else "base"]
+    spec = ld.SETS[{"ecmwf": "ecmwf", "sem_ons": "sem_ons"}.get(family, "base")]
     n = len(base)
     avail = {k: np.isfinite(frame[c].to_numpy(float)) for k, c in ld.CASCADE.items()}
     labeled = pd.notna(labels)
@@ -183,12 +183,41 @@ def run(n_jobs: int = -1, rebuild: bool = False, log=print) -> pm.Bundle:
     return bundle
 
 
+def run_ons_reserve(n_jobs: int = -1, log=print) -> pm.Bundle:
+    """Acrescenta o M1 sem usinas (reserva da Fase 4) ao artefato já gravado. Não refaz o M1."""
+    bundle = pm.load()
+    base, labels, names, tm, last = prepare(log)
+    dq = mt.foz_dq(base)
+    h0 = base.h0.to_numpy(float)
+    trend = base.tendencia.map(ld.TREND_CODE).to_numpy(int)
+    for j, lead in enumerate(config.LEADS):
+        frame = ld.lead_frame(base, lead, dq[:, j])
+        y = base[f"y_{lead}"].to_numpy(float) - h0
+        part, offsets, info = fit_family(
+            base, frame, y, ld.weights(h0, frame.pm_d6.to_numpy()), h0, base[f"y_{lead}"].to_numpy(float),
+            trend, labels, names, tm, "sem_ons", lead, n_jobs, log,
+        )
+        bundle.fitted.update(part)
+        bundle.conformal[("sem_ons", lead)] = offsets
+        log(f"  sem_ons {lead:>2} h OOF na faixa {info['oof_faixa']}")
+    bundle.meta["reserva_ons"] = (
+        "M1 sem as colunas das usinas, o mesmo procedimento da Fase 4, treinado até " + last.strftime("%Y-%m-%d %H:%M") + " UTC"
+    )
+    pm.save(bundle)
+    log(f"reserva sem ONS gravada em {pm.NPZ_PATH.relative_to(pm.ROOT)}")
+    return bundle
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reconstruir", action="store_true", help="refaz a tabela de features mesmo que a série não tenha avançado")
+    parser.add_argument("--reserva-ons", action="store_true", help="só acrescenta o M1 sem usinas ao artefato existente")
     parser.add_argument("--n-jobs", type=int, default=-1)
     args = parser.parse_args()
-    run(n_jobs=args.n_jobs, rebuild=args.reconstruir)
+    if args.reserva_ons:
+        run_ons_reserve(n_jobs=args.n_jobs)
+    else:
+        run(n_jobs=args.n_jobs, rebuild=args.reconstruir)
     return 0
 
 

@@ -4,6 +4,16 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 09/12/2026: o painel passa a acompanhar a previsão
+
+A página pública ficou na emissão das 18:00 UTC porque o `forecast.yml` só gravava o branch `previsao`. Um push feito pelo `GITHUB_TOKEN` não dispara outro workflow, então o Pages não rodava. Cada execução da previsão agora publica o Pages no mesmo job.
+
+A cota atrasada não era a ANA em si. O arquivo de dezembro já no git tinha a data do checkout, a rodada tratava isso como "acabou de baixar" e não pedia a fonte de novo. Uma consulta direta em 08/12 21:10 BRT devolveu 20:30 e 323 cm, igual ao ClimaRS (SEMA). O modelo segue com a margem de 2 h da ANA. O ClimaRS entra só como cota atual, conferência e reserva, com o JSON bruto em `data/raw/climars/`.
+
+A frase das próximas 24 h usa a maior P(cota ≥ 800): abaixo de 0,15 é provável, até 0,50 é incerta, acima é improvável. Dado com mais de 3 h continua na página, com aviso; a idade é calculada no navegador ao abrir. Se faltam Alto Uruguai, Itapiranga, ONS ou chuva prevista, entra a reserva da Fase 4 (o M1 sem ONS foi acrescentado ao artefato, sem refazer o M1). A mediana do treino não substitui essas fontes. Os pluviômetros passam a ser baixados em toda execução.
+
+Emissão local 2026-12-09 00:00 UTC, depois de atualizar a ANA: cota 323 cm (ClimaRS 20:30 e ANA 20:00, diferença 0). Em 24 h, mediana 329 cm (307–347). Em 72 h, com a chuva prevista 458 cm e sem chuva 278 cm.
+
 ## 08/12/2026 (tarde): Fase 5, produto
 
 A revisão do holdout foi aprovada para seguir com as falhas declaradas (cobertura P10–P90 de 70–74% em 36–72 h e confiabilidade de 0,13 em 24 h e 0,10 em 48 h). Nenhum arquivo de `src/models`, `src/backtest` ou `src/features` foi alterado, e nenhum teste antigo mudou de asserção.

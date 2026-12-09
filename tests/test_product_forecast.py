@@ -7,6 +7,7 @@ import pytest
 from src.backtest import config, emissions, methods
 from src.features import table
 from src.models import ladder
+from src.ingest import climars
 from src.product import forecast, model, panel, verify
 
 
@@ -42,7 +43,7 @@ def _bundle() -> tuple[model.Bundle, pd.Series]:
 def test_hourly_interpolates_and_splits_the_rain_lines():
     bundle, rows = _bundle()
     h0 = 500.0
-    hours, rain_ok = forecast.hourly(bundle, rows, h0, "estavel")
+    hours, rain_ok, _reserva = forecast.hourly(bundle, rows, h0, "estavel")
     assert rain_ok is True
     by_h = {item["h"]: item for item in hours}
     assert list(by_h) == list(range(0, 73))
@@ -66,23 +67,27 @@ def test_without_published_rain_the_main_line_stays_on_m1():
     for lead in model.RAIN_LEADS:
         rows[lead] = rows[lead].copy()
         rows[lead]["tem_prev_ecmwf"] = 0.0
-    hours, rain_ok = forecast.hourly(bundle, rows, 500.0, "estavel")
+    hours, rain_ok, reserva = forecast.hourly(bundle, rows, 500.0, "estavel")
     assert rain_ok is False
+    assert reserva == "reserva sem chuva prevista"
     at_48 = hours[48]
     assert at_48["linha"] == "m1"
     assert at_48["p50"] == pytest.approx(548.0)
     assert at_48["sem_chuva"]["p50"] == pytest.approx(500.0)
 
 
-def test_stale_reading_has_no_verdict():
-    bundle, _rows = _bundle()
+def test_stale_reading_still_shows_the_forecast():
+    bundle, rows = _bundle()
     when = pd.Timestamp("2026-12-08 15:00", tz="UTC")
     read = when - pd.Timedelta(hours=4)
-    doc = forecast.document_from(bundle, when, 430.0, read, 4.0, "estavel", None, "dados atrasados")
-    assert doc["veredito"] is False
-    assert doc["horas"] == []
+    doc = forecast.document_from(bundle, when, 430.0, read, 4.0, "estavel", rows, "dados atrasados")
+    assert doc["aviso_atraso"] is True
+    assert doc["horas"]
+    assert doc["travessia"].startswith("Travessia ")
     page = panel.html_page(doc)
-    assert "Dados atrasados. Sem veredito." in page
+    assert "Dados atrasados" in page
+    assert "Sem veredito" not in page
+    assert "<svg" in page
     assert "Pico de cheia tende a sair alto." in page
     assert "Subida repentina por chuva forte pode chegar sem aviso." in page
 
@@ -92,13 +97,26 @@ def test_panel_shows_the_level_the_chance_and_the_limitations():
     when = pd.Timestamp("2026-12-08 15:00", tz="UTC")
     doc = forecast.document_from(bundle, when, 500.0, when - pd.Timedelta(hours=2), 2.0, "estavel", rows)
     page = panel.html_page(doc)
-    assert "Dados atrasados" not in page
+    assert 'id="aviso-atraso" class="alert" role="alert" hidden' in page
     assert "500 cm" in page
+    assert "Travessia provável nas próximas 24 h" in page
+    assert "data-lido=" in page
+    assert "+6 h" in page and "+12 h" in page and "+24 h" in page and "+48 h" in page and "+72 h" in page
+    assert "40199" in page
+    assert "https://clima.rs.gov.br" in page
+    assert "https://sace.sgb.gov.br/uruguai/" in page
     assert "Experimental, não oficial." in page
     assert "Pico de cheia tende a sair alto." in page
     assert "Subida repentina por chuva forte pode chegar sem aviso." in page
-    assert "800" in page
+    assert ">800</text>" in page
     assert "sem chuva" in page
+
+
+def test_climars_time_is_brasilia_and_empty_alerts_stay_empty():
+    stamp = climars.reading_time("08/12/2026 20:30:00")
+    assert stamp == pd.Timestamp("2026-12-08 23:30", tz="UTC")
+    assert climars.alert_lines({"alertas": []}) == []
+    assert climars.alert_lines({"alertas": [{"titulo": "Chuva", "descricao": "Forte"}]})[0]["titulo"] == "Chuva"
 
 
 def test_ledger_keeps_the_first_verdict_and_scores_it(tmp_path):

@@ -132,9 +132,13 @@ def _delta(fitted: Fitted, row: pd.Series) -> np.ndarray:
     return linear_quantile.LinearQuantile(fitted.mean, fitted.scale, fitted.coef, config.QUANTILES).predict(x.reshape(1, -1))[0]
 
 
-def predict_quantiles(bundle: Bundle, row: pd.Series, h0: float, trend: str, lead: int, scenario: str) -> np.ndarray:
-    """Sete quantis de cota (cm), já ordenados e com o conformal do artefato."""
-    family = scenario_family(scenario, lead)
+def predict_quantiles(bundle: Bundle, row: pd.Series, h0: float, trend: str, lead: int, scenario: str,
+                      family: str | None = None) -> np.ndarray:
+    """Sete quantis de cota (cm), já ordenados e com o conformal do artefato.
+
+    ``family`` troca o conjunto de colunas (a reserva sem ONS) sem mudar o cenário de chuva.
+    """
+    family = family or scenario_family(scenario, lead)
     row = apply_scenario(row, scenario)
     pattern = pattern_of(row)
     key = (family, int(lead), pattern)

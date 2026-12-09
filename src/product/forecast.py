@@ -125,13 +125,39 @@ def _pack(hour: int, q: np.ndarray, h0: float) -> dict:
     }
 
 
-def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: str) -> tuple[list[dict], bool]:
+def ons_ok(row: pd.Series) -> bool:
+    if "foz_q" not in getattr(row, "index", []):
+        return True
+    return bool(np.isfinite(_finite(row.get("foz_q"))))
+
+
+def reserva_nome(row: pd.Series, rain_ok: bool) -> str:
+    """Nome da reserva da Fase 4 em uso. Vazio se o modelo principal está completo."""
+    parts = []
+    if not ons_ok(row):
+        parts.append("sem ONS")
+    if not np.isfinite(_finite(row.get("au_h"))):
+        parts.append("sem Alto Uruguai")
+    if not np.isfinite(_finite(row.get("ita_h"))):
+        parts.append("sem Itapiranga")
+    if not rain_ok and "sem ONS" not in parts:
+        parts.append("sem chuva prevista")
+    return "" if not parts else "reserva " + " e ".join(parts)
+
+
+def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: str) -> tuple[list[dict], bool, str]:
+    sample = rows[config.LEADS[0]]
     rain_ok = all(float(rows[lead]["tem_prev_ecmwf"]) == 1.0 for lead in RAIN_LEADS)
+    family = "sem_ons" if not ons_ok(sample) else None
+    if family == "sem_ons" and ("sem_ons", 24) not in bundle.fitted:
+        family = None
     main = {0: np.full(len(config.QUANTILES), h0)}
     for lead in config.LEADS:
-        scenario = "com_chuva" if rain_ok and lead in RAIN_LEADS else "m1"
-        main[lead] = model.predict_quantiles(bundle, rows[lead], h0, trend, lead, scenario)
-    dry = {lead: model.predict_quantiles(bundle, rows[lead], h0, trend, lead, "sem_chuva") for lead in RAIN_LEADS}
+        scenario = "com_chuva" if rain_ok and family is None and lead in RAIN_LEADS else "m1"
+        main[lead] = model.predict_quantiles(bundle, rows[lead], h0, trend, lead, scenario, family=family)
+    dry = {}
+    if family is None:
+        dry = {lead: model.predict_quantiles(bundle, rows[lead], h0, trend, lead, "sem_chuva") for lead in RAIN_LEADS}
     hours = []
     for hour in range(0, config.MAX_LEAD + 1):
         q = _interp(main, hour)
@@ -146,55 +172,157 @@ def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: s
         else:
             name = "com_chuva"
         item = {"h": hour, "linha": name, **_pack(hour, q, h0), "sem_chuva": None}
-        if hour >= 48:
+        if hour >= 48 and dry:
             item["sem_chuva"] = _pack(hour, _interp(dry, hour), h0)
         hours.append(item)
-    return hours, rain_ok
+    return hours, rain_ok and family is None, reserva_nome(sample, rain_ok and family is None)
 
 
 def _iso(when: pd.Timestamp) -> str:
     return pd.Timestamp(when).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def document_from(bundle: model.Bundle, when: pd.Timestamp, h0: float, read_at: pd.Timestamp, age_h: float,
-                  trend: str, rows: dict[int, pd.Series] | None, motivo: str | None = None) -> dict:
-    fresh = motivo is None and np.isfinite(h0) and age_h <= config.MAX_AGE_H and rows is not None
-    hours, rain_ok = hourly(bundle, rows, h0, trend) if fresh else ([], False)
+def travessia(hours: list[dict]) -> str:
+    """Frase das próximas 24 h a partir da maior P(cota >= 800).
+
+    Abaixo de 0,15 a travessia é provável; de 0,15 a 0,50, incerta; daí para cima, improvável.
+    Os cortes seguem a faixa em que o aviso passa a mudar a decisão (0,15) e o aviso firme (0,50).
+    """
+    window = [item for item in hours if 1 <= item["h"] <= 24]
+    chance = max((item["p800"] for item in window), default=1.0)
+    if chance < 0.15:
+        word = "provável"
+    elif chance < 0.50:
+        word = "incerta"
+    else:
+        word = "improvável"
+    return f"Travessia {word} nas próximas 24 h"
+
+
+def document_from(bundle: model.Bundle, when: pd.Timestamp, h0: float, read_at: pd.Timestamp | None, age_h: float,
+                  trend: str, rows: dict[int, pd.Series] | None, motivo: str | None = None, extra: dict | None = None) -> dict:
+    """O atraso vira aviso. A previsão, quando existe, continua na página."""
+    stale = not np.isfinite(age_h) or age_h > config.MAX_AGE_H or motivo not in (None, "dados atrasados")
+    if rows is not None and np.isfinite(h0):
+        hours, rain_ok, reserva = hourly(bundle, rows, h0, trend)
+    else:
+        hours, rain_ok, reserva = [], False, ""
     doc = {
         "emitido_em": _iso(when),
-        "veredito": bool(fresh),
-        "motivo": None if fresh else (motivo or "dados atrasados"),
+        "veredito": bool(hours) and not stale,
+        "aviso_atraso": bool(stale),
+        "motivo": motivo if stale else None,
         "cota_cm": None if not np.isfinite(h0) else round(float(h0), 1),
         "cota_lida_em": None if read_at is None else _iso(read_at),
         "idade_horas": None if not np.isfinite(age_h) else round(float(age_h), 2),
         "tendencia": trend,
         "modelo": bundle.meta.get("procedimento", "M1 congelado, retreinado"),
+        "reserva": reserva,
         "treino_ate_utc": bundle.meta.get("treino_ultima_hora_utc"),
         "desempenho_publicado": model.PUBLISHED,
         "limitacoes": list(model.LIMITACOES),
-        "chuva_prevista": bool(rain_ok) if fresh else False,
+        "chuva_prevista": bool(rain_ok),
         "chuva_observada_ate_utc": bundle.meta.get("chuva_observada_ate_utc"),
+        "travessia": travessia(hours) if hours else "",
         "horas": hours,
+        "observado": [],
+        "alertas": [],
+        "alertas_fonte": "Defesa Civil / ClimaRS",
     }
+    if extra:
+        doc.update(extra)
+    if doc.get("cota_cm") is not None and doc.get("cota_lida_em"):
+        doc["cota_cm"] = doc["cota_cm"]
     return doc
 
 
+def observed_week(series: pd.Series, when: pd.Timestamp) -> list[dict]:
+    start = when - pd.Timedelta(days=7)
+    window = series.loc[(series.index >= start) & (series.index <= when)].dropna()
+    return [{"t": _iso(t), "cm": round(float(value), 1)} for t, value in window.items()]
+
+
+def _latest(series: pd.Series, when: pd.Timestamp, delay_h: int) -> tuple[float, pd.Timestamp] | None:
+    last = data.last_available(series, pd.DatetimeIndex([when]), delay_h, None).iloc[0]
+    if pd.isna(last.valor) or pd.isna(last.hora):
+        return None
+    return float(last.valor), pd.Timestamp(last.hora)
+
+
 def build(when: pd.Timestamp | None = None, bundle: model.Bundle | None = None, src: table.Sources | None = None,
-          start: pd.Timestamp | None = None) -> dict:
+          start: pd.Timestamp | None = None, climars: dict | None = None, alertas: list | None = None) -> dict:
     when = (pd.Timestamp.now(tz="UTC") if when is None else pd.Timestamp(when)).floor("h")
     if when.tzinfo is None:
         when = when.tz_localize("UTC")
     bundle = bundle or model.load()
     src = src or table.load_sources()
-    got = reading(src.ana["pm"], when)
-    if got is None:
-        return document_from(bundle, when, np.nan, None, np.nan, "estavel", None, "sem leitura de Porto Mauá")
-    h0, read_at, age = got
-    trend = trend_of(src.ana["pm"], h0, read_at)
-    if age > config.MAX_AGE_H:
-        return document_from(bundle, when, h0, read_at, age, trend, None, "dados atrasados")
-    rows = lead_rows(src, when, start)
-    return document_from(bundle, when, h0, read_at, age, trend, rows)
+    ana_now = _latest(src.ana["pm"], when, 0)
+    clima = None
+    if climars is None or alertas is None:
+        try:
+            from src.ingest import climars as clima_mod
+
+            if climars is None:
+                row, _path = clima_mod.fetch_cotas()
+                if row:
+                    level, moment = clima_mod.current_level(row)
+                    climars = {"cm": level, "lido_em": moment}
+                else:
+                    climars = {}
+            if alertas is None:
+                payload, _path = clima_mod.fetch_alertas()
+                alertas = clima_mod.alert_lines(payload)
+        except Exception:
+            climars = climars or {}
+            alertas = alertas or []
+    climars = climars or {}
+    if "cm" in climars and "lido_em" in climars:
+        clima = (float(climars["cm"]), pd.Timestamp(climars["lido_em"]))
+    candidates = []
+    if ana_now:
+        candidates.append(("ANA", *ana_now))
+    if clima:
+        candidates.append(("ClimaRS (SEMA)", *clima))
+    if candidates:
+        fonte, display_cm, display_at = max(candidates, key=lambda item: item[2])
+    else:
+        fonte, display_cm, display_at = "ANA", np.nan, None
+    observado = observed_week(src.ana["pm"], when)
+    if clima is not None and (not observado or clima[1] > pd.Timestamp(observado[-1]["t"])):
+        observado.append({"t": _iso(clima[1]), "cm": round(clima[0], 1)})
+    conferencia = {
+        "ana_cm": None if ana_now is None else round(ana_now[0], 1),
+        "ana_lida_em": None if ana_now is None else _iso(ana_now[1]),
+        "climars_cm": None if clima is None else round(clima[0], 1),
+        "climars_lida_em": None if clima is None else _iso(clima[1]),
+    }
+    if ana_now and clima:
+        conferencia["diferenca_cm"] = round(clima[0] - ana_now[0], 1)
+    model_got = reading(src.ana["pm"], when)
+    rows = None
+    trend = "estavel"
+    model_h0, model_at = (np.nan, None)
+    if model_got is not None:
+        model_h0, model_at, _model_age = model_got
+        trend = trend_of(src.ana["pm"], model_h0, model_at)
+        try:
+            rows = lead_rows(src, when, start)
+        except ValueError:
+            rows = None
+    display_age = (when - display_at) / pd.Timedelta(hours=1) if display_at is not None else np.nan
+    extra = {
+        "cota_cm": None if not np.isfinite(display_cm) else round(float(display_cm), 1),
+        "cota_lida_em": None if display_at is None else _iso(display_at),
+        "cota_fonte": fonte,
+        "modelo_h0_cm": None if not np.isfinite(model_h0) else round(float(model_h0), 1),
+        "modelo_h0_lido_em": None if model_at is None else _iso(model_at),
+        "observado": observado,
+        "alertas": alertas or [],
+        "conferencia": conferencia,
+    }
+    motivo = None if np.isfinite(display_age) and display_age <= config.MAX_AGE_H else "dados atrasados"
+    return document_from(bundle, when, model_h0 if np.isfinite(model_h0) else display_cm, model_at or display_at,
+                         float(display_age) if np.isfinite(display_age) else np.nan, trend, rows, motivo, extra)
 
 
 def write_outputs(doc: dict) -> None:

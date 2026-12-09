@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           sparse-checkout: |
             src
@@ -35,13 +35,13 @@ jobs:
             requirements-archive.txt
           sparse-checkout-cone-mode: false
       # Só o log: ele é o índice do que já foi arquivado, e o branch cresce a cada rodada.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: archive
           path: archive_branch
           filter: blob:none
           sparse-checkout: data/archive/log
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip

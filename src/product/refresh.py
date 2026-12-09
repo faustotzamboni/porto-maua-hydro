@@ -2,13 +2,12 @@
 
 O mês fechado não é baixado de novo. O parcial de hoje é refeito se tiver mais de 2 h,
 porque o coletor guarda o arquivo do dia e, sem isso, a tarde usaria a leitura da manhã.
-A chuva dos pluviômetros não entra nesta rodada: são dezenas de postos, e a idade dela
-vai no JSON.
+O mês aberto é sempre baixado de novo. No Actions a data do arquivo é a do checkout,
+então um parcial velho parecia recente e a régua ficava horas atrás do ClimaRS.
 """
 
 from __future__ import annotations
 
-import time
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
@@ -20,11 +19,15 @@ from src.ingest.http import FetchError, fetch
 from src.qc import causal, gauges, process
 
 CODES = [table.STATIONS[name] for name in ("pm", "au", "ita", "irai", "chapeco")]
-REFRESH_AFTER_S = 2 * 3600
 
 
-def _reuse_or_drop(path) -> None:
-    if path.exists() and time.time() - path.stat().st_mtime > REFRESH_AFTER_S:
+def _drop_partial(path) -> None:
+    """Apaga o parcial do mês aberto para a próxima consulta ir à fonte.
+
+    No GitHub Actions o checkout grava o arquivo com data de agora. Olhar essa data
+    fazia a rodada pular o download e ficar com a cota da manhã.
+    """
+    if path.exists():
         path.unlink()
 
 
@@ -32,19 +35,20 @@ def refresh(log=print) -> list[str]:
     today = datetime.now(timezone.utc).date()
     notes = []
     for code in CODES:
-        _reuse_or_drop(ana.partial_path(code, today.year, today.month, today))
+        _drop_partial(ana.partial_path(code, today.year, today.month, today))
         try:
             _path, how = ana.fetch_month(code, today.year, today.month, today)
             notes.append(f"ana {code} {how}")
         except Exception as error:  # noqa: BLE001 - a previsão segue com o que já está no disco
             notes.append(f"ana {code} erro: {error!r}"[:200])
-    _reuse_or_drop(ons.partial_path(today.year, today.month, today))
+    _drop_partial(ons.partial_path(today.year, today.month, today))
     try:
         _path, how = ons.fetch_month(today.year, today.month, today)
         notes.append(f"ons {how}")
     except Exception as error:  # noqa: BLE001
         notes.append(f"ons erro: {error!r}"[:200])
     notes.append(update_recent_ecmwf(log=log))
+    notes.append(refresh_gauges(today, log))
     try:
         for code in CODES:
             process.process_ana(code)
@@ -68,6 +72,24 @@ def refresh(log=print) -> list[str]:
     for note in notes:
         log(note)
     return notes
+
+
+def refresh_gauges(today, log=print) -> str:
+    """Baixa o mês aberto de cada pluviômetro e refaz a chuva por zona."""
+    codes = pd.read_csv(gauges.GAUGES_CSV).codigo.astype(str).tolist()
+    ok = 0
+    for code in codes:
+        _drop_partial(ana.partial_path(code, today.year, today.month, today))
+        try:
+            ana.fetch_month(code, today.year, today.month, today)
+            ok += 1
+        except Exception as error:  # noqa: BLE001
+            log(f"pluv {code} {error!r}"[:160])
+    try:
+        gauges.build(causal=True)
+    except Exception as error:  # noqa: BLE001
+        return f"pluviômetros {ok}/{len(codes)} sem zona: {error!r}"[:200]
+    return f"pluviômetros {ok}/{len(codes)}"
 
 
 def update_recent_ecmwf(days: int = 8, log=print) -> str:
