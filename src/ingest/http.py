@@ -6,6 +6,7 @@ não existir. O conteúdo gravado é o corpo exato devolvido pela fonte.
 
 from __future__ import annotations
 
+import threading
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -19,6 +20,7 @@ BACKOFF_BASE_S = 2.0
 BACKOFF_MAX_S = 300.0
 
 _last_call: dict[str, float] = {}
+_turn_lock = threading.Lock()
 
 
 class FetchError(RuntimeError):
@@ -26,12 +28,14 @@ class FetchError(RuntimeError):
 
 
 def _wait_turn(host: str, min_interval: float, clock=time.monotonic, sleep=time.sleep) -> None:
-    last = _last_call.get(host)
-    if last is not None:
-        remaining = min_interval - (clock() - last)
-        if remaining > 0:
-            sleep(remaining)
-    _last_call[host] = clock()
+    """Reserva a vez sob trava: com várias threads, o host continua recebendo no máximo um pedido por intervalo."""
+    with _turn_lock:
+        now = clock()
+        last = _last_call.get(host)
+        start = now if last is None else max(now, last + min_interval)
+        _last_call[host] = start
+    if start > now:
+        sleep(start - now)
 
 
 def backoff_seconds(attempt: int, retry_after: str | None = None) -> float:

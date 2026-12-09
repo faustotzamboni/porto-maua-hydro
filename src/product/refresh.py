@@ -8,6 +8,8 @@ então um parcial velho parecia recente e a régua ficava horas atrás do ClimaR
 
 from __future__ import annotations
 
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
@@ -19,6 +21,7 @@ from src.ingest.http import FetchError, fetch
 from src.qc import causal, gauges, process
 
 CODES = [table.STATIONS[name] for name in ("pm", "au", "ita", "irai", "chapeco")]
+GAUGE_WORKERS = 3
 
 
 def _drop_partial(path) -> None:
@@ -34,6 +37,14 @@ def _drop_partial(path) -> None:
 def refresh(log=print) -> list[str]:
     today = datetime.now(timezone.utc).date()
     notes = []
+    clock = time.perf_counter()
+
+    def lap(name: str) -> None:
+        nonlocal clock
+        now = time.perf_counter()
+        notes.append(f"tempo {name}: {now - clock:.0f} s")
+        clock = now
+
     for code in CODES:
         _drop_partial(ana.partial_path(code, today.year, today.month, today))
         try:
@@ -47,8 +58,11 @@ def refresh(log=print) -> list[str]:
         notes.append(f"ons {how}")
     except Exception as error:  # noqa: BLE001
         notes.append(f"ons erro: {error!r}"[:200])
+    lap("ana e ons")
     notes.append(update_recent_ecmwf(log=log))
+    lap("ecmwf")
     notes.append(refresh_gauges(today, log))
+    lap("pluviômetros")
     try:
         for code in CODES:
             process.process_ana(code)
@@ -60,6 +74,7 @@ def refresh(log=print) -> list[str]:
         notes.append("qc ok")
     except Exception as error:  # noqa: BLE001
         notes.append(f"qc erro: {error!r}"[:200])
+    lap("qc")
     zone_path = gauges.outputs(True)[1]
     if not zone_path.exists():
         try:
@@ -75,16 +90,24 @@ def refresh(log=print) -> list[str]:
 
 
 def refresh_gauges(today, log=print) -> str:
-    """Baixa o mês aberto de cada pluviômetro e refaz a chuva por zona."""
+    """Baixa o mês aberto de cada pluviômetro e refaz a chuva por zona.
+
+    Os pedidos vão em GAUGE_WORKERS threads, mas o intervalo mínimo por host do ``fetch``
+    vale entre todas elas: a ANA não recebe mais de um pedido por segundo, como antes.
+    """
     codes = pd.read_csv(gauges.GAUGES_CSV).codigo.astype(str).tolist()
-    ok = 0
-    for code in codes:
+
+    def one(code: str) -> bool:
         _drop_partial(ana.partial_path(code, today.year, today.month, today))
         try:
             ana.fetch_month(code, today.year, today.month, today)
-            ok += 1
+            return True
         except Exception as error:  # noqa: BLE001
             log(f"pluv {code} {error!r}"[:160])
+            return False
+
+    with ThreadPoolExecutor(max_workers=GAUGE_WORKERS) as pool:
+        ok = sum(pool.map(one, codes))
     try:
         gauges.build(causal=True)
     except Exception as error:  # noqa: BLE001
