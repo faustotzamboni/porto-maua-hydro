@@ -4,6 +4,18 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 09/12/2026 (noite): disparador externo (cron-job.org)
+
+**Decisão do usuário (09/12, 16:39 BRT):** ligar o cron-job.org já, sem esperar o mês fechar (a regra de 08/12 era avaliar os 30% de perdas em 01/01). O motivo é que o GitHub não rodou nenhuma execução agendada depois das 11:25 UTC (previsão) e das 07:56 UTC (arquivamento) em 09/12 (`gh run list`). Os quatro workflows estão `active` (`gh workflow list`).
+- O cron do GitHub fica de reserva, nos mesmos horários. O cron-job.org chama a API `workflow_dispatch` de cada workflow, com um token fine-grained só de Actions neste repositório. O token fica só no cron-job.org: não entra no repositório nem nos segredos.
+- **Sem rodada dupla:** os dois workflows começam pelo job `guarda`. Se outra execução do mesmo workflow, criada há menos de 30 min, terminou o job de trabalho (`forecast` ou `archive`) com sucesso, a execução sai sem fazer nada. O `concurrency` do workflow põe o segundo disparo na fila até o primeiro acabar. Execução pulada ou que falhou não conta. A entrada `forcar` (`gh workflow run forecast.yml -f forcar=true`) passa por cima da trava.
+- Testado em 09/12 às 19:42 UTC:
+  - arquivamento `48389010372`, 2 min depois do `48388648265`: `archive` pulado;
+  - duas previsões com 7 s de diferença: `48389017792` rodou (6 min 43 s), e `48389040458` esperou na fila e pulou `forecast`.
+- Horários no cron-job.org, em UTC: previsão aos 23 min de cada hora; arquivamento aos 40 min de 0, 1, 3, 6, 9, 12, 15, 18, 21 e 23 h.
+- Disparei um arquivamento manual às 19:40 UTC (`48388648265`, sucesso), para não perder a rodada do ensemble em vigor. A contagem de perdas do mês sai em `python -m src.ingest.live_archive --perdas`.
+- Decidi commitar os brutos que as rodadas locais de 09/12 deixaram fora do git: 6 parciais do dia (5 estações e ONS), 207 pluviômetros e 2 leituras do ClimaRS, 0,77 MB (commit `42a0e4f`). Fiz isso porque são o que a fonte devolveu, o ClimaRS não devolve leituras passadas, e o git já guarda parciais e leituras do ClimaRS de dias anteriores.
+
 ## 09/12/2026 (tarde): publicação sem falha dupla, gráfico novo, previsão de hora em hora
 
 Nenhum arquivo de `src/models`, `src/backtest` ou `src/features` mudou, e nenhum teste antigo mudou. `python -m pytest -q`: 131 passed (eram 124; 7 novos em `tests/test_product_panel.py` e `tests/test_qc_flat_runs.py`).
