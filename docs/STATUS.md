@@ -4,6 +4,34 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 09/12/2026 (tarde): publicação sem falha dupla, gráfico novo, previsão de hora em hora
+
+Nenhum arquivo de `src/models`, `src/backtest` ou `src/features` mudou, e nenhum teste antigo mudou. `python -m pytest -q`: 131 passed (eram 124; 7 novos em `tests/test_product_panel.py` e `tests/test_qc_flat_runs.py`).
+
+**1. Publicação.** A falha das 11:42 UTC (execução `48294034571`) foi do `pages.yml`, que ainda disparava por `workflow_run` depois de cada previsão. A própria previsão (`48291237428`) já tinha publicado o Pages às 11:41:53. O segundo envio subiu o pacote às 11:42:09, e o `deploy-pages` consultou a API 2 s depois: "Found 0 artifact(s)".
+- O `pages.yml` ficou só manual: republica o branch `previsao`.
+- No `forecast.yml`, o branch `previsao` é gravado antes do Pages, então uma falha do GitHub não perde a emissão. Depois o pacote sobe na mesma execução, uma etapa espera até 60 s ele aparecer em `actions/runs/<id>/artifacts`, e o envio ao Pages tem uma 2ª tentativa 60 s depois. O pacote também tem 2ª tentativa, com o nome `github-pages-2`.
+
+**2. Gráfico** (`src/product/panel.py`). São dois SVG escritos no Python, um com 360 de largura (celular) e outro com 600 (PC), trocados por CSS em 560 px. Num viewBox só, o texto saía minúsculo no celular ou enorme no PC. O script embutido tem cerca de 40 linhas e não usa biblioteca.
+- Eixo em cm com grade a cada 100. O tempo vai em hora de Brasília: marcas a cada 12 h no celular e 6 h no PC, e o dia embaixo.
+- Linha "agora": o navegador a move para a hora em que a página é aberta. A cota atual fica marcada com o valor.
+- Faixa P10–P90, mediana, zona acima de 800 cm em vermelho claro e linha de 720.
+- No fim, dois rótulos: "com chuva prevista: X cm" e "sem chuva: Y cm".
+- Ao tocar ou passar o mouse aparecem a data, a mediana, a faixa, a chance de passar de 800 e o valor sem chuva. No observado, a cota.
+- **36–48 h:** a linha principal já misturava linearmente os quantis do M1 em 36 h com os do M1+ECMWF em 48 h. O degrau que aparecia era a linha "sem chuva", que só começava em 48 h, 78 cm abaixo da principal na emissão das 11:00 UTC, num eixo espremido. Agora ela sai da principal em 36 h com a mesma mistura (`src/product/forecast.py`). Os números de 0–36 e 48–72 h não mudam. A linha sem chuva em 37–47 h é interpolação e não tem backtest próprio, como a transição da principal.
+- Decidi mostrar 3 dias observados, em vez de 7, para as 72 h à frente ficarem com metade da largura.
+- Decidi que a escala só vai até 800 cm quando o maior valor do gráfico (observado, P90 ou sem chuva) passa de 600 cm. Abaixo disso, o topo segue os dados (com amplitude mínima de 200 cm), e um aviso "800 ↑ paralisação, acima da escala" fica no alto. Na emissão de hoje, o P90 de 72 h é 754 cm, e a escala vai a 850.
+- Prints conferidos em 375 px e em 1366 px.
+
+**3. Agendamento e duração.**
+- `AGENTS.md`, regra "Custo zero" (decisão do usuário, commit `953b972`): o repositório é público (`gh repo view`: PUBLIC), e o runner padrão não é cobrado. A previsão vai para `23 * * * *`. Entre 00:27 e 11:25 UTC de 09/12, o cron `20 */3 * * *` não gerou nenhuma execução (`gh run list`).
+- O passo "Previsão" levou 15 min 48 s em `48291237428`. Medição local por etapa (`scratch/painel/profile_refresh.py`, 09/12 de manhã): QC completo das 5 estações 491 s, QC causal 445 s, ONS 91 s, download de 210 pluviômetros 216 s, chuva por zona 60 s. A previsão em si leva 2 s.
+- **Gargalo:** `flags.flat_runs` chamava uma `lambda` por trecho de valor repetido, 40 s por chamada numa estação (74100000, `scratch/painel/time_flags.py`). São 2 chamadas por estação no QC completo e 2 no causal, que refaz o nativo, mais 4 no ONS. Troquei por `transform("max") - transform("min")`. Ficou: QC completo 13 s, causal 11 s e ONS 5 s. As 19 saídas (nativo, horário e causal das 5 estações, mais 4 usinas) ficaram idênticas, com `assert_frame_equal(check_exact=True)` (`scratch/painel/compare_qc.py`). Um teste novo compara as duas versões em dados sintéticos.
+- **Cache:** `actions/cache` de `data/processed/features/`, a chuva por zona (cerca de 15 MB). A chave é o hash do bruto Open-Meteo e da bacia. Sem o cache, o ERA5, o ERA5-Land e o GFS eram refeitos do bruto em toda rodada (cerca de 21 s locais).
+- Pluviômetros em 3 threads. O intervalo mínimo por host passou a valer entre threads (`src/ingest/http.py`, com trava), e a ANA segue com no máximo 1 pedido por segundo. Em 09/12 à tarde, a latência da ANA variou de 3 a 18 s por pedido: 6 pedidos levaram 54 s em sequência e 6 s com 3 threads (`scratch/painel/ana_latency.py`).
+- Rodada local completa depois da mudança: 723 s, quase tudo rede (ANA e ONS 175 s, pluviômetros 491 s, com a ANA lenta) e 31 s de QC. O log da rodada agora tem o tempo de cada etapa.
+- Os arquivos brutos baixados nas rodadas locais de hoje ficaram fora do commit. A rodada do Actions os baixa de novo.
+
 ## 09/12/2026: o painel passa a acompanhar a previsão
 
 A página pública ficou na emissão das 18:00 UTC porque o `forecast.yml` só gravava o branch `previsao`. Um push feito pelo `GITHUB_TOKEN` não dispara outro workflow, então o Pages não rodava. Cada execução da previsão agora publica o Pages no mesmo job.

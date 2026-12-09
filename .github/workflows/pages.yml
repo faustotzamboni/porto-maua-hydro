@@ -1,34 +1,72 @@
 name: Publicar o painel
 
-# O branch previsao só tem o site. Este workflow mora no main e publica a pasta site/.
+# Só manual: republica a pasta site/ do branch previsao. A rodada horária já publica o
+# Pages no próprio job (forecast.yml). O disparo por workflow_run fazia um segundo envio
+# a cada previsão, e foi esse envio que falhou em 09/12/2026 11:42 UTC.
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Previsão da balsa"]
-    types: [completed]
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: previsao
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: previsao
-      - uses: actions/upload-pages-artifact@v3
+      - name: Pacote do Pages
+        id: pacote
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deployment
+      - name: Pacote do Pages, 2ª tentativa
+        if: steps.pacote.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          name: github-pages-2
+      - name: Esperar o pacote aparecer na API
+        id: nome
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOME: ${{ steps.pacote.outcome == 'success' && 'github-pages' || 'github-pages-2' }}
+        run: |
+          echo "artifact=$NOME" >> "$GITHUB_OUTPUT"
+          for i in $(seq 0 11); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+                  --jq "[.artifacts[] | select(.name == \"$NOME\")] | length" || echo 0)
+            if [ "${n:-0}" -ge 1 ]; then echo "pacote $NOME visível após $((i * 5)) s"; exit 0; fi
+            sleep 5
+          done
+          echo "::warning::o pacote $NOME não apareceu na API em 60 s; o envio tenta assim mesmo"
+      - name: Enviar o painel ao Pages
+        id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ steps.nome.outputs.artifact }}
+      - name: Esperar antes da 2ª tentativa
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::o primeiro envio ao Pages falhou; nova tentativa em 60 s"
+          sleep 60
+      - name: Enviar o painel ao Pages, 2ª tentativa
+        id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ steps.nome.outputs.artifact }}

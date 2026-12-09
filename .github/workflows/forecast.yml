@@ -1,21 +1,22 @@
 name: Previsão da balsa
 
-# Fase 5. Aplica o M1 já treinado (não retreina) e grava o painel no branch previsao.
-# O main não é atualizado: a cada 3 h isso inchava o histórico do código.
+# Fase 5. Aplica o M1 já treinado (não retreina), grava o painel no branch previsao
+# e publica o Pages no mesmo job. O main não recebe a rodada.
 #
-# ubuntu-latest custa US$ 0,006/min e a cota grátis é US$ 12/mês, ou 2.000 min
-# (docs.github.com/en/billing/concepts/product-billing/github-actions, 08/12/2026).
-# O arquivamento já usa cerca de 300 min. Este job precisa ficar perto de 2 min
-# para os dois juntos não passarem de metade da cota. O tempo medido entra no STATUS.
+# De hora em hora, aos 23 min. O repositório é público e o runner padrão não é cobrado
+# (AGENTS.md, "Custo zero", decisão do usuário em 09/12/2026). Minuto quebrado porque o
+# GitHub atrasa e descarta disparos agendados: com "20 */3 * * *", nenhuma execução
+# rodou entre 00:27 e 11:25 UTC de 09/12/2026.
 on:
   schedule:
-    - cron: "20 */3 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: previsao
@@ -27,7 +28,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       # numpy 2.5 exige Python 3.12; a rodada de 3.11 falhou no pip (08/12/2026).
@@ -38,6 +39,15 @@ jobs:
           cache-dependency-path: requirements-forecast.txt
       - name: Dependências
         run: pip install -r requirements-forecast.txt
+      # Chuva por zona (ERA5, ERA5-Land, GFS e ECMWF). Sai do bruto no git, que a rodada
+      # não muda; o ECMWF recente é acrescentado a cada execução. Sem o cache, era refeita
+      # do bruto em toda rodada. A chave muda a cada execução para salvar o ECMWF novo.
+      - name: Cache da chuva por zona
+        uses: actions/cache@v4
+        with:
+          path: data/processed/features
+          key: chuva-zona-${{ hashFiles('data/raw/openmeteo/**', 'data/processed/basins/**') }}-${{ github.run_id }}
+          restore-keys: chuva-zona-${{ hashFiles('data/raw/openmeteo/**', 'data/processed/basins/**') }}-
       - name: Livro já emitido
         run: |
           git fetch origin previsao || true
@@ -45,14 +55,8 @@ jobs:
             git checkout origin/previsao -- data/product/ledger.jsonl || true
           fi
       - name: Previsão
-        run: python -m src.product.forecast
-      - name: Pacote do Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - name: Enviar o painel ao Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+        run: python -u -m src.product.forecast
+      # Antes do Pages: se o GitHub falhar na publicação, a emissão já está guardada.
       - name: Publicar no branch previsao
         run: |
           git config user.name "github-actions[bot]"
@@ -73,3 +77,49 @@ jobs:
           git diff --staged --quiet && exit 0
           git commit -q -m "previsao: $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin previsao
+      # Em 09/12/2026 11:42 UTC o deploy-pages não achou o pacote enviado 1 s antes
+      # ("No artifacts named github-pages"). Por isso: o pacote sobe nesta execução, a
+      # etapa seguinte espera ele aparecer na API, e cada envio tem uma segunda tentativa.
+      - name: Pacote do Pages
+        id: pacote
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Pacote do Pages, 2ª tentativa
+        if: steps.pacote.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          name: github-pages-2
+      - name: Esperar o pacote aparecer na API
+        id: nome
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOME: ${{ steps.pacote.outcome == 'success' && 'github-pages' || 'github-pages-2' }}
+        run: |
+          echo "artifact=$NOME" >> "$GITHUB_OUTPUT"
+          for i in $(seq 0 11); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+                  --jq "[.artifacts[] | select(.name == \"$NOME\")] | length" || echo 0)
+            if [ "${n:-0}" -ge 1 ]; then echo "pacote $NOME visível após $((i * 5)) s"; exit 0; fi
+            sleep 5
+          done
+          echo "::warning::o pacote $NOME não apareceu na API em 60 s; o envio tenta assim mesmo"
+      - name: Enviar o painel ao Pages
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ steps.nome.outputs.artifact }}
+      - name: Esperar antes da 2ª tentativa
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::o primeiro envio ao Pages falhou; nova tentativa em 60 s"
+          sleep 60
+      - name: Enviar o painel ao Pages, 2ª tentativa
+        id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ steps.nome.outputs.artifact }}
