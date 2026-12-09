@@ -4,6 +4,13 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 09/12/2026 (noite): a previsão dispara o arquivamento
+
+**Decisão do usuário (09/12, 17:15 BRT):** no cron-job.org ficou só o disparo da previsão, de hora em hora. O `forecast.yml` abre o `archive_live.yml` por `workflow_dispatch`, com o `GITHUB_TOKEN` e permissão `actions: write`, quando a hora UTC da execução é 0, 1, 3, 6, 9, 12, 15, 18, 21 ou 23. Nas outras horas o job `arquivo` só registra que não é hora.
+- O job `arquivo` só roda quando a trava da previsão deixa a execução seguir. Um segundo disparo da previsão, pulado pela trava de 30 min, não abre outro arquivamento.
+- O cron do GitHub dos dois workflows continua de reserva. A trava de 30 min do `archive_live.yml` continua: se a previsão já arquivou, o cron das :40 sai sem fazer nada.
+- O `GITHUB_TOKEN` abre `workflow_dispatch`. Os outros eventos disparados por ele não abrem workflow.
+
 ## 09/12/2026 (noite): disparador externo (cron-job.org)
 
 **Decisão do usuário (09/12, 16:39 BRT):** ligar o cron-job.org já, sem esperar o mês fechar (a regra de 08/12 era avaliar os 30% de perdas em 01/01). O motivo é que o GitHub não rodou nenhuma execução agendada depois das 11:25 UTC (previsão) e das 07:56 UTC (arquivamento) em 09/12 (`gh run list`). Os quatro workflows estão `active` (`gh workflow list`).
