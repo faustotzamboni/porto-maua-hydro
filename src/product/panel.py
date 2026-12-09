@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import html
+import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.product import model
 
 PAGE = model.ROOT / "site" / "index.html"
-WIDTH, HEIGHT = 360, 210
-LEFT, RIGHT, TOP, BOTTOM = 38, 8, 12, 24
 
 
 def _br(iso: str | None) -> str:
@@ -44,77 +44,237 @@ def _chance(hours: list[dict]) -> str:
     )
 
 
-WIDTH, HEIGHT = 360, 230
-LEFT, RIGHT, TOP, BOTTOM = 34, 8, 10, 22
 TABLE_HOURS = (6, 12, 24, 48, 72)
+TZ = "America/Sao_Paulo"
+DAYS = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
+PAST_H, AHEAD_H = 72, 72
+STOP_CM, ATTENTION_CM = 800, 720
+# Abaixo disso a escala não vai até 800 cm e o rio observado não fica achatado no fundo.
+SHOW_STOP_FROM_CM = 600
+MIN_SPAN_CM = 200
+
+# Um SVG por largura de tela: num viewBox só, o texto sai minúsculo no celular ou enorme no PC.
+LAYOUTS = {
+    "estreito": {"width": 360, "left": 32, "right": 8, "top": 12, "bottom": 34, "unit_per_cm": 0.42,
+                 "min_h": 180, "max_h": 300, "font": 11, "tick_font": 9.5, "hour_step": 12, "day": "%a %d"},
+    "largo": {"width": 600, "left": 40, "right": 10, "top": 14, "bottom": 38, "unit_per_cm": 0.55,
+              "min_h": 220, "max_h": 380, "font": 12, "tick_font": 10.5, "hour_step": 6, "day": "%a %d/%m"},
+}
+COLORS = {"obs": "#4a5663", "median": "#1d4e89", "band": "#cfe0f3", "dry": "#9a6b12", "stop": "#9b1c1c",
+          "stop_zone": "#fbe5e5", "attention": "#b07d1a", "grid": "#e4e7eb", "day": "#c4cad1", "text": "#3a3a3a"}
+
+
+def _local(ts: pd.Timestamp) -> pd.Timestamp:
+    return pd.Timestamp(ts).tz_convert(TZ)
+
+
+def _day_label(ts: pd.Timestamp, fmt: str) -> str:
+    local = _local(ts)
+    return fmt.replace("%a", DAYS[local.weekday()]).replace("%d", f"{local.day:02d}").replace("%m", f"{local.month:02d}")
+
+
+def _when_label(ts: pd.Timestamp) -> str:
+    local = _local(ts)
+    return f"{DAYS[local.weekday()]} {local:%d/%m}, {local.hour}h" + (f"{local.minute:02d}" if local.minute else "")
+
+
+def _series(doc: dict) -> dict:
+    """Pontos do gráfico em horas desde a emissão: observado, faixa, mediana e sem chuva."""
+    issued = pd.Timestamp(doc["emitido_em"])
+    obs = []
+    for item in doc.get("observado") or []:
+        t = pd.Timestamp(item["t"])
+        hour = (t - issued) / pd.Timedelta(hours=1)
+        if -PAST_H <= hour <= 0.5:
+            obs.append((hour, float(item["cm"]), t))
+    future = [item for item in doc.get("horas") or [] if 0 <= item["h"] <= AHEAD_H]
+    dry = [(item["h"], item["sem_chuva"]) for item in future if item.get("sem_chuva")]
+    if dry:
+        start = next((item for item in future if item["h"] == dry[0][0] - 1), None)
+        if start is not None:
+            dry.insert(0, (start["h"], start))
+    now = None
+    if doc.get("cota_cm") is not None and doc.get("cota_lida_em"):
+        t = pd.Timestamp(doc["cota_lida_em"])
+        now = ((t - issued) / pd.Timedelta(hours=1), float(doc["cota_cm"]), t)
+    return {"issued": issued, "obs": obs, "future": future, "dry": dry, "now": now}
+
+
+def _scale(series: dict) -> tuple[float, float, bool]:
+    levels = [level for _h, level, _t in series["obs"]]
+    levels += [item["p10"] for item in series["future"]] + [item["p90"] for item in series["future"]]
+    levels += [item["p50"] for _h, item in series["dry"]]
+    if series["now"]:
+        levels.append(series["now"][1])
+    lo = max(0.0, np.floor((min(levels) - 25) / 50) * 50)
+    hi = max(levels)
+    show_stop = hi >= SHOW_STOP_FROM_CM
+    top = np.ceil((hi + 25) / 50) * 50
+    if show_stop:
+        top = max(top, STOP_CM + 50)
+    if top - lo < MIN_SPAN_CM:
+        lo = max(0.0, top - MIN_SPAN_CM)
+        top = max(top, lo + MIN_SPAN_CM)
+    return float(lo), float(top), show_stop
+
+
+def _halo(text: str, x: float, y: float, size: float, color: str, anchor: str = "start", weight: str = "400",
+          css: str = "") -> str:
+    cls = f' class="{css}"' if css else ""
+    return (f'<text{cls} x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{color}" text-anchor="{anchor}" '
+            f'font-weight="{weight}" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">'
+            f'{html.escape(text)}</text>')
+
+
+def _svg(doc: dict, series: dict, name: str, lay: dict) -> tuple[str, list]:
+    lo, top, show_stop = _scale(series)
+    font, tick = lay["font"], lay["tick_font"]
+    extra_top = 0 if show_stop else font + 6
+    inner_h = float(np.clip((top - lo) * lay["unit_per_cm"], lay["min_h"], lay["max_h"]))
+    y_top = lay["top"] + extra_top
+    width = lay["width"]
+    height = y_top + inner_h + lay["bottom"]
+    x_left, x_right = lay["left"], width - lay["right"]
+    issued = series["issued"]
+
+    def x(hour: float) -> float:
+        return x_left + (x_right - x_left) * (hour + PAST_H) / (PAST_H + AHEAD_H)
+
+    def y(level: float) -> float:
+        return y_top + inner_h * (top - level) / (top - lo)
+
+    def pts(pairs) -> str:
+        return " ".join(f"{x(h):.1f},{y(v):.1f}" for h, v in pairs)
+
+    out = [f'<svg class="grafico" data-layout="{name}" viewBox="0 0 {width} {height:.0f}" role="img" '
+           f'aria-label="Cota observada nos últimos 3 dias e prevista nas próximas 72 horas" '
+           f'data-t0="{int((issued - pd.Timedelta(hours=PAST_H)).timestamp() * 1000)}" '
+           f'data-t1="{int((issued + pd.Timedelta(hours=AHEAD_H)).timestamp() * 1000)}" '
+           f'data-x0="{x_left}" data-x1="{x_right}">']
+    if show_stop:
+        out.append(f'<rect x="{x_left}" y="{y_top:.1f}" width="{x_right - x_left}" height="{y(STOP_CM) - y_top:.1f}" '
+                   f'fill="{COLORS["stop_zone"]}"/>')
+    level = np.ceil(lo / 100) * 100
+    while level <= top:
+        color = COLORS["stop"] if level == STOP_CM else COLORS["text"]
+        weight = "700" if level == STOP_CM else "400"
+        if level != STOP_CM:
+            out.append(f'<line x1="{x_left}" x2="{x_right}" y1="{y(level):.1f}" y2="{y(level):.1f}" stroke="{COLORS["grid"]}"/>')
+        out.append(f'<text x="{x_left - 4}" y="{y(level) + tick * 0.35:.1f}" font-size="{tick}" fill="{color}" '
+                   f'text-anchor="end" font-weight="{weight}">{int(level)}</text>')
+        level += 100
+    out.append(f'<text x="{x_left - 4}" y="{y_top - 3:.1f}" font-size="{tick}" fill="{COLORS["text"]}" text-anchor="end">cm</text>')
+    if not show_stop:
+        out.append(f'<text x="{x_left - 4}" y="{lay["top"] + font * 0.4:.1f}" font-size="{tick}" fill="{COLORS["stop"]}" '
+                   f'text-anchor="end" font-weight="700">800</text>')
+        out.append(_halo("↑ paralisação, acima da escala", x_left + 4, lay["top"] + font * 0.4, tick, COLORS["stop"]))
+    # Eixo do tempo, na hora de Brasília: marca a cada hour_step e o dia embaixo, no meio-dia.
+    t0 = issued - pd.Timedelta(hours=PAST_H)
+    t1 = issued + pd.Timedelta(hours=AHEAD_H)
+    tick_t = _local(t0).ceil("h")
+    while tick_t.hour % lay["hour_step"]:
+        tick_t += pd.Timedelta(hours=1)
+    base_y = y_top + inner_h
+    while tick_t <= _local(t1):
+        hour = (tick_t - issued) / pd.Timedelta(hours=1)
+        xx = x(hour)
+        midnight = tick_t.hour == 0
+        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="{y_top:.1f}" y2="{base_y + (5 if midnight else 3):.1f}" '
+                   f'stroke="{COLORS["day"] if midnight else COLORS["grid"]}"/>')
+        out.append(f'<text x="{xx:.1f}" y="{base_y + tick + 4:.1f}" font-size="{tick}" fill="{COLORS["text"]}" '
+                   f'text-anchor="middle">{tick_t.hour}h</text>')
+        if tick_t.hour == 12:
+            out.append(f'<text x="{xx:.1f}" y="{base_y + 2 * tick + 9:.1f}" font-size="{tick}" fill="{COLORS["text"]}" '
+                       f'text-anchor="middle" font-weight="700">{_day_label(tick_t, lay["day"])}</text>')
+        tick_t += pd.Timedelta(hours=lay["hour_step"])
+    if show_stop:
+        out.append(f'<line x1="{x_left}" x2="{x_right}" y1="{y(STOP_CM):.1f}" y2="{y(STOP_CM):.1f}" '
+                   f'stroke="{COLORS["stop"]}" stroke-width="1.2"/>')
+        out.append(_halo("paralisação", x_left + 4, y(STOP_CM) - 4, tick, COLORS["stop"]))
+    if lo < ATTENTION_CM < top:
+        out.append(f'<line x1="{x_left}" x2="{x_right}" y1="{y(ATTENTION_CM):.1f}" y2="{y(ATTENTION_CM):.1f}" '
+                   f'stroke="{COLORS["attention"]}" stroke-dasharray="4 3"/>')
+        out.append(_halo("atenção 720", x_left + 4, y(ATTENTION_CM) - 4, tick, COLORS["attention"]))
+    future = series["future"]
+    if future:
+        upper = [(item["h"], item["p90"]) for item in future]
+        lower = [(item["h"], item["p10"]) for item in reversed(future)]
+        out.append(f'<polygon fill="{COLORS["band"]}" fill-opacity="0.85" points="{pts(upper + lower)}"/>')
+    obs_pairs = [(h, v) for h, v, _t in series["obs"]]
+    if series["now"] and (not obs_pairs or series["now"][0] > obs_pairs[-1][0]):
+        obs_pairs.append(series["now"][:2])
+    if obs_pairs:
+        out.append(f'<polyline fill="none" stroke="{COLORS["obs"]}" stroke-width="2" stroke-linejoin="round" '
+                   f'points="{pts(obs_pairs)}"/>')
+    if series["dry"]:
+        out.append(f'<polyline fill="none" stroke="{COLORS["dry"]}" stroke-width="2" stroke-dasharray="6 4" '
+                   f'points="{pts([(h, item["p50"]) for h, item in series["dry"]])}"/>')
+    if future:
+        out.append(f'<polyline fill="none" stroke="{COLORS["median"]}" stroke-width="2.4" stroke-linejoin="round" '
+                   f'points="{pts([(item["h"], item["p50"]) for item in future])}"/>')
+    out.append(f'<line class="agora" x1="{x(0):.1f}" x2="{x(0):.1f}" y1="{y_top:.1f}" y2="{base_y:.1f}" '
+               f'stroke="#111" stroke-width="1.2" stroke-dasharray="2 2"/>')
+    out.append(_halo("agora", x(0), y_top + font, tick, "#111", "middle", "700", "agora-rotulo"))
+    if series["now"]:
+        hour, level, _t = series["now"]
+        out.append(f'<circle cx="{x(hour):.1f}" cy="{y(level):.1f}" r="4" fill="{COLORS["obs"]}" stroke="#fff" stroke-width="1.5"/>')
+        out.append(_halo(f"{level:.0f} cm", x(hour) - 7, y(level) - 8, font, "#111", "end", "700"))
+    if future:
+        last = future[-1]
+        ends = [("com chuva prevista" if doc.get("chuva_prevista") else "mediana", last["p50"], COLORS["median"])]
+        if series["dry"]:
+            ends.append(("sem chuva", series["dry"][-1][1]["p50"], COLORS["dry"]))
+        ends.sort(key=lambda item: -item[1])
+        gap = font + 3
+        y_end = [y(level) for _label, level, _c in ends]
+        if len(ends) == 1:
+            ys = [y_end[0] - 6]
+        else:
+            ys = [y_end[0] - 6, y_end[1] + font + 2]
+            if ys[1] - ys[0] < gap:
+                mid = (ys[0] + ys[1]) / 2
+                ys = [mid - gap / 2, mid + gap / 2]
+        for (label, level, color), yy in zip(ends, ys):
+            yy = float(np.clip(yy, y_top + font, base_y - 3))
+            out.append(_halo(f"{label}: {level:.0f} cm", x_right - 2, yy, font, color, "end", "700"))
+    out.append(f'<line class="cursor" x1="0" x2="0" y1="{y_top:.1f}" y2="{base_y:.1f}" stroke="#111" '
+               f'stroke-width="1" style="display:none"/>')
+    out.append('<circle class="cursor-ponto" r="4.5" fill="#fff" stroke="#111" stroke-width="2" style="display:none"/>')
+    out.append(f'<rect x="{x_left}" y="{y_top:.1f}" width="{x_right - x_left}" height="{inner_h:.1f}" fill="transparent"/>')
+    out.append("</svg>")
+    points = []
+    for hour, level, t in series["obs"]:
+        points.append([round(x(hour), 1), round(y(level), 1), _when_label(t), f"Observado: {level:.0f} cm"])
+    for item in future:
+        t = issued + pd.Timedelta(hours=item["h"])
+        lines = [f"{_when_label(t)} (+{item['h']} h)", f"Mediana: {item['p50']:.0f} cm",
+                 f"Faixa P10–P90: {item['p10']:.0f}–{item['p90']:.0f} cm",
+                 f"Chance de passar de 800 cm: {_pct(item['p800'])}"]
+        if item.get("sem_chuva"):
+            lines.append(f"Sem chuva: {item['sem_chuva']['p50']:.0f} cm")
+        points.append([round(x(item["h"]), 1), round(y(item["p50"]), 1), *lines])
+    return "\n".join(out), points
 
 
 def _chart(doc: dict) -> str:
-    """SVG só com o que o Python escreve: 7 dias observados e 72 h à frente."""
-    hours = doc.get("horas") or []
-    observed = doc.get("observado") or []
-    if not hours and not observed:
+    """Dois SVG escritos aqui (celular e PC) e os pontos da dica, lidos pelo script da página."""
+    series = _series(doc)
+    if not series["future"] and not series["obs"]:
         return ""
-    levels = [item["cm"] for item in observed]
-    levels += [item["p10"] for item in hours] + [item["p90"] for item in hours]
-    levels += [720.0, 800.0]
-    lo = min(levels) - 12
-    hi = max(levels) + 12
-    inner_w = WIDTH - LEFT - RIGHT
-    inner_h = HEIGHT - TOP - BOTTOM
-    x0, x1 = -168.0, 72.0
-
-    def x(hour: float) -> float:
-        return LEFT + inner_w * (hour - x0) / (x1 - x0)
-
-    def y(level: float) -> float:
-        return TOP + inner_h * (hi - level) / (hi - lo)
-
-    issued = pd.Timestamp(doc["emitido_em"])
-    obs = []
-    for item in observed:
-        hour = (pd.Timestamp(item["t"]) - issued) / pd.Timedelta(hours=1)
-        if -168 <= hour <= 1:
-            obs.append((hour, item["cm"]))
-    obs_line = " ".join(f"{x(hour):.1f},{y(level):.1f}" for hour, level in obs)
-    future = [item for item in hours if item["h"] >= 0]
-    band = ""
-    median = ""
-    dry = ""
-    if future:
-        band = " ".join(f"{x(item['h']):.1f},{y(item['p90']):.1f}" for item in future)
-        band += " " + " ".join(f"{x(item['h']):.1f},{y(item['p10']):.1f}" for item in reversed(future))
-        median = " ".join(f"{x(item['h']):.1f},{y(item['p50']):.1f}" for item in future)
-        dry_pts = [item for item in future if item.get("sem_chuva")]
-        dry = " ".join(f"{x(item['h']):.1f},{y(item['sem_chuva']['p50']):.1f}" for item in dry_pts)
-    guides = []
-    for level, color in ((800, "#9b1c1c"), (720, "#9a6b12")):
-        guides.append(
-            f'<line x1="{LEFT}" y1="{y(level):.1f}" x2="{WIDTH - RIGHT}" y2="{y(level):.1f}" '
-            f'stroke="{color}" stroke-dasharray="3 3" stroke-width="1"/>'
-            f'<text x="{LEFT}" y="{y(level) - 2:.1f}" font-size="10" fill="{color}">{level}</text>'
-        )
-    labels = []
-    for hour, text in ((-168, "7 dias"), (-72, "3 d"), (0, "agora"), (24, "+24"), (48, "+48"), (72, "+72")):
-        labels.append(f'<text x="{x(hour):.1f}" y="{HEIGHT - 4}" text-anchor="middle" font-size="10" fill="#444">{text}</text>')
-    parts = [f'<svg viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="Cota dos últimos 7 dias e das próximas 72 horas">']
-    if band:
-        parts.append(f'<polygon fill="#d6e4f5" points="{band}"/>')
-    if obs_line:
-        parts.append(f'<polyline fill="none" stroke="#5c6b7a" stroke-width="1.5" points="{obs_line}"/>')
-    if median:
-        parts.append(f'<polyline fill="none" stroke="#1d4e89" stroke-width="2" points="{median}"/>')
-    if dry:
-        parts.append(f'<polyline fill="none" stroke="#9a6b12" stroke-width="1.5" stroke-dasharray="5 3" points="{dry}"/>')
-    parts.extend(guides)
-    parts.extend(labels)
-    parts.append("</svg>")
-    legend = "Cinza: cota observada. Azul: mediana e faixa P10–P90."
-    if dry:
-        legend += " Tracejado, de 48 a 72 h: sem chuva. Cheio: com a chuva prevista."
+    blocks, data = [], {}
+    for name, lay in LAYOUTS.items():
+        svg, points = _svg(doc, series, name, lay)
+        data[name] = points
+        blocks.append(f'<div class="grafico-caixa {name}">\n{svg}\n<div class="dica" hidden></div>\n</div>')
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    legend = ("Linha cinza: cota observada. Azul: mediana prevista e faixa P10–P90. "
+              "Fundo vermelho: acima de 800 cm, paralisação. Toque ou passe o mouse para ver os valores.")
+    if series["dry"]:
+        legend += " Tracejado: sem chuva, saindo da linha principal em 36 h."
     elif doc.get("reserva"):
         legend += " " + doc["reserva"] + "."
-    return "\n".join(parts) + f'\n<p class="legend">{html.escape(legend)}</p>'
+    return ("\n".join(blocks) + f'\n<script type="application/json" id="dados-grafico">{payload}</script>'
+            + f'\n<p class="legend">{html.escape(legend)}</p>')
 
 
 def _row(label: str, item: dict) -> str:
@@ -213,7 +373,13 @@ h2 {{ font-size: 1.05rem; margin: 1rem 0 0.3rem; }}
 .provavel {{ color: #1b7f3a; }}
 .incerta {{ color: #8a5a00; }}
 .improvavel {{ color: #9b1c1c; }}
-svg {{ width: 100%; height: auto; display: block; }}
+svg {{ width: 100%; height: auto; display: block; font-family: inherit; }}
+.grafico-caixa {{ position: relative; margin: 0.6rem 0 0.2rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }}
+.grafico-caixa.largo {{ display: none; }}
+@media (min-width: 560px) {{ .grafico-caixa.estreito {{ display: none; }} .grafico-caixa.largo {{ display: block; }} }}
+.dica {{ position: absolute; top: 0.4rem; background: rgba(255,255,255,0.96); border: 1px solid #9aa5b1; border-radius: 6px;
+  padding: 0.35rem 0.5rem; font-size: 0.85rem; line-height: 1.3; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.15); max-width: 62%; }}
+.dica b {{ display: block; }}
 .legend, .meta, .skill {{ color: #333; font-size: 0.95rem; }}
 table {{ width: 100%; border-collapse: collapse; font-size: 0.95rem; }}
 th, td {{ text-align: right; padding: 0.35rem 0.3rem; border-bottom: 1px solid #ddd; }}
@@ -259,6 +425,51 @@ a {{ color: #1d4e89; }}
   var texto = (Math.round(horas * 10) / 10).toFixed(1).replace(".", ",");
   el.textContent = el.textContent + " Há " + texto + " h, contadas ao abrir a página.";
   if (horas > 3) aviso.hidden = false;
+}})();
+(function () {{
+  var fonte = document.getElementById("dados-grafico");
+  if (!fonte) return;
+  var dados = JSON.parse(fonte.textContent);
+  document.querySelectorAll("svg.grafico").forEach(function (svg) {{
+    var pontos = dados[svg.getAttribute("data-layout")] || [];
+    var caixa = svg.parentNode, dica = caixa.querySelector(".dica");
+    var cursor = svg.querySelector(".cursor"), ponto = svg.querySelector(".cursor-ponto");
+    var largura = svg.viewBox.baseVal.width;
+    var t0 = +svg.dataset.t0, t1 = +svg.dataset.t1, x0 = +svg.dataset.x0, x1 = +svg.dataset.x1;
+    var agora = Date.now();
+    if (agora > t0 && agora < t1) {{
+      var xa = (x0 + (x1 - x0) * (agora - t0) / (t1 - t0)).toFixed(1);
+      svg.querySelectorAll(".agora").forEach(function (l) {{ l.setAttribute("x1", xa); l.setAttribute("x2", xa); }});
+      svg.querySelectorAll(".agora-rotulo").forEach(function (t) {{ t.setAttribute("x", xa); }});
+    }}
+    function mostra(ev) {{
+      if (!pontos.length) return;
+      var p = svg.createSVGPoint();
+      p.x = ev.clientX; p.y = ev.clientY;
+      var v = p.matrixTransform(svg.getScreenCTM().inverse());
+      var melhor = pontos[0];
+      pontos.forEach(function (q) {{ if (Math.abs(q[0] - v.x) < Math.abs(melhor[0] - v.x)) melhor = q; }});
+      cursor.setAttribute("x1", melhor[0]); cursor.setAttribute("x2", melhor[0]);
+      ponto.setAttribute("cx", melhor[0]); ponto.setAttribute("cy", melhor[1]);
+      cursor.style.display = ""; ponto.style.display = "";
+      dica.textContent = "";
+      melhor.slice(2).forEach(function (linha, i) {{
+        var el = document.createElement(i ? "span" : "b");
+        el.textContent = linha;
+        dica.appendChild(el);
+        if (i) dica.appendChild(document.createElement("br"));
+      }});
+      dica.hidden = false;
+      var frac = melhor[0] / largura;
+      if (frac > 0.5) {{ dica.style.left = ""; dica.style.right = (100 - frac * 100 + 2) + "%"; }}
+      else {{ dica.style.right = ""; dica.style.left = (frac * 100 + 2) + "%"; }}
+    }}
+    function esconde() {{ dica.hidden = true; cursor.style.display = "none"; ponto.style.display = "none"; }}
+    svg.addEventListener("pointermove", mostra);
+    svg.addEventListener("pointerdown", mostra);
+    svg.addEventListener("pointerleave", function (ev) {{ if (ev.pointerType === "mouse") esconde(); }});
+    document.addEventListener("pointerdown", function (ev) {{ if (!svg.contains(ev.target)) esconde(); }});
+  }});
 }})();
 </script>
 </body>

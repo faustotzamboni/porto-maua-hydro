@@ -4,8 +4,9 @@
 funções da tabela de features e grava o JSON, o painel e a verificação.
 
 De 0 a 36 h a linha é o M1. De 48 a 72 h há duas: "com a chuva prevista" (M1+ECMWF) e
-"sem chuva" (o mesmo modelo com acumulado previsto 0). Entre 36 e 48 h a linha principal
-interpola os quantis, para não saltar na troca. Hora cheia que não é um dos prazos
+"sem chuva" (o mesmo modelo com acumulado previsto 0). Entre 36 e 48 h as duas linhas
+misturam linearmente os quantis do M1 em 36 h com os do prazo de 48 h, para não saltar
+na troca: a linha "sem chuva" sai da principal em 36 h. Hora cheia que não é um dos prazos
 treinados (1, 3, 6, 12, 18, 24, 36, 48, 60, 72) também é interpolada. A probabilidade
 sai dos quantis interpolados, não de uma interpolação da probabilidade.
 """
@@ -158,6 +159,7 @@ def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: s
     dry = {}
     if family is None:
         dry = {lead: model.predict_quantiles(bundle, rows[lead], h0, trend, lead, "sem_chuva") for lead in RAIN_LEADS}
+        dry[36] = main[36]
     hours = []
     for hour in range(0, config.MAX_LEAD + 1):
         q = _interp(main, hour)
@@ -172,7 +174,7 @@ def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: s
         else:
             name = "com_chuva"
         item = {"h": hour, "linha": name, **_pack(hour, q, h0), "sem_chuva": None}
-        if hour >= 48 and dry:
+        if hour > 36 and dry:
             item["sem_chuva"] = _pack(hour, _interp(dry, hour), h0)
         hours.append(item)
     return hours, rain_ok and family is None, reserva_nome(sample, rain_ok and family is None)
