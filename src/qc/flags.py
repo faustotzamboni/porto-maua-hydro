@@ -33,7 +33,8 @@ def flat_runs(values: pd.Series, index: pd.DatetimeIndex, min_hours: float) -> p
         return pd.Series(False, index=values.index)
     run_id = (valid != valid.shift()).cumsum()
     times = pd.Series(index[values.notna().to_numpy()], index=valid.index)
-    span = times.groupby(run_id).transform(lambda t: (t.max() - t.min()).total_seconds() / 3600)
+    runs = times.groupby(run_id)
+    span = (runs.transform("max") - runs.transform("min")).dt.total_seconds() / 3600
     flagged = pd.Series(False, index=values.index)
     flagged.loc[valid.index] = span.to_numpy() > min_hours
     return flagged
