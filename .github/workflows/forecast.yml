@@ -7,10 +7,21 @@ name: Previsão da balsa
 # (AGENTS.md, "Custo zero", decisão do usuário em 09/12/2026). Minuto quebrado porque o
 # GitHub atrasa e descarta disparos agendados: com "20 */3 * * *", nenhuma execução
 # rodou entre 00:27 e 11:25 UTC de 09/12/2026.
+#
+# Desde 09/12/2026 o disparo principal é externo: o cron-job.org chama a API
+# workflow_dispatch aos 23 min de cada hora, com um token fine-grained só de Actions.
+# O cron do GitHub fica de reserva. O job "guarda" evita a rodada dupla: se outra
+# execução deste workflow, criada há menos de 30 min, terminou o job "forecast" com
+# sucesso, esta sai sem fazer nada.
 on:
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Rodar mesmo se outra execução terminou há menos de 30 min"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -23,7 +34,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  guarda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      rodar: ${{ steps.check.outputs.rodar }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCAR: ${{ inputs.forcar }}
+          WORKFLOW: forecast.yml
+          JOB: forecast
+        run: |
+          if [ "$FORCAR" = "true" ]; then echo "rodar=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          desde=$(date -u -d '30 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          ids=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs" \
+                  -f status=success -f created=">=$desde" -f per_page=20 \
+                  --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id" || true)
+          for id in $ids; do
+            c=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq ".jobs[] | select(.name == \"$JOB\") | .conclusion" || true)
+            if [ "$c" = "success" ]; then
+              echo "::notice::a execução $id já rodou há menos de 30 min; esta sai sem fazer nada"
+              echo "rodar=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "rodar=true" >> "$GITHUB_OUTPUT"
+
   forecast:
+    needs: guarda
+    if: needs.guarda.outputs.rodar == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment:
