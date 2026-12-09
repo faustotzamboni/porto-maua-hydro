@@ -10,6 +10,11 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 - O job `arquivo` só roda quando a trava da previsão deixa a execução seguir. Um segundo disparo da previsão, pulado pela trava de 30 min, não abre outro arquivamento.
 - O cron do GitHub dos dois workflows continua de reserva. A trava de 30 min do `archive_live.yml` continua: se a previsão já arquivou, o cron das :40 sai sem fazer nada.
 - O `GITHUB_TOKEN` abre `workflow_dispatch`. Os outros eventos disparados por ele não abrem workflow.
+- Confirmado no `gh run list` (commit `6e32da6`):
+  - 21:00:07 UTC, previsão `48404059566` (`workflow_dispatch`, sucesso). O job `arquivo` registrou "arquivamento disparado na hora 21 UTC".
+  - 21:00:24 UTC, arquivamento `48404118219` (`workflow_dispatch`, sucesso), aberto por essa previsão.
+  - 22:00:08 UTC, previsão `48415376225` (sucesso). Hora 22 está fora da grade: "hora 22 UTC fora da grade do arquivamento", e não houve arquivamento depois dela.
+- O cron do GitHub do arquivamento também rodou, às 21:42 (`48412067957`, `schedule`, sucesso). 21:00 e 21:42 ficam a 42 min, fora da trava de 30 min, então os dois trabalharam. O cron-job.org está na hora cheia, não aos 23 min. Decidi subir a trava do arquivamento para 50 min, para o cron das :40 servir de reserva e sair sem fazer nada quando a previsão daquela hora já arquivou. A trava da previsão continua em 30 min.
 
 ## 09/12/2026 (noite): disparador externo (cron-job.org)
 

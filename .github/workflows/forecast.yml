@@ -16,7 +16,7 @@ name: Previsão da balsa
 #
 # O cron-job.org só dispara este workflow. Nas horas 0, 1, 3, 6, 9, 12, 15, 18, 21
 # e 23 UTC, o job "arquivo" dispara o archive_live.yml com o GITHUB_TOKEN. O cron
-# do arquivamento no GitHub continua de reserva, e a trava de 30 min dele evita a
+# do arquivamento no GitHub continua de reserva, e a trava de 50 min dele evita a
 # rodada dupla. O GITHUB_TOKEN pode abrir workflow_dispatch; os outros eventos não.
 on:
   schedule:

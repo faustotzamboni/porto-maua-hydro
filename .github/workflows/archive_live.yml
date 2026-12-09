@@ -13,8 +13,11 @@ name: Arquivar previsões ao vivo
 # Desde 09/12/2026 o cron-job.org só dispara a previsão. O forecast.yml abre este
 # workflow (workflow_dispatch) nas horas 0, 1, 3, 6, 9, 12, 15, 18, 21 e 23 UTC.
 # O cron do GitHub fica de reserva, nos mesmos horários de antes. O job "guarda"
-# evita a rodada dupla: se outra execução, criada há menos de 30 min, terminou o
-# job "archive" com sucesso, esta sai sem fazer nada.
+# evita a rodada dupla: se outra execução, criada há menos de 50 min, terminou o
+# job "archive" com sucesso, esta sai sem fazer nada. São 50, e não 30: o
+# cron-job.org dispara a previsão na hora cheia e o cron do GitHub é aos 40 min.
+# Em 09/12, o arquivamento das 21:00 (aberto pela previsão) e o das 21:42 (cron)
+# rodaram os dois, porque 42 min passa de 30.
 on:
   schedule:
     - cron: "40 */3 * * *"
@@ -22,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       forcar:
-        description: "Rodar mesmo se outra execução terminou há menos de 30 min"
+        description: "Rodar mesmo se outra execução terminou há menos de 50 min"
         type: boolean
         default: false
 
@@ -49,14 +52,14 @@ jobs:
           JOB: archive
         run: |
           if [ "$FORCAR" = "true" ]; then echo "rodar=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          desde=$(date -u -d '30 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          desde=$(date -u -d '50 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
           ids=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs" \
                   -f status=success -f created=">=$desde" -f per_page=20 \
                   --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id" || true)
           for id in $ids; do
             c=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq ".jobs[] | select(.name == \"$JOB\") | .conclusion" || true)
             if [ "$c" = "success" ]; then
-              echo "::notice::a execução $id já rodou há menos de 30 min; esta sai sem fazer nada"
+              echo "::notice::a execução $id já rodou há menos de 50 min; esta sai sem fazer nada"
               echo "rodar=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
