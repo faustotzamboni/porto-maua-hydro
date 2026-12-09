@@ -28,9 +28,21 @@ Nenhum arquivo de `src/models`, `src/backtest` ou `src/features` mudou, e nenhum
 - O passo "Previsão" levou 15 min 48 s em `48291237428`. Medição local por etapa (`scratch/painel/profile_refresh.py`, 09/12 de manhã): QC completo das 5 estações 491 s, QC causal 445 s, ONS 91 s, download de 210 pluviômetros 216 s, chuva por zona 60 s. A previsão em si leva 2 s.
 - **Gargalo:** `flags.flat_runs` chamava uma `lambda` por trecho de valor repetido, 40 s por chamada numa estação (74100000, `scratch/painel/time_flags.py`). São 2 chamadas por estação no QC completo e 2 no causal, que refaz o nativo, mais 4 no ONS. Troquei por `transform("max") - transform("min")`. Ficou: QC completo 13 s, causal 11 s e ONS 5 s. As 19 saídas (nativo, horário e causal das 5 estações, mais 4 usinas) ficaram idênticas, com `assert_frame_equal(check_exact=True)` (`scratch/painel/compare_qc.py`). Um teste novo compara as duas versões em dados sintéticos.
 - **Cache:** `actions/cache` de `data/processed/features/`, a chuva por zona (cerca de 15 MB). A chave é o hash do bruto Open-Meteo e da bacia. Sem o cache, o ERA5, o ERA5-Land e o GFS eram refeitos do bruto em toda rodada (cerca de 21 s locais).
-- Pluviômetros em 3 threads. O intervalo mínimo por host passou a valer entre threads (`src/ingest/http.py`, com trava), e a ANA segue com no máximo 1 pedido por segundo. Em 09/12 à tarde, a latência da ANA variou de 3 a 18 s por pedido: 6 pedidos levaram 54 s em sequência e 6 s com 3 threads (`scratch/painel/ana_latency.py`).
+- Pluviômetros em 6 threads. O intervalo mínimo por host passou a valer entre threads (`src/ingest/http.py`, com trava), e a ANA segue com no máximo 1 pedido por segundo. Em 09/12 à tarde, a latência da ANA variou de 3 a 18 s por pedido: 6 pedidos levaram 54 s em sequência e 6 s com 3 threads (`scratch/painel/ana_latency.py`).
 - Rodada local completa depois da mudança: 723 s, quase tudo rede (ANA e ONS 175 s, pluviômetros 491 s, com a ANA lenta) e 31 s de QC. O log da rodada agora tem o tempo de cada etapa.
+- **No Actions** (`gh run view`):
+
+  | execução | job inteiro | passo Previsão | ANA e ONS | pluviômetros | QC | cache da chuva |
+  |---|---|---|---|---|---|---|
+  | `48291237428` (antes) | 16 min 24 s | 15 min 48 s | — | — | — | não havia |
+  | `48324355450` (3 threads) | 8 min 38 s | 8 min 0 s | 54 s | 393 s | 12 s | não achado (primeira) |
+  | `48326314698` (6 threads) | 6 min 43 s | 5 min 58 s | 7 s | 324 s | 15 s | restaurado |
+
+  Nas duas, o Pages foi na primeira tentativa, e o pacote estava visível na API em 0 s. O que sobra é a latência da ANA (cerca de 9 s por pedido na última). Página no ar com o gráfico novo e a emissão das 14:00 UTC.
+- A emissão das 11:00 UTC no Actions saiu com "reserva sem ONS". A das 14:00 UTC saiu sem reserva. Fica para acompanhar se o ONS falta em alguma hora fixa.
 - Os arquivos brutos baixados nas rodadas locais de hoje ficaram fora do commit. A rodada do Actions os baixa de novo.
+
+**Próximo passo:** acompanhar no `gh run list` se o cron de hora em hora (aos 23 min) dispara de fato. Depois, Fase 6 (régua da balsa, nota técnica, Telegram).
 
 ## 09/12/2026: o painel passa a acompanhar a previsão
 
