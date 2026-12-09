@@ -21,7 +21,7 @@ from src.ingest.http import FetchError, fetch
 from src.qc import causal, gauges, process
 
 CODES = [table.STATIONS[name] for name in ("pm", "au", "ita", "irai", "chapeco")]
-GAUGE_WORKERS = 3
+GAUGE_WORKERS = 6
 
 
 def _drop_partial(path) -> None:
