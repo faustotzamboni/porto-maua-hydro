@@ -8,14 +8,18 @@
 body { font: 16px/1.4 system-ui, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
 main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 h1 { font-size: 1.15rem; margin: 0 0 0.4rem; }
+h2 { font-size: 1.05rem; margin: 1rem 0 0.3rem; }
 .banner { background: #1d4e89; color: #fff; padding: 0.7rem; border-radius: 8px; font-weight: 700; }
 .cota { font-size: 2.4rem; font-weight: 700; margin: 0.2rem 0; }
 .alert { background: #9b1c1c; color: #fff; padding: 0.8rem; border-radius: 8px; font-weight: 700; }
-.chance { font-size: 1.05rem; }
-svg { width: 100%; height: auto; }
+.travessia { font-size: 1.25rem; font-weight: 700; margin: 0.4rem 0; }
+.provavel { color: #1b7f3a; }
+.incerta { color: #8a5a00; }
+.improvavel { color: #9b1c1c; }
+svg { width: 100%; height: auto; display: block; }
 .legend, .meta, .skill { color: #333; font-size: 0.95rem; }
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-th, td { text-align: right; padding: 0.25rem 0.3rem; border-bottom: 1px solid #ddd; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: right; padding: 0.35rem 0.3rem; border-bottom: 1px solid #ddd; }
 th:first-child, td:first-child { text-align: left; }
 ul { padding-left: 1.1rem; }
 a { color: #1d4e89; }
@@ -25,16 +29,60 @@ a { color: #1d4e89; }
 <main>
 <p class="banner">Experimental, não oficial. Ferramenta complementar; a referência oficial é o SGB e a Defesa Civil.</p>
 <h1>Balsa Porto Mauá–Alba Posse</h1>
-<p class="alert" role="alert">Dados atrasados. Sem veredito. A última leitura usada tem 6.0 h.</p>
-<p class="cota">349 cm</p>
-<p class="meta">Leitura de 08/12 12:00 (horário de Brasília).
-Atualização da previsão: 08/12 18:00.</p>
+<p class="travessia provavel">Travessia provável nas próximas 24 h</p>
+<p id="aviso-atraso" class="alert" role="alert" hidden>Dados atrasados. A previsão abaixo continua visível.</p>
+<p class="cota">323 cm</p>
+<p id="idade" class="meta" data-lido="2026-12-08T23:30:00Z">Leitura de 08/12 20:30, fonte ClimaRS (SEMA).</p>
+<p class="meta">Previsão emitida às 08/12 21:00 (horário de Brasília).</p>
+<p class="meta">Conferência da mesma régua 74720000: ClimaRS 323 cm às 08/12 20:30; ANA 323 cm às 08/12 20:00. Diferença +0 cm.</p>
 
-<p class="meta">Chuva observada nos postos só até 07/12 00:00. Nas horas seguintes o modelo usa a mediana do treino.</p>
+<p class="meta">A cota da ANA que o modelo usa só entra com 2 h de margem. Na rodada anterior o arquivo já gravado parecia novo e não era baixado de novo, então a régua ficava horas atrás do ClimaRS, que é a mesma estação pela SEMA.</p>
+<svg viewBox="0 0 360 230" role="img" aria-label="Cota dos últimos 7 dias e das próximas 72 horas">
+<polygon fill="#d6e4f5" points="256.6,189.1 257.9,188.6 259.2,187.4 260.6,186.2 261.9,184.3 263.2,182.3 264.6,180.4 265.9,179.3 267.2,178.3 268.5,177.3 269.9,176.2 271.2,175.2 272.5,174.2 273.8,174.6 275.1,175.1 276.5,175.6 277.8,176.1 279.1,176.6 280.4,177.0 281.8,177.8 283.1,178.5 284.4,179.2 285.8,179.9 287.1,180.6 288.4,181.3 289.7,181.2 291.1,181.1 292.4,181.0 293.7,180.9 295.0,180.8 296.4,180.8 297.7,180.7 299.0,180.6 300.3,180.6 301.6,180.5 303.0,180.4 304.3,180.3 305.6,177.6 306.9,174.8 308.3,172.1 309.6,169.3 310.9,166.6 312.2,163.8 313.6,161.1 314.9,158.4 316.2,155.6 317.6,152.8 318.9,150.1 320.2,147.3 321.5,144.6 322.9,141.8 324.2,139.1 325.5,136.3 326.8,133.5 328.1,130.7 329.5,128.0 330.8,125.2 332.1,122.4 333.4,119.7 334.8,116.9 336.1,114.1 337.4,111.2 338.8,108.2 340.1,105.2 341.4,102.2 342.7,99.3 344.1,96.3 345.4,93.4 346.7,90.4 348.0,87.4 349.4,84.5 350.7,81.5 352.0,78.5 352.0,190.9 350.7,191.1 349.4,191.3 348.0,191.6 346.7,191.9 345.4,192.1 344.1,192.3 342.7,192.6 341.4,192.8 340.1,193.1 338.8,193.3 337.4,193.6 336.1,193.8 334.8,194.5 333.4,195.1 332.1,195.7 330.8,196.4 329.5,197.0 328.1,197.7 326.8,198.3 325.5,198.9 324.2,199.6 322.9,200.2 321.5,200.8 320.2,201.5 318.9,201.7 317.6,201.8 316.2,202.0 314.9,202.2 313.6,202.3 312.2,202.5 310.9,202.7 309.6,202.9 308.3,203.0 306.9,203.2 305.6,203.4 304.3,203.6 303.0,202.9 301.6,202.2 300.3,201.5 299.0,200.9 297.7,200.2 296.4,199.5 295.0,198.8 293.7,198.1 292.4,197.5 291.1,196.8 289.7,196.1 288.4,195.4 287.1,194.1 285.8,192.7 284.4,191.3 283.1,189.9 281.8,188.6 280.4,187.2 279.1,186.7 277.8,186.2 276.5,185.8 275.1,185.3 273.8,184.8 272.5,184.3 271.2,185.1 269.9,185.8 268.5,186.5 267.2,187.3 265.9,188.0 264.6,188.7 263.2,189.6 261.9,190.5 260.6,191.4 259.2,191.2 257.9,191.1 256.6,189.1"/>
+<polyline fill="none" stroke="#5c6b7a" stroke-width="1.5" points="34.0,146.5 35.3,146.5 36.6,146.5 38.0,146.1 39.3,146.5 40.6,146.9 42.0,147.2 43.3,148.0 44.6,148.7 45.9,149.4 47.2,150.5 48.6,151.6 49.9,152.7 51.2,153.8 52.5,155.3 53.9,156.0 55.2,156.8 56.5,157.1 57.9,157.5 59.2,157.1 60.5,156.8 61.8,156.4 63.1,155.7 64.5,154.9 65.8,154.2 68.5,153.5 69.8,153.1 71.1,153.1 72.4,153.1 73.8,153.1 75.1,153.5 76.4,153.8 77.7,154.6 79.0,155.7 80.4,156.8 81.7,157.9 83.0,159.0 84.3,160.4 85.7,161.5 87.0,162.3 88.3,163.0 89.7,163.4 91.0,163.4 92.3,163.0 93.6,162.6 95.0,161.5 96.3,160.4 97.6,159.3 98.9,158.6 100.2,157.9 101.6,157.1 102.9,156.4 104.2,156.0 105.5,156.0 106.9,156.0 108.2,156.4 109.5,156.8 110.8,157.5 112.2,158.6 113.5,159.7 114.8,160.4 116.2,161.9 117.5,163.0 118.8,164.5 120.1,165.9 121.5,167.0 122.8,168.2 124.1,169.3 125.4,169.6 126.8,170.0 128.1,169.6 129.4,168.9 130.7,168.2 132.1,167.0 133.4,165.6 134.7,164.5 136.0,163.0 137.3,161.9 138.7,160.8 140.0,160.1 141.3,159.3 142.7,159.0 144.0,159.0 145.3,159.0 146.6,159.3 147.9,160.1 149.3,160.4 150.6,160.8 151.9,161.5 153.2,161.5 154.6,161.9 155.9,161.9 157.2,161.5 158.6,160.8 159.9,160.1 161.2,159.3 162.5,158.6 163.8,157.9 165.2,157.5 166.5,157.1 167.8,157.1 169.2,157.5 170.5,157.9 171.8,158.6 173.1,159.3 174.4,160.1 175.8,161.2 177.1,161.9 178.4,163.0 179.8,163.7 181.1,164.5 182.4,165.2 183.7,165.6 185.1,166.3 186.4,166.3 187.7,166.3 189.0,165.9 190.3,165.9 191.7,165.6 193.0,165.2 194.3,164.5 195.7,164.5 197.0,163.7 198.3,163.7 199.6,163.4 200.9,163.0 202.3,163.0 203.6,162.6 204.9,162.6 206.2,162.6 207.6,162.6 208.9,162.3 210.2,162.3 211.6,162.6 212.9,162.6 214.2,163.0 215.5,163.0 216.8,163.4 218.2,163.7 219.5,164.1 220.8,164.5 222.2,165.2 223.5,165.6 224.8,165.9 226.1,166.3 227.4,167.0 228.8,167.4 230.1,168.2 231.4,168.9 232.8,169.6 234.1,170.4 235.4,171.5 236.7,172.6 238.1,173.3 239.4,174.4 240.7,175.9 242.0,177.0 243.3,178.4 244.7,179.9 246.0,181.4 247.3,182.8 248.7,184.3 250.0,185.8 251.3,186.9 252.6,188.0 253.9,189.1 255.3,189.4 255.9,189.4"/>
+<polyline fill="none" stroke="#1d4e89" stroke-width="2" points="256.6,189.1 257.9,189.5 259.2,188.7 260.6,187.9 261.9,186.3 263.2,184.6 264.6,183.0 265.9,182.0 267.2,181.0 268.5,180.0 269.9,178.9 271.2,177.9 272.5,177.0 273.8,177.5 275.1,178.2 276.5,178.8 277.8,179.4 279.1,180.0 280.4,180.6 281.8,181.8 283.1,182.9 284.4,184.1 285.8,185.2 287.1,186.4 288.4,187.6 289.7,188.0 291.1,188.3 292.4,188.7 293.7,189.1 295.0,189.5 296.4,189.8 297.7,190.2 299.0,190.6 300.3,191.0 301.6,191.4 303.0,191.7 304.3,192.1 305.6,191.2 306.9,190.4 308.3,189.5 309.6,188.6 310.9,187.7 312.2,186.8 313.6,185.9 314.9,185.1 316.2,184.2 317.6,183.3 318.9,182.4 320.2,181.5 321.5,179.9 322.9,178.3 324.2,176.7 325.5,175.0 326.8,173.4 328.1,171.8 329.5,170.2 330.8,168.6 332.1,166.9 333.4,165.3 334.8,163.7 336.1,162.1 337.4,160.2 338.8,158.4 340.1,156.5 341.4,154.6 342.7,152.8 344.1,150.9 345.4,149.1 346.7,147.3 348.0,145.4 349.4,143.6 350.7,141.7 352.0,139.9"/>
+<polyline fill="none" stroke="#9a6b12" stroke-width="1.5" stroke-dasharray="5 3" points="320.2,200.2 321.5,200.3 322.9,200.4 324.2,200.4 325.5,200.5 326.8,200.6 328.1,200.6 329.5,200.7 330.8,200.8 332.1,200.8 333.4,200.9 334.8,201.0 336.1,201.0 337.4,201.5 338.8,201.9 340.1,202.3 341.4,202.8 342.7,203.2 344.1,203.6 345.4,204.1 346.7,204.5 348.0,205.0 349.4,205.4 350.7,205.8 352.0,206.2"/>
+<line x1="34" y1="14.4" x2="352" y2="14.4" stroke="#9b1c1c" stroke-dasharray="3 3" stroke-width="1"/><text x="34" y="12.4" font-size="10" fill="#9b1c1c">800</text>
+<line x1="34" y1="43.8" x2="352" y2="43.8" stroke="#9a6b12" stroke-dasharray="3 3" stroke-width="1"/><text x="34" y="41.8" font-size="10" fill="#9a6b12">720</text>
+<text x="34.0" y="226" text-anchor="middle" font-size="10" fill="#444">7 dias</text>
+<text x="161.2" y="226" text-anchor="middle" font-size="10" fill="#444">3 d</text>
+<text x="256.6" y="226" text-anchor="middle" font-size="10" fill="#444">agora</text>
+<text x="288.4" y="226" text-anchor="middle" font-size="10" fill="#444">+24</text>
+<text x="320.2" y="226" text-anchor="middle" font-size="10" fill="#444">+48</text>
+<text x="352.0" y="226" text-anchor="middle" font-size="10" fill="#444">+72</text>
+</svg>
+<p class="legend">Cinza: cota observada. Azul: mediana e faixa P10–P90. Tracejado, de 48 a 72 h: sem chuva. Cheio: com a chuva prevista.</p>
+<table><thead><tr><th>Hora</th><th>Mediana</th><th>P10–P90</th><th>P(≥ 800)</th></tr></thead><tbody><tr><td>+6 h</td><td>341</td><td>325–348</td><td>abaixo de 1%</td></tr>
+<tr><td>+12 h</td><td>357</td><td>337–365</td><td>abaixo de 1%</td></tr>
+<tr><td>+24 h</td><td>328</td><td>307–345</td><td>abaixo de 1%</td></tr>
+<tr><td>+48 h</td><td>344</td><td>290–438</td><td>abaixo de 1%</td></tr>
+<tr><td>+48 h sem chuva</td><td>294</td><td>264–333</td><td>abaixo de 1%</td></tr>
+<tr><td>+72 h</td><td>458</td><td>319–625</td><td>1%</td></tr>
+<tr><td>+72 h sem chuva</td><td>277</td><td>249–333</td><td>abaixo de 1%</td></tr></tbody></table>
 <p class="skill">No teste de dez/2025 a dez/2026, o erro típico em 24 h na faixa de decisão foi 43 cm, contra 153 cm se a cota ficasse igual. De 36 a 72 h a faixa cobre menos que o alvo.</p>
+<h2>Alertas da Defesa Civil</h2>
+<p class="meta">Nenhum alerta oficial ativo da Defesa Civil para Porto Mauá.</p>
 <h2>Limitações</h2>
 <ul><li>Pico de cheia tende a sair alto.</li><li>Subida repentina por chuva forte pode chegar sem aviso.</li></ul>
-<p><a href="verificacao.html">Verificação das previsões já emitidas</a></p>
+<h2>Fontes</h2>
+<ul>
+<li><a href="https://clima.rs.gov.br">ClimaRS</a>, portal oficial do RS</li>
+<li><a href="https://sace.sgb.gov.br/uruguai/">SGB SACE Uruguai</a></li>
+<li>Alertas por SMS da Defesa Civil: envie o CEP para 40199</li>
+<li><a href="verificacao.html">Verificação das previsões já emitidas</a></li>
+</ul>
 </main>
+<script>
+(function () {
+  var el = document.getElementById("idade");
+  var aviso = document.getElementById("aviso-atraso");
+  var iso = el.getAttribute("data-lido");
+  if (!iso) return;
+  var horas = (Date.now() - new Date(iso).getTime()) / 3600000;
+  var texto = (Math.round(horas * 10) / 10).toFixed(1).replace(".", ",");
+  el.textContent = el.textContent + " Há " + texto + " h, contadas ao abrir a página.";
+  if (horas > 3) aviso.hidden = false;
+})();
+</script>
 </body>
 </html>
