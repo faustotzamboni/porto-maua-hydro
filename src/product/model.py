@@ -147,8 +147,8 @@ def predict_quantiles(bundle: Bundle, row: pd.Series, h0: float, trend: str, lea
     delta = _delta(bundle.fitted[key], row)
     q = calibration.sort_quantiles((float(h0) + delta).reshape(1, -1))
     code = TREND_CODE[trend]
-    group = calibration.groups(np.array([h0], float), q[:, -1], np.array([code]))
-    return calibration.apply_offsets(q, group, bundle.conformal[(family, int(lead))])[0]
+    table = bundle.conformal[(family, int(lead))]
+    return calibration.apply_faixa_conhecida(q, np.array([float(h0)]), np.array([code]), table)[0]
 
 
 def exceedance(q: np.ndarray, threshold: float) -> float:

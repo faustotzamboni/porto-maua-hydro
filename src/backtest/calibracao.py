@@ -54,7 +54,6 @@ COVERAGE_OK = (77.0, 83.0)
 CRPS_SLACK = 0.02
 RELIABILITY_SLACK = 0.02
 FINE_OFFSET = 100
-KNOWN_OFFSET = 200
 
 
 def group_layers(kind: str, h0: np.ndarray, q: np.ndarray, trend: np.ndarray) -> list[np.ndarray]:
@@ -68,11 +67,8 @@ def group_layers(kind: str, h0: np.ndarray, q: np.ndarray, trend: np.ndarray) ->
         fine = FINE_OFFSET + np.digitize(level, FINE_BANDS) * 3 + np.asarray(trend, int)
         return [coarse, fine]
     if kind == "faixa_conhecida":
-        lo, hi = config.DECISION_BAND
         med = q[:, QUANTILES.index(0.5)]
-        inside = ((h0 >= lo) & (h0 <= hi)) | ((med >= lo) & (med <= hi))
-        known = np.where(inside, KNOWN_OFFSET + np.asarray(trend, int), -1)
-        return [coarse, known]
+        return [coarse, calibration.known_group_ids(h0, med, trend)]
     raise ValueError(kind)
 
 

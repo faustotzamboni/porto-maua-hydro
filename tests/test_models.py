@@ -48,6 +48,23 @@ def test_conformal_uses_group_when_large_enough():
     assert table[1][k90] == pytest.approx(50 * 1.2816, rel=0.15)
 
 
+def test_known_band_offsets_match_the_fold_layers_and_keep_the_median():
+    from src.backtest.calibracao import apply_layers, fit_layers, group_layers
+
+    rng = np.random.default_rng(4)
+    n = 2500
+    h0 = rng.uniform(200, 1200, size=n)
+    trend = rng.integers(0, 3, size=n)
+    q = calibration.sort_quantiles(h0[:, None] + rng.normal(0, 20, size=(n, len(TAUS))))
+    y = h0 + rng.normal(0, 30, size=n)
+    table = calibration.faixa_conhecida_offsets(q[:2000], y[:2000], h0[:2000], trend[:2000], TAUS)
+    got = calibration.apply_faixa_conhecida(q[2000:], h0[2000:], trend[2000:], table)
+    tables = fit_layers(q[:2000], y[:2000], group_layers("faixa_conhecida", h0[:2000], q[:2000], trend[:2000]))
+    expected = apply_layers(q[2000:], group_layers("faixa_conhecida", h0[2000:], q[2000:], trend[2000:]), tables)
+    assert got == pytest.approx(expected)
+    assert got[:, TAUS.index(0.5)] == pytest.approx(q[2000:, TAUS.index(0.5)])
+
+
 def test_dense_quantiles_and_exceedance_match_normal():
     q = (790 + 20 * ndtri(np.asarray(TAUS)))[None, :]
     dense = calibration.dense_quantiles(q, TAUS, (0.025, 0.3, 0.975))

@@ -69,6 +69,17 @@ def _station_ok(avail: dict[str, np.ndarray], has_au: bool, has_ita: bool) -> np
     return np.broadcast_to(np.asarray(ok), (len(avail["au"]),)).copy()
 
 
+def _dump_oof(family: str, lead: int, base, oof, h0, y_abs, trend) -> None:
+    """Previsões deixa-um-fold-de-fora, para a isotônica sem refazer o ajuste. Não entra no git."""
+    path = pm.ROOT / "data" / "processed" / "backtest" / "produto_oof"
+    path.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        path / f"{family}_{int(lead):02d}.npz",
+        index=base.index.asi8, oof=np.asarray(oof, np.float32),
+        h0=np.asarray(h0, np.float32), y_abs=np.asarray(y_abs, np.float32), trend=np.asarray(trend, np.int16),
+    )
+
+
 def fit_family(base, frame, y, w, h0, y_abs, trend, labels, names, tm, family: str, lead: int, n_jobs: int, log=print):
     spec = ld.SETS[{"ecmwf": "ecmwf", "sem_ons": "sem_ons"}.get(family, "base")]
     n = len(base)
@@ -116,9 +127,8 @@ def fit_family(base, frame, y, w, h0, y_abs, trend, labels, names, tm, family: s
     if int(cal.sum()) < calibration.MIN_GROUP_N:
         raise SystemExit(f"calibração com {int(cal.sum())} linhas em {family} {lead} h")
     qc = calibration.sort_quantiles(h0[cal, None] + oof[cal])
-    table_off = calibration.conformal_offsets(
-        qc, y_abs[cal], calibration.groups(h0[cal], qc[:, -1], trend[cal]), QUANTILES,
-    )
+    table_off = calibration.faixa_conhecida_offsets(qc, y_abs[cal], h0[cal], trend[cal], QUANTILES)
+    _dump_oof(family, lead, base, oof, h0, y_abs, trend)
     med = QUANTILES.index(0.5)
     band = (h0 >= config.DECISION_BAND[0]) & (h0 <= config.DECISION_BAND[1]) & cal
     sanity = None
@@ -172,10 +182,16 @@ def run(n_jobs: int = -1, rebuild: bool = False, log=print) -> pm.Bundle:
         "chuva_observada_ate_utc": pd.Timestamp(zones.index.max()).strftime("%Y-%m-%d %H:%M"),
         "desempenho_publicado": pm.PUBLISHED,
         "limitacoes": list(pm.LIMITACOES),
-        "nota": "O desempenho publicado é o do holdout. O MAE fora da amostra abaixo é só sanidade do ajuste, não o número do produto.",
+        "nota": (
+            "O desempenho publicado é o do holdout, com a calibração anterior. "
+            "As faixas deste artefato são a faixa_conhecida, adotada pela revisão de 10/12/2026; a prova final é ao vivo. "
+            "O MAE fora da amostra abaixo é só sanidade do ajuste, não o número do produto."
+        ),
         "sanidade_oof": detail,
         "sem_regra_de_cheia": True,
         "sem_isotonica": True,
+        "calibracao_faixas": "faixa_conhecida",
+        "prova_faixas": "ao vivo",
     }
     bundle = pm.Bundle(fitted, conformal, meta)
     pm.save(bundle)

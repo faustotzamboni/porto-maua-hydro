@@ -60,6 +60,24 @@ def test_rain_scenario_changes_only_the_forecast_rain_inputs():
         model.predict_quantiles(bundle, row, 600.0, "estavel", 24, "com_chuva")
 
 
+def test_predict_uses_the_known_band_offset_inside_600_to_1000():
+    columns = ("au_h", "ita_h")
+    coef = np.zeros((len(columns) + 1, len(config.QUANTILES)))
+    fitted = model.Fitted(
+        "base", 24, "au_ita", columns, np.zeros(len(columns)), np.ones(len(columns)), coef, np.zeros(len(columns)),
+    )
+    shift = np.array([-20.0, -20.0, -20.0, 0.0, 20.0, 20.0, 20.0])
+    table = {None: np.zeros(len(config.QUANTILES)), 201: shift}
+    bundle = model.Bundle({("base", 24, "au_ita"): fitted}, {("base", 24): table}, {})
+    row = pd.Series({"au_h": 100.0, "ita_h": 100.0})
+    inside = model.predict_quantiles(bundle, row, 700.0, "estavel", 24, "m1")
+    outside = model.predict_quantiles(bundle, row, 200.0, "estavel", 24, "m1")
+    assert inside[config.QUANTILES.index(0.10)] == pytest.approx(680.0)
+    assert inside[config.QUANTILES.index(0.90)] == pytest.approx(720.0)
+    assert inside[config.QUANTILES.index(0.50)] == pytest.approx(700.0)
+    assert outside == pytest.approx(np.full(len(config.QUANTILES), 200.0))
+
+
 def test_bundle_roundtrip(tmp_path):
     columns = ("au_h", "ita_h", "pm_h")
     coef = np.arange((len(columns) + 1) * len(config.QUANTILES), dtype=float).reshape(len(columns) + 1, len(config.QUANTILES))
@@ -93,5 +111,9 @@ def test_saved_production_model_is_the_frozen_procedure():
     assert ecmwf == set(model.RAIN_LEADS)
     assert base == set(config.LEADS)
     assert bundle.meta["sem_regra_de_cheia"] is True
+    assert bundle.meta["sem_isotonica"] is True
+    assert bundle.meta["calibracao_faixas"] == "faixa_conhecida"
+    assert bundle.meta["prova_faixas"] == "ao vivo"
+    assert any(g is not None and g >= 200 for table in bundle.conformal.values() for g in table)
     trained_until = pd.Timestamp(bundle.meta["treino_ultima_hora_utc"], tz="UTC")
     assert trained_until > config.HOLDOUT_START
