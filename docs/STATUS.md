@@ -4,6 +4,24 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 10/12/2026: Fase 4b, experimento nos folds. Nada entra na sombra
+
+`python -m src.backtest.fase4b` (89 s). Holdout não aberto. O M1 é o `m1__point` do cache da Fase 4. Faixa 600–1000 cm, agregado sem a cheia de mai/2024. Folga: 5% abaixo do M1 no agregado e em pelo menos 4 folds com 30 pares (`src/backtest/fase4b.py`). Relato: `reports/fase4b_resumo.md`.
+
+| prazo | persistência | M1 | curva → cota | água gerada (teto) | cota com barragens |
+|---|---:|---:|---:|---:|---:|
+| 24 h | 162 | 45 | 67 | 44 | 45 |
+| 48 h | 233 | 127 | 168 | 106 | 128 |
+| 72 h | 265 | 182 | 217 | 126 | 182 |
+
+O 45 cm do M1 em 24 h é este comando (n = 2906). O número publicado continua o do holdout, 43 cm (`reports/holdout.md`).
+
+- **Curva-chave.** 1.857 pares consistidos, 2018-12-01 a 2023-12-31. Q = 0,5078 (H − 49)^1,50. A vazão consistida já é curva: invertida, erra a cota em 0,04 cm na mediana. Prever a vazão e converter baixa o pico dos folds (+10 cm contra +52 do M1, 16 eventos, mediana em 24 h) e piora o MAE da faixa (67 × 45 cm em 24 h). Não passa. Não vence o M1 em prazo nenhum; vence a persistência.
+- **Água gerada**, chuva ERA5 × umidade ERA5-Land atrasada 6 dias, com atraso fixo por zona. Teto. Em 72 h o MAE é 126 cm, acima do corte de 90 cm. A chuva prevista real não foi testada. O teto passaria a folga em 48 h (106 × 127) e em 72 h (126 × 182), e não entra na sombra porque não é previsão.
+- **Barragens.** Nível, afluência e defluência de Foz do Chapecó, Itá, Machadinho, Barra Grande e Campos Novos. A cota não muda (45, 128 e 182 cm). A defluência prevista em 24 h não vence a última defluência repetida: 531 × 528 m³/s (n = 42.085). Em 72 h vence a repetição, 672 × 747 m³/s, sem ganho na cota.
+
+**Decisão:** nenhuma sombra. O painel e o modelo no ar não mudam. Próximo passo: revisão do Claude. Não seguir para a Fase 6 neste chat.
+
 ## 10/12/2026: a previsão não espera fonte lenta
 
 A execução `48444643542` (10/12/2026 01:00 UTC, `workflow_dispatch`) foi cancelada aos 25 min no passo Previsão. O log só tem a falha do lote 60 do ECMWF, às 01:15 UTC; os pluviômetros não terminaram. O normal é cerca de 7 min: a execução `48326314698` levou 6 min 43 s no job e 5 min 58 s no passo (ANA+ONS 7 s, pluviômetros 324 s, QC 15 s).
