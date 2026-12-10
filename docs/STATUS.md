@@ -4,6 +4,16 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 10/12/2026 (noite): revisão de literatura, sem mudar o modelo
+
+Pesquisa. Código e painel não mudaram. Relatório: `reports/revisao_literatura.md`.
+
+Pedidos de 10/12/2026, cerca de 21:40 UTC. Alba Posse (INA, id 63) fica a 0,8 km e não tem série prevista. El Soberbio (id 1038) fica a 58 km, a montante, com altura diária desde 1980; a amostra de 1–3/12 foi gravada cerca de 12 h depois da leitura. San Javier (id 65, 56 km a jusante) tem, no catálogo, previsão diária `uruguay_medio` até 22/12/2026 (42 valores); o pedido do valor voltou vazio. O GloFAS público não devolveu ponto nesse trecho; o mais próximo na tabela de Harrigan et al. (2023) é Porto Lucena, cerca de 40 km, vazão diária. A API do Google Flood Hub, sem chave, respondeu 403. Nos boletins do SGB de 09/11, 10/11 e 02/12/2026, a previsão de Porto Mauá é "#".
+
+Nada disso entra no M1. O teste mais barato, se a revisão pedir, é EMOS ou conformal atualizado dentro do ano, nos quantis que já estão fora da amostra. O holdout não se abre de novo.
+
+**Próximo passo:** revisão do Claude.
+
 ## 10/12/2026 (noite): faixa_conhecida no painel; isotônica não entra
 
 Revisão do Claude: adotar a `faixa_conhecida`. Ela não passou o 77–83% pré-registrado (48 h em 75,9% e 60 h em 75,3%, `python -m src.backtest.calibracao`). Fica mais perto de 80% que a atual em todos os prazos: desvio máximo de 4,7 pontos, contra 7,6. A confiabilidade de P(H ≥ 800) melhora, de 0,148 para 0,131 em 24 h e de 0,196 para 0,145 em 48 h. O CRPS na faixa piora no máximo 1,3%.
