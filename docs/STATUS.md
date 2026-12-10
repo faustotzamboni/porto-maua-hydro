@@ -4,6 +4,21 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 10/12/2026 (tarde): a sombra acumula no branch archive
+
+Cada emissão acrescenta uma linha em `data/archive/log/sombra.jsonl` no branch `archive`. Não grava por cima. O painel não lê esse arquivo.
+
+Sanidade (`python -m src.backtest.fase4b --sanidade`), mesmas linhas desde 2024-02: chuva perfeita 94 cm em 48 h e 102 cm em 72 h. ECMWF 92 e 108, GFS 96 e 111. A prevista não ganha da perfeita por mais de 10%.
+
+A umidade ERA5-Land passou a ser pedida na rodada. Às 14:00 UTC (`48562590597`) o lote 20 falhou e a linha ficou sem número, com o motivo. Às 15:00 o handshake TLS estourou 40 s e a linha nem foi escrita (`FileNotFoundError` num segundo `load_sources`, depois dos pluviômetros pulados). O lote agora espera 70 s, a fonte tem 4 min, e a sombra reusa a leitura que o painel já fez.
+
+Duas emissões seguintes, com número (`git show origin/archive:data/archive/log/sombra.jsonl`):
+
+- 16:00 UTC, cota 351 cm. ECMWF 48 h 352,5 e 72 h 325,2. GFS 48 h 314,7 e 72 h 293,5. A umidade entrou (`era5_land 2026-11-30..2026-12-10`). O GFS ao vivo não atualizou; o número saiu do cache e a linha diz `prev_gfs_seamless sem atualização`. Job da previsão: 16:00:27–16:13:18, 12 min 51 s (`48587157201`).
+- 17:00 UTC, cota 350 cm. ECMWF 48 h 361,3 e 72 h 334,4. GFS 48 h 327,6 e 72 h 306,9. Mesmo motivo do GFS. Job: 17:00:22–17:07:07 (`48599751971`).
+
+A das 14:00 continua no arquivo, sem número. Paro aqui para a revisão do Claude.
+
 ## 10/12/2026 (madrugada): chuva prevista na sombra; curva e barragens não
 
 Revisão do Claude. Os commits `558d924` e `0755bac` foram enviados ao `main` (`d0979e6..0755bac`). A rodada das 04:00 UTC é a primeira com o limite de tempo.
