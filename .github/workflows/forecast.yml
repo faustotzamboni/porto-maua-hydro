@@ -111,7 +111,7 @@ jobs:
           mkdir -p /tmp/pm/site /tmp/pm/product
           cp -a site/. /tmp/pm/site/
           cp data/product/forecast.json data/product/ledger.jsonl data/product/m1_producao.json /tmp/pm/product/
-          if [ -f data/product/sombra.json ]; then cp data/product/sombra.json /tmp/pm/product/; fi
+          if [ -f data/product/sombra_linha.json ]; then cp data/product/sombra_linha.json /tmp/pm/; fi
           if git rev-parse --verify origin/previsao >/dev/null 2>&1; then
             git checkout -f -B previsao origin/previsao
           else
@@ -122,10 +122,34 @@ jobs:
           cp -a /tmp/pm/site/. site/
           cp /tmp/pm/product/* data/product/
           git add site data/product/forecast.json data/product/ledger.jsonl data/product/m1_producao.json
-          if [ -f data/product/sombra.json ]; then git add data/product/sombra.json; fi
           git diff --staged --quiet && exit 0
           git commit -q -m "previsao: $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin previsao
+      # A linha da sombra vai para o branch archive, junto do log, uma emissão por linha.
+      # O painel não lê esse arquivo. O checkout é esparso, como o do arquivamento.
+      # O push repete porque o arquivamento também grava nesse branch.
+      - uses: actions/checkout@v5
+        if: success()
+        with:
+          ref: archive
+          path: archive_sombra
+          filter: blob:none
+          sparse-checkout: data/archive/log
+          sparse-checkout-cone-mode: false
+      - name: Acrescentar a sombra no branch archive
+        if: success()
+        working-directory: archive_sombra
+        run: |
+          test -f /tmp/pm/sombra_linha.json || { echo "sem linha de sombra"; exit 0; }
+          mkdir -p data/archive/log
+          cat /tmp/pm/sombra_linha.json >> data/archive/log/sombra.jsonl
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/archive/log/sombra.jsonl
+          git diff --staged --quiet && exit 0
+          git commit -q -m "sombra: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git push origin HEAD:archive && exit 0; sleep 10; git pull --no-rebase --no-edit origin archive; done
+          exit 1
       # Em 09/12/2026 11:42 UTC o deploy-pages não achou o pacote enviado 1 s antes
       # ("No artifacts named github-pages"). Por isso: o pacote sobe nesta execução, a
       # etapa seguinte espera ele aparecer na API, e cada envio tem uma segunda tentativa.

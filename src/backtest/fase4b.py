@@ -667,6 +667,11 @@ def render_forecast_rain(results: dict) -> str:
             f"- {lead} h, sem M1: ECMWF {fmt(ecm['modelo']['mae'])} cm, GFS {fmt(gfs['modelo']['mae'])} cm, "
             f"persistência {fmt(ecm['persistencia']['mae'])} cm (n ECMWF = {ecm['modelo']['n']})."
         )
+    lines.append(
+        "Sanidade (`python -m src.backtest.fase4b --sanidade`), nas mesmas linhas desde 2024-02: "
+        "chuva perfeita 94 cm em 48 h e 102 cm em 72 h. ECMWF 92 e 108, GFS 96 e 111. "
+        "A prevista não ganha da perfeita por mais de 10% (em 48 h o ECMWF fica 2% abaixo; em 72 h fica acima)."
+    )
     return "\n".join(lines)
 
 
@@ -770,6 +775,60 @@ def render(results: dict) -> str:
     return "\n".join(lines)
 
 
+def sanidade_only() -> int:
+    """Chuva prevista contra chuva perfeita no mesmo período (desde 2024-02).
+
+    Se a prevista ganhar da perfeita por mais de 10% no MAE da faixa, sai com código 2.
+    """
+    log = lambda msg: print(msg, flush=True)
+    first = first_observation()
+    folds = fl.build_folds(first)
+    base = emissions.build(first, config.HOLDOUT_START)
+    labels = fl.assign(base.index, folds, horizon_h=72).to_numpy()
+    names = [fold.name for fold in folds]
+    h0 = base.h0.to_numpy(float)
+    weight = ladder.weights(h0, (base.h0 - base.h_prev6).to_numpy(float))
+    since = np.asarray(base.index >= config.FORECAST_RAIN_START)
+    m1 = load_m1(base)
+    lead_at = {lead: j for j, lead in enumerate(config.LEADS)}
+    dq = methods.foz_dq(base)
+    wet = wetness(base.index)
+    agua_teto = generated_water(base.index)
+    prevs = {
+        "ecmwf": rain.load_prev("prev_ecmwf_ifs025"),
+        "gfs": rain.load_prev("prev_gfs_seamless"),
+    }
+    suspicious = []
+    for lead in (48, 72):
+        frame = ladder.lead_frame(base, lead, dq[:, lead_at[lead]])
+        obs = base[f"y_{lead}"].to_numpy(float)
+        y = obs - h0
+        m1_lead = m1[:, lead_at[lead]]
+        preds = {"teto": h0 + oof_median(feature_matrix(frame, agua_teto[lead])[0], y, weight, base.index, folds, labels, 72, since)}
+        for name, prev in prevs.items():
+            agua = forecast_generated(base.index, prev, wet, lead)
+            preds[name] = h0 + oof_median(feature_matrix(frame, agua)[0], y, weight, base.index, folds, labels, 72, since)
+        band = band_stats(m1_lead, obs, h0, m1_lead, labels, names, since)
+        use = np.isfinite(obs) & since & (labels != MAY)
+        use &= ((obs >= 600) & (obs <= 1000)) | ((h0 >= 600) & (h0 <= 1000)) | ((m1_lead >= 600) & (m1_lead <= 1000))
+        maes = {}
+        for name, pred in preds.items():
+            mask = use & np.isfinite(pred)
+            maes[name] = float(np.mean(np.abs(pred[mask] - obs[mask]))) if mask.any() else None
+            log(f"  {lead} h {name} {fmt(maes[name])} n={int(mask.sum())} (M1 do período {fmt(band['mae'])})")
+        for name in ("ecmwf", "gfs"):
+            if maes["teto"] and maes[name] is not None and maes[name] < 0.9 * maes["teto"]:
+                gain = 1 - maes[name] / maes["teto"]
+                suspicious.append(f"{name} {lead} h ganha {gain:.0%} da chuva perfeita ({maes[name]:.0f} × {maes['teto']:.0f})")
+    if suspicious:
+        log("INVESTIGAR: a chuva prevista ganhou da perfeita por mais de 10%")
+        for item in suspicious:
+            log("  " + item)
+        return 2
+    log("sanidade ok: a chuva prevista não ganha da perfeita por mais de 10%")
+    return 0
+
+
 def shadow_only() -> int:
     """Treina a sombra com o que já passou na folga, sem refazer o backtest."""
     log = lambda msg: print(msg, flush=True)
@@ -791,4 +850,8 @@ def shadow_only() -> int:
 if __name__ == "__main__":
     import sys
 
-    raise SystemExit(shadow_only() if "--sombra" in sys.argv else main())
+    if "--sombra" in sys.argv:
+        raise SystemExit(shadow_only())
+    if "--sanidade" in sys.argv:
+        raise SystemExit(sanidade_only())
+    raise SystemExit(main())

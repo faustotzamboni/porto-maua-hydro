@@ -15,6 +15,8 @@ da latência da ANA de 3 a 18 s por pedido (09/12):
 - estação da ANA: 45
 - ONS: 60
 - ECMWF: 90
+- GFS: 90
+- umidade ERA5-Land: 90 (a fonte atrasa cerca de 6 dias; a sombra precisa dela ao vivo)
 - pluviômetros: 480 (8 min; a rodada boa usou 324 s)
 - QC, local: 60, fora do orçamento de rede
 - rede, no total: 720 (12 min)
@@ -44,11 +46,16 @@ ORDER = (
     ("ana", "chapeco"),
     ("ons", "ons"),
     ("ecmwf", "ecmwf"),
+    ("gfs", "gfs"),
+    ("solo", "solo"),
     ("pluviometros", "pluviometros"),
     ("qc", "qc"),
 )
 RESERVE_SOURCES = frozenset({"au", "ita", "irai", "chapeco", "ons", "ecmwf", "pluviometros"})
-LIMIT_S = {"ana": 45.0, "ons": 60.0, "ecmwf": 90.0, "pluviometros": 8 * 60.0, "qc": 60.0}
+LIMIT_S = {
+    "ana": 45.0, "ons": 60.0, "ecmwf": 90.0, "gfs": 90.0, "solo": 90.0,
+    "pluviometros": 8 * 60.0, "qc": 60.0,
+}
 NETWORK_BUDGET_S = 12 * 60.0
 GAUGE_WORKERS = 6
 _HTTP_CAP_S = 20.0
@@ -150,6 +157,10 @@ def refresh(log=print) -> tuple[list[str], frozenset[str]]:
         if group == "ecmwf":
             # Folga de 5 s para o aviso interno de tempo chegar antes do corte da thread.
             return call_within(lambda: update_recent_ecmwf(seconds=seconds, log=log), seconds + 5)
+        if group == "gfs":
+            return call_within(lambda: update_recent_gfs(seconds=seconds, log=log), seconds + 5)
+        if group == "solo":
+            return call_within(lambda: update_recent_soil(seconds=seconds, log=log), seconds + 5)
         if group == "pluviometros":
             return refresh_gauges(today, seconds, log)
         if group == "qc":
@@ -225,19 +236,16 @@ def refresh_gauges(today, seconds: float, log=print) -> str:
     return f"pluviômetros {ok}/{len(codes)}"
 
 
-def update_recent_ecmwf(days: int = 8, log=print, seconds: float | None = None) -> str:
-    """Acrescenta os últimos dias da chuva prevista ECMWF no cache por zona.
+def update_recent_zones(product_name: str, columns: tuple[str, ...], *, days: int, end_offset_days: int,
+                        seconds: float | None, log=print) -> str:
+    """Acrescenta os últimos dias de um produto Open-Meteo no cache por zona.
 
-    O ano inteiro, no Previous Runs, não voltou em 20 min em 08/12/2026. Oito dias
-    cobrem o previous_day5 e as 72 h à frente. Se um lote falha depressa, o cache
-    antigo fica e esta função não sinaliza tempo esgotado. Se o tempo de ``seconds``
-    acaba, levanta ``TimeoutError`` para a emissão ir sem a chuva prevista.
+    Se um lote falha depressa, o cache antigo fica. Se ``seconds`` acaba, levanta
+    ``TimeoutError``. O ano inteiro do Previous Runs não voltou em 20 min em 08/12/2026.
     """
-    product = openmeteo.PRODUCTS["prev_ecmwf_ifs025"]
+    product = openmeteo.PRODUCTS[product_name]
     today = datetime.now(timezone.utc).date()
-    # O horizonte de 72 h cai em horas válidas futuras. A API devolve essas horas
-    # quando o fim do pedido passa de hoje; o atraso de 1 dia do arquivo histórico não vale aqui.
-    end = today + timedelta(days=5)
+    end = today + timedelta(days=end_offset_days)
     start = today - timedelta(days=days)
     deadline = None if seconds is None else time.monotonic() + seconds
     grid = pd.read_csv(openmeteo.GRID_CSV)
@@ -253,13 +261,15 @@ def update_recent_ecmwf(days: int = 8, log=print, seconds: float | None = None) 
         try:
             payload = fetch(url, timeout=timeout, retries=0)
         except (FetchError, TimeoutError, OSError) as error:
-            log(f"ecmwf lote {offset} não veio: {error!r}"[:180])
+            log(f"{product_name} lote {offset} não veio: {error!r}"[:180])
             if deadline is not None and time.monotonic() >= deadline - 1:
                 raise TimeoutError(f"passou de {seconds:.0f} s") from error
-            return "ecmwf sem atualização"
+            return f"{product_name} sem atualização"
         frames.append(openmeteo.parse(payload, points))
     long = pd.concat(frames, ignore_index=True)
-    for col in rain.PREV_COLUMNS:
+    for col in columns:
+        if col not in long.columns:
+            continue
         fresh = rain.zone_means(long[["point_id", "time", col]], col, weights).sort_index()
         path = rain.CACHE_DIR / f"chuva_zona_{product.name}_{col}.parquet"
         if path.exists():
@@ -268,4 +278,26 @@ def update_recent_ecmwf(days: int = 8, log=print, seconds: float | None = None) 
             fresh = pd.concat([old, fresh.astype("float32")])
         path.parent.mkdir(parents=True, exist_ok=True)
         fresh.to_parquet(path, compression="zstd")
-    return f"ecmwf {start.isoformat()}..{end.isoformat()}"
+    return f"{product_name} {start.isoformat()}..{end.isoformat()}"
+
+
+def update_recent_ecmwf(days: int = 8, log=print, seconds: float | None = None) -> str:
+    """Últimos dias da chuva prevista ECMWF. Oito dias cobrem o previous_day5 e as 72 h à frente."""
+    return update_recent_zones(
+        "prev_ecmwf_ifs025", rain.PREV_COLUMNS, days=days, end_offset_days=5, seconds=seconds, log=log,
+    )
+
+
+def update_recent_gfs(days: int = 8, log=print, seconds: float | None = None) -> str:
+    """Igual ao ECMWF, para o GFS que também entra na sombra."""
+    return update_recent_zones(
+        "prev_gfs_seamless", rain.PREV_COLUMNS, days=days, end_offset_days=5, seconds=seconds, log=log,
+    )
+
+
+def update_recent_soil(days: int = 14, log=print, seconds: float | None = None) -> str:
+    """Umidade ERA5-Land recente. A fonte atrasa cerca de 6 dias; 14 dias cobrem esse atraso."""
+    return update_recent_zones(
+        "era5_land", ("soil_moisture_0_to_7cm", "soil_moisture_7_to_28cm"),
+        days=days, end_offset_days=0, seconds=seconds, log=log,
+    )

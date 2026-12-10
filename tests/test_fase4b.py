@@ -52,6 +52,28 @@ def test_blend_rules_average_and_switch_at_800():
     assert np.isnan(switched[2])
 
 
+def test_shadow_log_appends_and_keeps_the_previous_line(tmp_path):
+    import json
+
+    from src.product.shadow import append_line
+
+    path = tmp_path / "sombra.jsonl"
+    append_line(path, {"emitido_em": "2026-12-10T14:00:00Z", "h0_cm": 1})
+    append_line(path, {"emitido_em": "2026-12-10T15:00:00Z", "h0_cm": 2})
+    lines = [json.loads(item) for item in path.read_text(encoding="utf-8").splitlines()]
+    assert [item["emitido_em"] for item in lines] == ["2026-12-10T14:00:00Z", "2026-12-10T15:00:00Z"]
+    assert path.read_text(encoding="utf-8").count("\n") == 2
+
+
+def test_missing_source_note_is_kept():
+    from src.product.shadow import _note_for
+
+    notes = ["ana 74720000 baixado", "pulada solo: passou de 90 s", "prev_gfs_seamless sem atualização"]
+    assert _note_for(notes, "solo").startswith("pulada solo")
+    assert "gfs" in _note_for(notes, "gfs")
+    assert _note_for(notes, "ecmwf") is None
+
+
 def test_shadow_delta_uses_the_saved_line():
     from src.product.shadow import predict_delta
 

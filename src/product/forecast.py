@@ -409,6 +409,8 @@ def main() -> int:
         from src.product import refresh
 
         _notes, skipped = refresh.refresh()
+    else:
+        _notes = []
     when = pd.Timestamp(args.quando, tz="UTC") if args.quando else pd.Timestamp.now(tz="UTC")
     doc = build(when, skipped=skipped)
     write_outputs(doc)
@@ -416,7 +418,7 @@ def main() -> int:
         try:
             from src.product import shadow
 
-            shadow.record(when.floor("h") if when.tzinfo else pd.Timestamp(when, tz="UTC").floor("h"), doc["modelo_h0_cm"])
+            shadow.record(when.floor("h"), doc["modelo_h0_cm"], notes=_notes)
         except Exception as error:  # noqa: BLE001 - a sombra não pode derrubar o painel
             print(f"sombra erro: {error!r}"[:200], flush=True)
     age = doc["idade_horas"]

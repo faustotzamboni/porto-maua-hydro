@@ -33,7 +33,7 @@ def test_call_within_returns_the_value():
 
 def test_budget_skips_a_slow_source_and_keeps_going():
     clock = [0.0]
-    limits = {"ana": 10.0, "ons": 10.0, "ecmwf": 10.0, "pluviometros": 10.0, "qc": 5.0}
+    limits = {"ana": 10.0, "ons": 10.0, "ecmwf": 10.0, "gfs": 10.0, "solo": 10.0, "pluviometros": 10.0, "qc": 5.0}
 
     def invoke(group, source, seconds):
         if source == "au":

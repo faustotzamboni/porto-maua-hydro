@@ -1,12 +1,15 @@
 """Sombra da Fase 4b: a água gerada com chuva prevista é calculada e gravada.
 
-Não entra no painel nem no veredito. O artefato é ``data/product/sombra_modelo.json``,
-treinado só até o holdout. A saída de cada emissão é ``data/product/sombra.json``.
+Não entra no painel nem no veredito. O artefato é ``data/product/sombra_modelo.json``.
+Cada emissão escreve uma linha em ``data/product/sombra_linha.json``. O workflow
+acrescenta essa linha em ``data/archive/log/sombra.jsonl`` no branch ``archive``,
+sem reescrever as linhas anteriores.
 """
 
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -14,7 +17,7 @@ import pandas as pd
 from src.product import model
 
 MODEL_PATH = model.DIR / "sombra_modelo.json"
-OUT_PATH = model.DIR / "sombra.json"
+LINE_PATH = model.DIR / "sombra_linha.json"
 
 
 def predict_delta(spec: dict, row: pd.Series, agua: pd.DataFrame) -> float:
@@ -37,8 +40,74 @@ def predict_delta(spec: dict, row: pd.Series, agua: pd.DataFrame) -> float:
     return float(standardized @ coef[:-1] + coef[-1])
 
 
-def record(when: pd.Timestamp, h0: float, src=None, rows: dict | None = None, log=print) -> dict | None:
-    """Grava a sombra desta emissão. Falha aqui não pode derrubar a previsão do painel."""
+def append_line(path: Path, line: dict) -> None:
+    """Acrescenta um objeto JSON e uma quebra de linha. Não mexe nas linhas que já estão."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(line, ensure_ascii=False, separators=(",", ":"))
+    if "\n" in text or "\r" in text:
+        raise ValueError("a linha da sombra não pode ter quebra de linha")
+    with path.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(text + "\n")
+
+
+def _note_for(notes: list[str], source: str) -> str | None:
+    keys = {"solo": ("solo", "era5_land"), "ecmwf": ("ecmwf",), "gfs": ("gfs",)}.get(source, (source,))
+    for note in notes:
+        if any(key in note for key in keys) and any(word in note for word in ("pulada", "erro", "sem atualização")):
+            return note
+    return None
+
+
+def emission_line(when: pd.Timestamp, h0: float, src, rows: dict, spec: dict, notes: list[str] | None = None) -> dict:
+    """Números da sombra, ou null com o motivo quando a chuva ou a umidade não entram."""
+    from src.backtest.fase4b import SOIL_DELAY_H, at_hours, forecast_generated, wetness
+
+    notes = notes or []
+    index = pd.DatetimeIndex([pd.Timestamp(when)])
+    wet = wetness(index)
+    soil_note = _note_for(notes, "solo")
+    at_emission = np.column_stack([at_hours(wet[col], index) for col in wet.columns]) if len(wet.columns) else np.empty((1, 0))
+    soil_ok = bool(at_emission.size and np.isfinite(at_emission).any())
+    if not soil_ok and soil_note is None:
+        soil_note = f"umidade sem a hora de {SOIL_DELAY_H} h atrás"
+    prazos: dict[str, dict] = {}
+    motivos: dict[str, str | None] = {"solo": soil_note}
+    for name, models in spec["modelos"].items():
+        prev = src.prev.get(name) if src is not None else None
+        note = _note_for(notes, name)
+        prazos[name] = {}
+        if soil_note:
+            motivos[name] = soil_note
+            prazos[name] = {lead: None for lead in models}
+            continue
+        if not prev or 0 not in prev or prev[0].empty:
+            motivos[name] = note or "sem chuva prevista no cache"
+            prazos[name] = {lead: None for lead in models}
+            continue
+        for lead, fitted in models.items():
+            agua = forecast_generated(index, prev, wet, int(lead))
+            if not np.isfinite(agua.to_numpy(dtype=float)).any():
+                motivos[name] = note or "chuva prevista sem a janela"
+                prazos[name][lead] = None
+                continue
+            if int(lead) not in rows:
+                motivos[name] = "sem a linha de features"
+                prazos[name][lead] = None
+                continue
+            prazos[name][lead] = round(float(h0) + predict_delta(fitted, rows[int(lead)], agua), 1)
+        if name not in motivos:
+            motivos[name] = note
+    return {
+        "emitido_em": pd.Timestamp(when).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "h0_cm": round(float(h0), 1),
+        "prazos_cm": prazos,
+        "motivos": motivos,
+    }
+
+
+def record(when: pd.Timestamp, h0: float, src=None, rows: dict | None = None, notes: list[str] | None = None,
+           log=print) -> dict | None:
+    """Escreve a linha desta emissão. O branch archive é quem acumula; este arquivo é só a linha nova."""
     if not MODEL_PATH.exists() or not np.isfinite(h0):
         return None
     spec = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
@@ -48,31 +117,8 @@ def record(when: pd.Timestamp, h0: float, src=None, rows: dict | None = None, lo
 
         src = src or table.load_sources()
         rows = rows or lead_rows(src, when)
-    from src.backtest.fase4b import forecast_generated, wetness
-
-    index = pd.DatetimeIndex([pd.Timestamp(when)])
-    wet = wetness(index)
-    deadlines = {}
-    for name, models in spec["modelos"].items():
-        prev = src.prev.get(name)
-        deadlines[name] = {}
-        if not prev or 0 not in prev or prev[0].empty:
-            deadlines[name] = {lead: None for lead in models}
-            continue
-        for lead, fitted in models.items():
-            agua = forecast_generated(index, prev, wet, int(lead))
-            if not np.isfinite(agua.to_numpy(float)).any():
-                deadlines[name][lead] = None
-                continue
-            deadlines[name][lead] = round(float(h0) + predict_delta(fitted, rows[int(lead)], agua), 1)
-    doc = {
-        "emitido_em": pd.Timestamp(when).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "painel": False,
-        "modelo_h0_cm": round(float(h0), 1),
-        "prazos_cm": deadlines,
-        "nota": spec.get("procedimento", ""),
-    }
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
-    log(f"sombra gravada em {OUT_PATH.name}")
-    return doc
+    line = emission_line(when, h0, src, rows, spec, notes)
+    LINE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LINE_PATH.write_text(json.dumps(line, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    log(f"sombra {line['emitido_em']} {line['prazos_cm']}")
+    return line
