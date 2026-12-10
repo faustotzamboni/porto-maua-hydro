@@ -95,8 +95,10 @@ def latest_run(when: pd.Timestamp, folder: Path = ARCHIVE) -> Path | None:
 
 def _zone_frames(path: Path) -> dict[int, pd.DataFrame]:
     frame = pq.read_table(path).to_pandas()
+    frame["point_id"] = frame["point_id"].astype(str)
     frame["time"] = pd.to_datetime(frame["valid_time"], utc=True)
-    frame["precipitation_mm"] = pd.to_numeric(frame["precipitation_mm"], errors="coerce").clip(lower=0)
+    values = pd.to_numeric(frame["precipitation_mm"], errors="coerce").to_numpy(dtype="float64")
+    frame["precipitation_mm"] = np.where(np.isfinite(values), np.maximum(values, 0.0), np.nan)
     weights = rain.point_weights()
     out = {}
     for member, part in frame.groupby("member", sort=True):

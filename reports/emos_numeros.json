@@ -1,0 +1,643 @@
+{
+  "comando": "python -m src.backtest.emos",
+  "criterio": "cobertura 77-83 nas 10 antecedências, CRPS no máximo 2% pior e confiabilidade em 24 e 48 h não pior",
+  "faixa_conhecida": {
+    "1": {
+      "n_conhecida": 2046,
+      "cobertura": 79.4,
+      "cobertura_p5_p95": 90.5,
+      "cobertura_faixa_scorecard": 79.2,
+      "n_faixa": 2064,
+      "crps_faixa": 1.57,
+      "confiabilidade": 0.00018165410160364548,
+      "por_fold": {
+        "ano_2019": {
+          "n": 1,
+          "cobertura": 0.0
+        },
+        "ano_2020": {
+          "n": 57,
+          "cobertura": 57.9
+        },
+        "ano_2022": {
+          "n": 428,
+          "cobertura": 83.4
+        },
+        "ano_2023": {
+          "n": 826,
+          "cobertura": 81.1
+        },
+        "ano_2024": {
+          "n": 477,
+          "cobertura": 80.9
+        },
+        "ano_2025": {
+          "n": 257,
+          "cobertura": 69.6
+        }
+      }
+    },
+    "3": {
+      "n_conhecida": 2104,
+      "cobertura": 79.2,
+      "cobertura_p5_p95": 90.3,
+      "cobertura_faixa_scorecard": 78.7,
+      "n_faixa": 2131,
+      "crps_faixa": 3.02,
+      "confiabilidade": 0.10485426651879358,
+      "por_fold": {
+        "ano_2020": {
+          "n": 58,
+          "cobertura": 58.6
+        },
+        "ano_2022": {
+          "n": 448,
+          "cobertura": 82.6
+        },
+        "ano_2023": {
+          "n": 848,
+          "cobertura": 81.5
+        },
+        "ano_2024": {
+          "n": 489,
+          "cobertura": 79.3
+        },
+        "ano_2025": {
+          "n": 261,
+          "cobertura": 70.1
+        }
+      }
+    },
+    "6": {
+      "n_conhecida": 2184,
+      "cobertura": 79.6,
+      "cobertura_p5_p95": 90.8,
+      "cobertura_faixa_scorecard": 78.7,
+      "n_faixa": 2231,
+      "crps_faixa": 5.57,
+      "confiabilidade": 0.07574622320964375,
+      "por_fold": {
+        "ano_2019": {
+          "n": 1,
+          "cobertura": 0.0
+        },
+        "ano_2020": {
+          "n": 60,
+          "cobertura": 68.3
+        },
+        "ano_2022": {
+          "n": 479,
+          "cobertura": 77.2
+        },
+        "ano_2023": {
+          "n": 865,
+          "cobertura": 86.9
+        },
+        "ano_2024": {
+          "n": 504,
+          "cobertura": 76.6
+        },
+        "ano_2025": {
+          "n": 275,
+          "cobertura": 69.1
+        }
+      }
+    },
+    "12": {
+      "n_conhecida": 2362,
+      "cobertura": 79.3,
+      "cobertura_p5_p95": 90.0,
+      "cobertura_faixa_scorecard": 77.8,
+      "n_faixa": 2453,
+      "crps_faixa": 11.24,
+      "confiabilidade": 0.07579245775082884,
+      "por_fold": {
+        "ano_2020": {
+          "n": 63,
+          "cobertura": 92.1
+        },
+        "ano_2022": {
+          "n": 535,
+          "cobertura": 73.6
+        },
+        "ano_2023": {
+          "n": 922,
+          "cobertura": 89.9
+        },
+        "ano_2024": {
+          "n": 540,
+          "cobertura": 76.3
+        },
+        "ano_2025": {
+          "n": 302,
+          "cobertura": 59.9
+        }
+      }
+    },
+    "18": {
+      "n_conhecida": 2532,
+      "cobertura": 79.2,
+      "cobertura_p5_p95": 90.1,
+      "cobertura_faixa_scorecard": 76.6,
+      "n_faixa": 2697,
+      "crps_faixa": 20.45,
+      "confiabilidade": 0.11352304405422507,
+      "por_fold": {
+        "ano_2020": {
+          "n": 65,
+          "cobertura": 84.6
+        },
+        "ano_2022": {
+          "n": 575,
+          "cobertura": 74.3
+        },
+        "ano_2023": {
+          "n": 996,
+          "cobertura": 86.3
+        },
+        "ano_2024": {
+          "n": 563,
+          "cobertura": 79.2
+        },
+        "ano_2025": {
+          "n": 333,
+          "cobertura": 65.2
+        }
+      }
+    },
+    "24": {
+      "n_conhecida": 2639,
+      "cobertura": 78.3,
+      "cobertura_p5_p95": 89.1,
+      "cobertura_faixa_scorecard": 75.1,
+      "n_faixa": 2906,
+      "crps_faixa": 32.76,
+      "confiabilidade": 0.1311067375502728,
+      "por_fold": {
+        "ano_2020": {
+          "n": 66,
+          "cobertura": 84.8
+        },
+        "ano_2022": {
+          "n": 605,
+          "cobertura": 77.2
+        },
+        "ano_2023": {
+          "n": 1038,
+          "cobertura": 79.3
+        },
+        "ano_2024": {
+          "n": 582,
+          "cobertura": 83.7
+        },
+        "ano_2025": {
+          "n": 348,
+          "cobertura": 67.0
+        }
+      }
+    },
+    "36": {
+      "n_conhecida": 2742,
+      "cobertura": 77.3,
+      "cobertura_p5_p95": 86.9,
+      "cobertura_faixa_scorecard": 71.4,
+      "n_faixa": 3199,
+      "crps_faixa": 64.89,
+      "confiabilidade": 0.07389223021810452,
+      "por_fold": {
+        "ano_2020": {
+          "n": 72,
+          "cobertura": 66.7
+        },
+        "ano_2021": {
+          "n": 3,
+          "cobertura": 100.0
+        },
+        "ano_2022": {
+          "n": 668,
+          "cobertura": 81.4
+        },
+        "ano_2023": {
+          "n": 1056,
+          "cobertura": 71.5
+        },
+        "ano_2024": {
+          "n": 607,
+          "cobertura": 88.0
+        },
+        "ano_2025": {
+          "n": 336,
+          "cobertura": 70.2
+        }
+      }
+    },
+    "48": {
+      "n_conhecida": 1021,
+      "cobertura": 75.9,
+      "cobertura_p5_p95": 89.0,
+      "cobertura_faixa_scorecard": 67.4,
+      "n_faixa": 1284,
+      "crps_faixa": 79.52,
+      "confiabilidade": 0.14458873572805772,
+      "por_fold": {
+        "ano_2024": {
+          "n": 639,
+          "cobertura": 78.6
+        },
+        "ano_2025": {
+          "n": 382,
+          "cobertura": 71.5
+        }
+      }
+    },
+    "60": {
+      "n_conhecida": 1009,
+      "cobertura": 75.3,
+      "cobertura_p5_p95": 89.2,
+      "cobertura_faixa_scorecard": 65.1,
+      "n_faixa": 1317,
+      "crps_faixa": 90.38,
+      "confiabilidade": 0.186880604481991,
+      "por_fold": {
+        "ano_2024": {
+          "n": 637,
+          "cobertura": 78.6
+        },
+        "ano_2025": {
+          "n": 372,
+          "cobertura": 69.6
+        }
+      }
+    },
+    "72": {
+      "n_conhecida": 908,
+      "cobertura": 79.2,
+      "cobertura_p5_p95": 89.2,
+      "cobertura_faixa_scorecard": 66.6,
+      "n_faixa": 1307,
+      "crps_faixa": 94.34,
+      "confiabilidade": 0.2988344994639207,
+      "por_fold": {
+        "ano_2024": {
+          "n": 559,
+          "cobertura": 85.9
+        },
+        "ano_2025": {
+          "n": 349,
+          "cobertura": 68.5
+        }
+      }
+    }
+  },
+  "emos": {
+    "1": {
+      "n_conhecida": 2045,
+      "cobertura": 92.8,
+      "cobertura_p5_p95": 95.6,
+      "cobertura_faixa_scorecard": 92.5,
+      "n_faixa": 2064,
+      "crps_faixa": 1.74,
+      "confiabilidade": 0.1449900927933837,
+      "por_fold": {
+        "ano_2019": {
+          "n": 1,
+          "cobertura": 0.0
+        },
+        "ano_2020": {
+          "n": 57,
+          "cobertura": 73.7
+        },
+        "ano_2022": {
+          "n": 428,
+          "cobertura": 96.5
+        },
+        "ano_2023": {
+          "n": 825,
+          "cobertura": 94.4
+        },
+        "ano_2024": {
+          "n": 477,
+          "cobertura": 93.1
+        },
+        "ano_2025": {
+          "n": 257,
+          "cobertura": 85.2
+        }
+      }
+    },
+    "3": {
+      "n_conhecida": 2103,
+      "cobertura": 89.8,
+      "cobertura_p5_p95": 93.5,
+      "cobertura_faixa_scorecard": 89.4,
+      "n_faixa": 2131,
+      "crps_faixa": 3.3,
+      "confiabilidade": 0.14317662905000628,
+      "por_fold": {
+        "ano_2020": {
+          "n": 58,
+          "cobertura": 74.1
+        },
+        "ano_2022": {
+          "n": 448,
+          "cobertura": 92.6
+        },
+        "ano_2023": {
+          "n": 847,
+          "cobertura": 91.7
+        },
+        "ano_2024": {
+          "n": 489,
+          "cobertura": 88.3
+        },
+        "ano_2025": {
+          "n": 261,
+          "cobertura": 84.7
+        }
+      }
+    },
+    "6": {
+      "n_conhecida": 2184,
+      "cobertura": 85.8,
+      "cobertura_p5_p95": 90.8,
+      "cobertura_faixa_scorecard": 85.1,
+      "n_faixa": 2231,
+      "crps_faixa": 5.82,
+      "confiabilidade": 0.1286851117309668,
+      "por_fold": {
+        "ano_2019": {
+          "n": 1,
+          "cobertura": 0.0
+        },
+        "ano_2020": {
+          "n": 60,
+          "cobertura": 76.7
+        },
+        "ano_2022": {
+          "n": 479,
+          "cobertura": 88.3
+        },
+        "ano_2023": {
+          "n": 865,
+          "cobertura": 89.5
+        },
+        "ano_2024": {
+          "n": 504,
+          "cobertura": 84.3
+        },
+        "ano_2025": {
+          "n": 275,
+          "cobertura": 74.5
+        }
+      }
+    },
+    "12": {
+      "n_conhecida": 2359,
+      "cobertura": 81.4,
+      "cobertura_p5_p95": 88.2,
+      "cobertura_faixa_scorecard": 79.8,
+      "n_faixa": 2452,
+      "crps_faixa": 11.46,
+      "confiabilidade": 0.11370548183537944,
+      "por_fold": {
+        "ano_2020": {
+          "n": 63,
+          "cobertura": 95.2
+        },
+        "ano_2022": {
+          "n": 534,
+          "cobertura": 78.8
+        },
+        "ano_2023": {
+          "n": 920,
+          "cobertura": 87.4
+        },
+        "ano_2024": {
+          "n": 540,
+          "cobertura": 82.6
+        },
+        "ano_2025": {
+          "n": 302,
+          "cobertura": 62.9
+        }
+      }
+    },
+    "18": {
+      "n_conhecida": 2528,
+      "cobertura": 78.1,
+      "cobertura_p5_p95": 87.7,
+      "cobertura_faixa_scorecard": 75.1,
+      "n_faixa": 2694,
+      "crps_faixa": 20.74,
+      "confiabilidade": 0.15042835846762695,
+      "por_fold": {
+        "ano_2020": {
+          "n": 65,
+          "cobertura": 84.6
+        },
+        "ano_2022": {
+          "n": 574,
+          "cobertura": 76.7
+        },
+        "ano_2023": {
+          "n": 992,
+          "cobertura": 82.0
+        },
+        "ano_2024": {
+          "n": 563,
+          "cobertura": 80.8
+        },
+        "ano_2025": {
+          "n": 334,
+          "cobertura": 63.5
+        }
+      }
+    },
+    "24": {
+      "n_conhecida": 2639,
+      "cobertura": 76.3,
+      "cobertura_p5_p95": 85.6,
+      "cobertura_faixa_scorecard": 72.0,
+      "n_faixa": 2898,
+      "crps_faixa": 33.22,
+      "confiabilidade": 0.14395104518992943,
+      "por_fold": {
+        "ano_2020": {
+          "n": 66,
+          "cobertura": 81.8
+        },
+        "ano_2022": {
+          "n": 607,
+          "cobertura": 77.1
+        },
+        "ano_2023": {
+          "n": 1034,
+          "cobertura": 76.6
+        },
+        "ano_2024": {
+          "n": 583,
+          "cobertura": 81.0
+        },
+        "ano_2025": {
+          "n": 349,
+          "cobertura": 65.0
+        }
+      }
+    },
+    "36": {
+      "n_conhecida": 2740,
+      "cobertura": 74.7,
+      "cobertura_p5_p95": 83.8,
+      "cobertura_faixa_scorecard": 67.5,
+      "n_faixa": 3198,
+      "crps_faixa": 65.68,
+      "confiabilidade": 0.07369667344653828,
+      "por_fold": {
+        "ano_2020": {
+          "n": 72,
+          "cobertura": 72.2
+        },
+        "ano_2021": {
+          "n": 3,
+          "cobertura": 100.0
+        },
+        "ano_2022": {
+          "n": 666,
+          "cobertura": 82.1
+        },
+        "ano_2023": {
+          "n": 1047,
+          "cobertura": 69.6
+        },
+        "ano_2024": {
+          "n": 611,
+          "cobertura": 80.9
+        },
+        "ano_2025": {
+          "n": 341,
+          "cobertura": 65.1
+        }
+      }
+    },
+    "48": {
+      "n_conhecida": 992,
+      "cobertura": 77.0,
+      "cobertura_p5_p95": 89.8,
+      "cobertura_faixa_scorecard": 62.7,
+      "n_faixa": 1268,
+      "crps_faixa": 79.43,
+      "confiabilidade": 0.14230734717055413,
+      "por_fold": {
+        "ano_2024": {
+          "n": 628,
+          "cobertura": 79.8
+        },
+        "ano_2025": {
+          "n": 364,
+          "cobertura": 72.3
+        }
+      }
+    },
+    "60": {
+      "n_conhecida": 967,
+      "cobertura": 80.8,
+      "cobertura_p5_p95": 89.2,
+      "cobertura_faixa_scorecard": 66.7,
+      "n_faixa": 1288,
+      "crps_faixa": 91.65,
+      "confiabilidade": 0.2384424296613533,
+      "por_fold": {
+        "ano_2024": {
+          "n": 627,
+          "cobertura": 85.8
+        },
+        "ano_2025": {
+          "n": 340,
+          "cobertura": 71.5
+        }
+      }
+    },
+    "72": {
+      "n_conhecida": 879,
+      "cobertura": 85.1,
+      "cobertura_p5_p95": 92.0,
+      "cobertura_faixa_scorecard": 67.5,
+      "n_faixa": 1289,
+      "crps_faixa": 95.03,
+      "confiabilidade": 0.24728004809271117,
+      "por_fold": {
+        "ano_2024": {
+          "n": 549,
+          "cobertura": 89.4
+        },
+        "ano_2025": {
+          "n": 330,
+          "cobertura": 77.9
+        }
+      }
+    }
+  },
+  "passa": false,
+  "coeficientes": {
+    "1": [
+      -0.687433,
+      1.001071,
+      -3.2e-05,
+      1.544547
+    ],
+    "3": [
+      -1.297664,
+      1.001995,
+      -6.1e-05,
+      1.549067
+    ],
+    "6": [
+      -2.069431,
+      1.003535,
+      0.777213,
+      1.34973
+    ],
+    "12": [
+      -3.189535,
+      1.00672,
+      0.788249,
+      1.165212
+    ],
+    "18": [
+      -4.343301,
+      1.009988,
+      0.911527,
+      1.086291
+    ],
+    "24": [
+      -6.619453,
+      1.016664,
+      1.009573,
+      1.070844
+    ],
+    "36": [
+      -7.767232,
+      1.020565,
+      1.053952,
+      1.035961
+    ],
+    "48": [
+      9.785886,
+      0.965613,
+      14.156028,
+      0.877455
+    ],
+    "60": [
+      10.417983,
+      0.963399,
+      1.811522,
+      0.897053
+    ],
+    "72": [
+      9.313123,
+      0.966687,
+      16.905646,
+      0.81813
+    ]
+  }
+}

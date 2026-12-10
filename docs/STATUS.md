@@ -4,6 +4,20 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 10/12/2026 (noite): pico e EMOS não passam; a sombra ganha os membros
+
+Revisão do Claude da literatura. GloFAS, Google e El Soberbio não entram. O LSTM fica no degrau 6 do plano. O critério foi commitado antes de rodar (`c269b32`). O holdout não foi aberto. O painel não muda.
+
+**1. Pico.** `python -m src.backtest.pico`. A mediana do M1 em 24 h reproduz os +52 cm: 52,3 cm em 16 eventos. A correção, regressão quantílica do erro com a cota e a variação de 6 h, vai para 58,5 cm. O aceite era no máximo +26 cm. O MAE na faixa piora pouco (24 h: 45,3 para 45,7 cm, n = 2906) e ficaria dentro dos 2%, mas o pico não passa. Altura e hora de cada evento: `reports/pico.md`. O `scorecard.peak_table` agora também grava as duas; o `reports/scorecard.md` inteiro não foi refeito.
+
+**2. EMOS.** `python -m src.backtest.emos`, contra a faixa_conhecida. A cobertura sai de 77–83 em 1 h (92,8%), 3 h (89,8%), 6 h (85,8%), 24 h (76,3%), 36 h (74,7%) e 72 h (85,1%). A confiabilidade em 24 h piora, de 0,131 para 0,144. Em 48 h fica 0,142 contra 0,145. Não passa.
+
+**3. Sombra com os membros.** Sem backtest. A previsão passa a ler o ECMWF ENS já arquivado e grava P10, P50 e P90 em 48, 72, 96 e 120 h na linha da sombra. No arquivo de 10/12 06Z (51 membros) a conta levou 6 s, abaixo dos 10 min. O painel não lê essa linha.
+
+`python -m pytest -q tests/test_pico_emos.py tests/test_fase4b.py`: 17 passed.
+
+**Próximo passo:** revisão do Claude.
+
 ## 10/12/2026 (noite): revisão de literatura, sem mudar o modelo
 
 Pesquisa. Código e painel não mudaram. Relatório: `reports/revisao_literatura.md`.
