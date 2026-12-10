@@ -441,6 +441,8 @@ def peak_table(ctx, names, start, thr=800.0):
                 if not m.any():
                     continue
                 k = np.flatnonzero(m)[np.argmax(fc[m])]
+                rec[f"{n} {L} h: altura (cm)"] = round(float(fc[k]))
+                rec[f"{n} {L} h: hora"] = f"{valid[k]:%Y-%m-%d %H}h"
                 rec[f"{n} {L} h: erro pico"] = round(float(fc[k] - e.pico_cm))
                 rec[f"{n} {L} h: atraso (h)"] = round(float((valid[k] - e.hora_pico_utc) / pd.Timedelta(hours=1)))
         rows.append(rec)
@@ -871,7 +873,14 @@ def fase4_section(ctx, ctx_b, start) -> list[str]:
         for n in LADDER:
             per_event[n] = [f"{e:+.0f} cm, {t:+.0f} h" if np.isfinite(e) else "" for e, t in
                             zip(pk.get(f"{n} 24 h: erro pico", np.nan), pk.get(f"{n} 24 h: atraso (h)", np.nan))]
-        lines += ["Pico em 24 h, evento a evento (erro de altura, erro de hora):", "", md_table(per_event), ""]
+        for n in LADDER:
+            per_event[f"{n} altura"] = pk.get(f"{n} 24 h: altura (cm)")
+            per_event[f"{n} hora"] = pk.get(f"{n} 24 h: hora")
+        lines += [
+            "Pico em 24 h, evento a evento. Altura e hora são o maior valor da previsão central na janela do evento ± 24 h, "
+            "e a hora válida dessa previsão. O erro é altura prevista − pico observado; o atraso é positivo quando o pico previsto chega depois.",
+            "", md_table(per_event), "",
+        ]
     known = lambda n, j: known_mask(ctx, n, j)  # noqa: E731
     cov_rows = []
     for n in (ld.M1, ld.M2):

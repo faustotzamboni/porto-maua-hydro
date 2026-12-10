@@ -102,6 +102,12 @@ jobs:
           if git rev-parse --verify origin/previsao >/dev/null 2>&1; then
             git checkout origin/previsao -- data/product/ledger.jsonl || true
           fi
+      # Só a rodada do ECMWF que o arquivamento já gravou. Não baixa o ensemble de novo.
+      - name: Ensemble ECMWF arquivado
+        run: |
+          git fetch --depth=1 origin archive
+          latest=$(git ls-tree -r --name-only origin/archive data/archive/ensemble/ecmwf_ifs025 | sort | tail -1)
+          if [ -n "$latest" ]; then git checkout origin/archive -- "$(dirname "$latest")"; fi
       - name: Previsão
         run: python -u -m src.product.forecast
       # Antes do Pages: se o GitHub falhar na publicação, a emissão já está guardada.

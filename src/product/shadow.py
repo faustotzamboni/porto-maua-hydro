@@ -171,6 +171,13 @@ def record(when: pd.Timestamp, h0: float, src=None, rows: dict | None = None, no
             "motivos": {"erro": f"arquivo ausente: {error.filename or error}"},
         }
     line["fontes"] = source_ages(src, pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now))
+    # Membros do ECMWF já arquivados. Sem backtest. Se a conta passar de 8 min, a linha segue sem esse número.
+    from src.product.ensemble_shadow import scenarios
+
+    try:
+        line["ensemble_ecmwf"] = scenarios(when, h0, rows, spec)
+    except Exception as error:
+        line["ensemble_ecmwf"] = {"motivo": f"ensemble não calculado: {error}", "prazos": {}}
     LINE_PATH.parent.mkdir(parents=True, exist_ok=True)
     LINE_PATH.write_text(json.dumps(line, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     log(f"sombra {line['emitido_em']} {line['prazos_cm']}")

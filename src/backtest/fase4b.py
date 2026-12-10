@@ -247,10 +247,14 @@ def peak_errors(index: pd.DatetimeIndex, pred: np.ndarray, folds) -> list[dict]:
         if not good.any():
             continue
         k = np.flatnonzero(good)[np.argmax(pred[good])]
+        hora = valid_time[k]
         rows.append({
             "pico": f"{event.hora_pico_utc:%Y-%m-%d %H}h",
             "fold": fold,
             "obs_cm": float(event.pico_cm),
+            "altura_cm": float(pred[k]),
+            "hora": f"{hora:%Y-%m-%d %H}h",
+            "atraso_h": float((hora - event.hora_pico_utc) / pd.Timedelta(hours=1)),
             "erro_cm": float(pred[k] - event.pico_cm),
         })
     return rows
