@@ -10,6 +10,7 @@ N >= (h + latência) / 24 (``honest_day``).
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -86,3 +87,28 @@ def forecast_rain_matrix(prev: dict[int, pd.DataFrame], zone: str, emissions: pd
 
 def load_prev(product: str = "prev_ecmwf_ifs025") -> dict[int, pd.DataFrame]:
     return {n: zone_rain(product, col) for n, col in enumerate(PREV_COLUMNS)}
+
+
+def updated_path(product: str) -> Path:
+    return CACHE_DIR / f"atualizado_{product}.json"
+
+
+def mark_updated(product: str, window: str, now: pd.Timestamp | None = None) -> None:
+    """Hora em que o cache por zona recebeu a última resposta inteira. Vai junto no cache do Actions.
+
+    O cache refeito do bruto (``zone_rain``) não grava esta hora: a idade dele fica desconhecida.
+    """
+    now = pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now)
+    path = updated_path(product)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"baixado_em": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "janela": window}), encoding="utf-8")
+
+
+def last_update(product: str) -> pd.Timestamp | None:
+    path = updated_path(product)
+    if not path.exists():
+        return None
+    try:
+        return pd.Timestamp(json.loads(path.read_text(encoding="utf-8"))["baixado_em"])
+    except (ValueError, KeyError, TypeError):
+        return None

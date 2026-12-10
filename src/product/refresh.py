@@ -290,7 +290,9 @@ def update_recent_zones(product_name: str, columns: tuple[str, ...], *, days: in
             fresh = pd.concat([old, fresh.astype("float32")])
         path.parent.mkdir(parents=True, exist_ok=True)
         fresh.to_parquet(path, compression="zstd")
-    return f"{product_name} {start.isoformat()}..{end.isoformat()}"
+    window = f"{start.isoformat()}..{end.isoformat()}"
+    rain.mark_updated(product.name, window)
+    return f"{product_name} {window}"
 
 
 def update_recent_ecmwf(days: int = 8, log=print, seconds: float | None = None) -> str:

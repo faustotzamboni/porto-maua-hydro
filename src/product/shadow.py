@@ -18,6 +18,7 @@ from src.product import model
 
 MODEL_PATH = model.DIR / "sombra_modelo.json"
 LINE_PATH = model.DIR / "sombra_linha.json"
+SOURCE_PRODUCTS = {"ecmwf": "prev_ecmwf_ifs025", "gfs": "prev_gfs_seamless", "solo": "era5_land"}
 
 
 def predict_delta(spec: dict, row: pd.Series, agua: pd.DataFrame) -> float:
@@ -89,11 +90,13 @@ def emission_line(when: pd.Timestamp, h0: float, src, rows: dict, spec: dict, no
                 motivos[name] = note or "chuva prevista sem a janela"
                 prazos[name][lead] = None
                 continue
-            if int(lead) not in rows:
+            # 96 e 120 h não têm linha própria: o estado do rio é o da linha de 72 h, como no treino.
+            row_lead = int(fitted.get("linha", lead))
+            if row_lead not in rows:
                 motivos[name] = "sem a linha de features"
                 prazos[name][lead] = None
                 continue
-            prazos[name][lead] = round(float(h0) + predict_delta(fitted, rows[int(lead)], agua), 1)
+            prazos[name][lead] = round(float(h0) + predict_delta(fitted, rows[row_lead], agua), 1)
         if name not in motivos:
             motivos[name] = note
     return {
@@ -104,8 +107,50 @@ def emission_line(when: pd.Timestamp, h0: float, src, rows: dict, spec: dict, no
     }
 
 
+def _iso(moment) -> str | None:
+    if moment is None or pd.isna(moment):
+        return None
+    return pd.Timestamp(moment).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _last_finite(frame: pd.DataFrame | None) -> pd.Timestamp | None:
+    if frame is None or frame.empty:
+        return None
+    ok = np.isfinite(frame.to_numpy(dtype=float)).any(axis=1)
+    if not ok.any():
+        return None
+    moment = pd.Timestamp(frame.index[np.flatnonzero(ok)[-1]])
+    return moment.tz_localize("UTC") if moment.tzinfo is None else moment
+
+
+def source_ages(src, now: pd.Timestamp) -> dict:
+    """Por fonte: quando o cache recebeu a última resposta inteira, a idade disso agora e a última hora com dado.
+
+    Com "sem atualização" a sombra usa o cache antigo. A idade separa essas linhas na avaliação.
+    ``baixado_em`` nulo: o cache foi refeito do bruto e a hora da coleta não é conhecida.
+    """
+    from src.features import rain
+
+    out = {}
+    for key, product in SOURCE_PRODUCTS.items():
+        got = rain.last_update(product)
+        frame = None
+        if key == "solo":
+            path = rain.CACHE_DIR / f"chuva_zona_{product}_soil_moisture_7_to_28cm.parquet"
+            if path.exists():
+                frame = pd.read_parquet(path)
+        elif src is not None and src.prev.get(key):
+            frame = src.prev[key].get(0)
+        out[key] = {
+            "baixado_em": _iso(got),
+            "idade_h": None if got is None else round(max(0.0, (now - got) / pd.Timedelta(hours=1)), 1),
+            "dado_ate": _iso(_last_finite(frame)),
+        }
+    return out
+
+
 def record(when: pd.Timestamp, h0: float, src=None, rows: dict | None = None, notes: list[str] | None = None,
-           log=print) -> dict | None:
+           log=print, now: pd.Timestamp | None = None) -> dict | None:
     """Escreve a linha desta emissão. O branch archive é quem acumula; este arquivo é só a linha nova."""
     if not MODEL_PATH.exists() or not np.isfinite(h0):
         return None
@@ -125,6 +170,7 @@ def record(when: pd.Timestamp, h0: float, src=None, rows: dict | None = None, no
             "prazos_cm": {},
             "motivos": {"erro": f"arquivo ausente: {error.filename or error}"},
         }
+    line["fontes"] = source_ages(src, pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now))
     LINE_PATH.parent.mkdir(parents=True, exist_ok=True)
     LINE_PATH.write_text(json.dumps(line, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     log(f"sombra {line['emitido_em']} {line['prazos_cm']}")

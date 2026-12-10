@@ -81,6 +81,44 @@ def test_shadow_delta_uses_the_saved_line():
     assert predict_delta(spec, pd.Series({"x": 4.0}), pd.DataFrame({"outra": [1.0]})) == 11.0
 
 
+def test_long_leads_use_the_72_h_row(monkeypatch):
+    from types import SimpleNamespace
+
+    from src.backtest import fase4b
+    from src.product.shadow import emission_line
+
+    monkeypatch.setattr(fase4b, "wetness", lambda index: pd.DataFrame({"z": [0.5]}, index=index))
+    monkeypatch.setattr(fase4b, "forecast_generated", lambda index, prev, wet, lead: pd.DataFrame({"agua_z": [10.0]}, index=index))
+    fitted = {"columns": ["x", "agua_z"], "fill": [0.0, 0.0], "mean": [0.0, 0.0], "scale": [1.0, 1.0], "coef": [1.0, 0.5, 2.0]}
+    spec = {"modelos": {"ecmwf": {"72": dict(fitted), "96": dict(fitted, linha=72)}}}
+    src = SimpleNamespace(prev={"ecmwf": {0: pd.DataFrame({"z": [1.0]})}})
+    when = pd.Timestamp("2026-12-10 18:00", tz="UTC")
+    line = emission_line(when, 300.0, src, {72: pd.Series({"x": 4.0})}, spec)
+    # 4·1 + 10·0,5 + 2 = 11 cm, nos dois prazos, com a mesma linha de 72 h.
+    assert line["prazos_cm"]["ecmwf"] == {"72": 311.0, "96": 311.0}
+    assert line["motivos"]["ecmwf"] is None
+
+
+def test_update_time_round_trips_and_the_age_is_recorded(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from src.features import rain
+    from src.product.shadow import source_ages
+
+    monkeypatch.setattr(rain, "CACHE_DIR", tmp_path)
+    assert rain.last_update("prev_gfs_seamless") is None
+    rain.mark_updated("prev_gfs_seamless", "2026-12-02..2026-12-15", now=pd.Timestamp("2026-12-10 06:10", tz="UTC"))
+    assert rain.last_update("prev_gfs_seamless") == pd.Timestamp("2026-12-10 06:10", tz="UTC")
+    future = pd.DataFrame({"z": [1.0, np.nan]}, index=pd.date_range("2026-12-15 22:00", periods=2, freq="h", tz="UTC"))
+    src = SimpleNamespace(prev={"ecmwf": {0: future}, "gfs": {0: future}})
+    ages = source_ages(src, pd.Timestamp("2026-12-10 18:04", tz="UTC"))
+    assert ages["gfs"] == {"baixado_em": "2026-12-10T06:10:00Z", "idade_h": 11.9, "dado_ate": "2026-12-15T22:00:00Z"}
+    # ECMWF sem a hora gravada (cache refeito do bruto): idade desconhecida, mas a última hora com dado aparece.
+    assert ages["ecmwf"]["baixado_em"] is None and ages["ecmwf"]["idade_h"] is None
+    assert ages["ecmwf"]["dado_ate"] == "2026-12-15T22:00:00Z"
+    assert ages["solo"]["dado_ate"] is None
+
+
 def test_covered_sum_drops_a_window_below_80_percent():
     values = np.array([[1.0, 1.0, 1.0, 1.0, np.nan], [1.0, np.nan, np.nan, np.nan, np.nan]])
     out = covered_sum(values)
