@@ -62,17 +62,26 @@ class Sources:
     zone_area: pd.Series
 
 
-def load_sources() -> Sources:
+def load_sources(missing_gauges_ok: bool = False) -> Sources:
+    """``missing_gauges_ok`` deixa a chuva dos pluviômetros vazia se o parquet não existe.
+
+    Só a previsão ao vivo usa isso, quando a coleta dos postos estourou o tempo.
+    O backtest continua exigindo o arquivo.
+    """
     from src.qc import gauges
 
     ana = {k: data.ana_input(code) for k, code in STATIONS.items()}
     ons = {k: pd.DataFrame({"q": data.ons_observed(r), "afl": data.ons_observed(r, "afluente_m3s")}) for k, r in PLANTS.items()}
-    gz = gauges.load_zones(causal=config.FEATURE_QC == "causal")
+    zone_path = gauges.outputs(config.FEATURE_QC == "causal")[1]
+    if (not zone_path.exists()) and missing_gauges_ok:
+        gauge = pd.DataFrame(index=pd.DatetimeIndex([], tz="UTC"))
+    else:
+        gz = gauges.load_zones(causal=config.FEATURE_QC == "causal")
+        gauge = gz[[c for c in gz.columns if not str(c).startswith("n_")]]
     soil = pd.concat({f"{k}_{z}": s for k, col in SOIL_LAYERS.items() for z, s in rain.zone_rain("era5_land", col).items()}, axis=1)
     prev = {m: rain.load_prev(p) for m, p in FORECAST_MODELS.items()}
     area = pd.read_csv(ZONES_CSV).set_index("zona").area_km2
-    return Sources(ana, ons, gz[[c for c in gz.columns if not c.startswith("n_")]], soil, prev,
-                   rain.zone_rain("era5", "precipitation"), area)
+    return Sources(ana, ons, gauge, soil, prev, rain.zone_rain("era5", "precipitation"), area)
 
 
 def known(series: pd.Series, index: pd.DatetimeIndex, delay_h: int, max_age_h: int) -> pd.Series:
@@ -175,8 +184,10 @@ def known_foz_routing(foz: pd.Series, index: pd.DatetimeIndex, leads: tuple[int,
     from legacy.models.hydrology_physics import route_muskingum
 
     hour = pd.Timedelta(hours=1)
+    vals = foz.to_numpy(float) if len(foz) else np.array([], dtype=float)
+    if len(vals) == 0 or not np.isfinite(vals).any():
+        return np.full(len(index), np.nan), np.full((len(index), len(leads)), np.nan)
     base = foz.index[0]
-    vals = foz.to_numpy(float)
     obs_pos = np.flatnonzero(np.isfinite(vals))
     ff = foz.ffill().to_numpy(float)
     lead_arr = np.asarray(leads)

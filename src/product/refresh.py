@@ -1,15 +1,30 @@
 """Atualiza a hora aberta das fontes que a previsão usa, com os coletores que já existem.
 
-O mês fechado não é baixado de novo. O parcial de hoje é refeito se tiver mais de 2 h,
-porque o coletor guarda o arquivo do dia e, sem isso, a tarde usaria a leitura da manhã.
-O mês aberto é sempre baixado de novo. No Actions a data do arquivo é a do checkout,
-então um parcial velho parecia recente e a régua ficava horas atrás do ClimaRS.
+O mês fechado não é baixado de novo. O mês aberto é sempre pedido de novo (``force``),
+e o arquivo anterior só é substituído quando a resposta chega inteira. Na execução
+48444643542 (10/12/2026 01:00 UTC) o passo passou de 25 min e foi cancelado; o normal
+é cerca de 7 min (execução 48326314698, 6 min 43 s). Cada fonte tem um teto, e a rede
+toda tem 12 min. O que estoura é pulado: a emissão segue com a reserva treinada sem
+essa fonte. Porto Mauá não tem reserva; se a régua não responde, fica a leitura que
+já está no disco.
+
+Teto de cada fonte, em segundos, a partir da rodada boa 48326314698 (ANA+ONS 7 s,
+pluviômetros 324 s, QC 15 s), da atualização local do ECMWF (14 s, STATUS 08/12) e
+da latência da ANA de 3 a 18 s por pedido (09/12):
+
+- estação da ANA: 45
+- ONS: 60
+- ECMWF: 90
+- pluviômetros: 480 (8 min; a rodada boa usou 324 s)
+- QC, local: 60, fora do orçamento de rede
+- rede, no total: 720 (12 min)
 """
 
 from __future__ import annotations
 
+import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
@@ -20,94 +35,189 @@ from src.ingest import ana, ons, openmeteo
 from src.ingest.http import FetchError, fetch
 from src.qc import causal, gauges, process
 
-CODES = [table.STATIONS[name] for name in ("pm", "au", "ita", "irai", "chapeco")]
+# (grupo, fonte). A ordem é a da coleta. "pm" não entra na reserva.
+ORDER = (
+    ("ana", "pm"),
+    ("ana", "au"),
+    ("ana", "ita"),
+    ("ana", "irai"),
+    ("ana", "chapeco"),
+    ("ons", "ons"),
+    ("ecmwf", "ecmwf"),
+    ("pluviometros", "pluviometros"),
+    ("qc", "qc"),
+)
+RESERVE_SOURCES = frozenset({"au", "ita", "irai", "chapeco", "ons", "ecmwf", "pluviometros"})
+LIMIT_S = {"ana": 45.0, "ons": 60.0, "ecmwf": 90.0, "pluviometros": 8 * 60.0, "qc": 60.0}
+NETWORK_BUDGET_S = 12 * 60.0
 GAUGE_WORKERS = 6
+_HTTP_CAP_S = 20.0
 
 
-def _drop_partial(path) -> None:
-    """Apaga o parcial do mês aberto para a próxima consulta ir à fonte.
+def call_within(fn, seconds: float):
+    """Roda ``fn`` numa thread daemon. Se passar de ``seconds``, desiste e segue.
 
-    No GitHub Actions o checkout grava o arquivo com data de agora. Olhar essa data
-    fazia a rodada pular o download e ficar com a cota da manhã.
+    A thread pode terminar depois e gravar o arquivo; a emissão que estourou o
+    tempo não espera por ela. No encerramento do processo a thread daemon morre.
     """
-    if path.exists():
-        path.unlink()
+    if seconds <= 0:
+        raise TimeoutError("sem orçamento")
+    box: dict = {}
+
+    def run() -> None:
+        try:
+            box["value"] = fn()
+        except Exception as exc:  # noqa: BLE001 - o chamador decide se é falha ou tempo
+            box["error"] = exc
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    thread.join(seconds)
+    if thread.is_alive():
+        raise TimeoutError(f"passou de {seconds:.0f} s")
+    if "error" in box:
+        raise box["error"]
+    return box.get("value")
 
 
-def refresh(log=print) -> list[str]:
+def run_with_budget(invoke, *, total_s: float = NETWORK_BUDGET_S, limits: dict | None = None,
+                    clock=time.monotonic, order=ORDER, log=lambda _message: None):
+    """Chama cada fonte com o menor entre o teto dela e o que resta do orçamento de rede.
+
+    ``TimeoutError`` pula a fonte. As que têm reserva entram em ``skipped``. Uma falha
+    rápida (HTTP, parse) não pula: vale o arquivo que já está no disco, e a idade
+    máxima das features decide se a leitura ainda serve. O QC é local e sempre roda,
+    com o teto próprio, mesmo sem orçamento de rede.
+    """
+    limits = LIMIT_S if limits is None else limits
+    start = clock()
+    notes: list[str] = []
+    skipped: set[str] = set()
+    for group, source in order:
+        if group == "qc":
+            seconds = float(limits["qc"])
+        else:
+            seconds = min(float(limits[group]), total_s - (clock() - start))
+        if group != "qc" and seconds <= 0:
+            notes.append(f"pulada {source}: sem orçamento")
+            log(notes[-1])
+            if source in RESERVE_SOURCES:
+                skipped.add(source)
+            continue
+        log(f"fonte {source}: até {seconds:.0f} s")
+        try:
+            notes.append(str(invoke(group, source, seconds)))
+        except TimeoutError as exc:
+            if source == "pm":
+                notes.append(
+                    f"pulada pm: {exc}. A leitura que já está no disco continua; não há reserva sem Porto Mauá."
+                )
+            else:
+                notes.append(f"pulada {source}: {exc}")
+            log(notes[-1])
+            if source in RESERVE_SOURCES:
+                skipped.add(source)
+            continue
+        except Exception as exc:  # noqa: BLE001
+            notes.append(f"{source} erro: {exc!r}"[:200])
+            log(notes[-1])
+            continue
+        log(notes[-1])
+    return notes, frozenset(skipped)
+
+
+def refresh(log=print) -> tuple[list[str], frozenset[str]]:
     today = datetime.now(timezone.utc).date()
-    notes = []
-    clock = time.perf_counter()
 
-    def lap(name: str) -> None:
-        nonlocal clock
-        now = time.perf_counter()
-        notes.append(f"tempo {name}: {now - clock:.0f} s")
-        clock = now
+    def invoke(group: str, source: str, seconds: float) -> str:
+        if group == "ana":
+            code = table.STATIONS[source]
+            _path, how = call_within(
+                lambda: ana.fetch_month(
+                    code, today.year, today.month, today, force=True, timeout=min(_HTTP_CAP_S, seconds), retries=0,
+                ),
+                seconds,
+            )
+            return f"ana {code} {how}"
+        if group == "ons":
+            _path, how = call_within(
+                lambda: ons.fetch_month(
+                    today.year, today.month, today, force=True, timeout=min(45.0, seconds), retries=0,
+                ),
+                seconds,
+            )
+            return f"ons {how}"
+        if group == "ecmwf":
+            # Folga de 5 s para o aviso interno de tempo chegar antes do corte da thread.
+            return call_within(lambda: update_recent_ecmwf(seconds=seconds, log=log), seconds + 5)
+        if group == "pluviometros":
+            return refresh_gauges(today, seconds, log)
+        if group == "qc":
+            call_within(_qc, seconds)
+            data.ana_observed.cache_clear()
+            data.ons_observed.cache_clear()
+            return "qc ok"
+        raise ValueError(group)
 
-    for code in CODES:
-        _drop_partial(ana.partial_path(code, today.year, today.month, today))
-        try:
-            _path, how = ana.fetch_month(code, today.year, today.month, today)
-            notes.append(f"ana {code} {how}")
-        except Exception as error:  # noqa: BLE001 - a previsão segue com o que já está no disco
-            notes.append(f"ana {code} erro: {error!r}"[:200])
-    _drop_partial(ons.partial_path(today.year, today.month, today))
-    try:
-        _path, how = ons.fetch_month(today.year, today.month, today)
-        notes.append(f"ons {how}")
-    except Exception as error:  # noqa: BLE001
-        notes.append(f"ons erro: {error!r}"[:200])
-    lap("ana e ons")
-    notes.append(update_recent_ecmwf(log=log))
-    lap("ecmwf")
-    notes.append(refresh_gauges(today, log))
-    lap("pluviômetros")
-    try:
-        for code in CODES:
-            process.process_ana(code)
-            causal.process_ana(code)
-        raw = ons.load_all()
-        for reservoir in table.PLANTS.values():
-            out, _stats = process.process_ons(raw, reservoir)
-            out.to_parquet(process.OUT_DIR / f"ons_{reservoir}_horario.parquet", index=False, compression="zstd")
-        notes.append("qc ok")
-    except Exception as error:  # noqa: BLE001
-        notes.append(f"qc erro: {error!r}"[:200])
-    lap("qc")
-    zone_path = gauges.outputs(True)[1]
-    if not zone_path.exists():
-        try:
-            gauges.build(causal=True)
-            notes.append("pluviômetros gerados")
-        except Exception as error:  # noqa: BLE001
-            notes.append(f"pluviômetros erro: {error!r}"[:200])
-    data.ana_observed.cache_clear()
-    data.ons_observed.cache_clear()
-    for note in notes:
-        log(note)
-    return notes
+    notes, skipped = run_with_budget(invoke, log=log)
+    if skipped:
+        log("reservas nesta emissão: " + ", ".join(sorted(skipped)))
+    return notes, skipped
 
 
-def refresh_gauges(today, log=print) -> str:
+def _qc() -> None:
+    for name in ("pm", "au", "ita", "irai", "chapeco"):
+        code = table.STATIONS[name]
+        process.process_ana(code)
+        causal.process_ana(code)
+    raw = ons.load_all()
+    for reservoir in table.PLANTS.values():
+        out, _stats = process.process_ons(raw, reservoir)
+        out.to_parquet(process.OUT_DIR / f"ons_{reservoir}_horario.parquet", index=False, compression="zstd")
+
+
+def refresh_gauges(today, seconds: float, log=print) -> str:
     """Baixa o mês aberto de cada pluviômetro e refaz a chuva por zona.
 
-    Os pedidos vão em GAUGE_WORKERS threads, mas o intervalo mínimo por host do ``fetch``
-    vale entre todas elas: a ANA não recebe mais de um pedido por segundo, como antes.
+    Os pedidos vão em GAUGE_WORKERS threads. O intervalo mínimo por host do ``fetch``
+    vale entre todas elas: a ANA não recebe mais de um pedido por segundo. Se o
+    grupo passa de ``seconds``, o que ainda não começou é cancelado e a fonte fica
+    de fora desta emissão. Cada pedido tem no máximo 20 s.
     """
+    if seconds <= 0:
+        raise TimeoutError("sem orçamento")
     codes = pd.read_csv(gauges.GAUGES_CSV).codigo.astype(str).tolist()
+    deadline = time.monotonic() + seconds
 
     def one(code: str) -> bool:
-        _drop_partial(ana.partial_path(code, today.year, today.month, today))
+        remain = deadline - time.monotonic()
+        if remain <= 1:
+            return False
         try:
-            ana.fetch_month(code, today.year, today.month, today)
+            ana.fetch_month(
+                code, today.year, today.month, today, force=True, timeout=min(_HTTP_CAP_S, remain), retries=0,
+            )
             return True
         except Exception as error:  # noqa: BLE001
             log(f"pluv {code} {error!r}"[:160])
             return False
 
-    with ThreadPoolExecutor(max_workers=GAUGE_WORKERS) as pool:
-        ok = sum(pool.map(one, codes))
+    pool = ThreadPoolExecutor(max_workers=GAUGE_WORKERS)
+    futures = [pool.submit(one, code) for code in codes]
+    ok = 0
+    timed_out = False
+    try:
+        for fut in as_completed(futures, timeout=seconds):
+            if fut.result():
+                ok += 1
+    except TimeoutError:
+        timed_out = True
+        for fut in futures:
+            fut.cancel()
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+    if timed_out:
+        raise TimeoutError(f"passou de {seconds:.0f} s ({ok}/{len(codes)})")
     try:
         gauges.build(causal=True)
     except Exception as error:  # noqa: BLE001
@@ -115,11 +225,13 @@ def refresh_gauges(today, log=print) -> str:
     return f"pluviômetros {ok}/{len(codes)}"
 
 
-def update_recent_ecmwf(days: int = 8, log=print) -> str:
+def update_recent_ecmwf(days: int = 8, log=print, seconds: float | None = None) -> str:
     """Acrescenta os últimos dias da chuva prevista ECMWF no cache por zona.
 
     O ano inteiro, no Previous Runs, não voltou em 20 min em 08/12/2026. Oito dias
-    cobrem o previous_day5 e as 72 h à frente. Se um lote falha, o cache antigo fica.
+    cobrem o previous_day5 e as 72 h à frente. Se um lote falha depressa, o cache
+    antigo fica e esta função não sinaliza tempo esgotado. Se o tempo de ``seconds``
+    acaba, levanta ``TimeoutError`` para a emissão ir sem a chuva prevista.
     """
     product = openmeteo.PRODUCTS["prev_ecmwf_ifs025"]
     today = datetime.now(timezone.utc).date()
@@ -127,16 +239,23 @@ def update_recent_ecmwf(days: int = 8, log=print) -> str:
     # quando o fim do pedido passa de hoje; o atraso de 1 dia do arquivo histórico não vale aqui.
     end = today + timedelta(days=5)
     start = today - timedelta(days=days)
+    deadline = None if seconds is None else time.monotonic() + seconds
     grid = pd.read_csv(openmeteo.GRID_CSV)
     weights = rain.point_weights()
     frames = []
     for offset in range(0, len(grid), openmeteo.BATCH):
+        remain = None if deadline is None else deadline - time.monotonic()
+        if remain is not None and remain <= 1:
+            raise TimeoutError(f"passou de {seconds:.0f} s")
         points = grid.iloc[offset : offset + openmeteo.BATCH]
         url = openmeteo.request_url(product, points, start, end)
+        timeout = 45 if remain is None else min(30.0, remain)
         try:
-            payload = fetch(url, timeout=45, retries=0)
+            payload = fetch(url, timeout=timeout, retries=0)
         except (FetchError, TimeoutError, OSError) as error:
             log(f"ecmwf lote {offset} não veio: {error!r}"[:180])
+            if deadline is not None and time.monotonic() >= deadline - 1:
+                raise TimeoutError(f"passou de {seconds:.0f} s") from error
             return "ecmwf sem atualização"
         frames.append(openmeteo.parse(payload, points))
     long = pd.concat(frames, ignore_index=True)

@@ -124,15 +124,23 @@ def _write(df: pd.DataFrame, path: Path, meta: dict) -> None:
     tmp.replace(path)
 
 
-def fetch_month(code: str, year: int, month: int, today: date | None = None) -> tuple[Path, str]:
-    """Baixa um mês pela rota legada. Devolve (arquivo, 'cache' | 'baixado')."""
+def fetch_month(code: str, year: int, month: int, today: date | None = None, *, timeout: float = 300,
+                retries: int | None = None, force: bool = False) -> tuple[Path, str]:
+    """Baixa um mês pela rota legada. Devolve (arquivo, 'cache' | 'baixado').
+
+    ``force`` baixa de novo mesmo com o arquivo no disco e só o substitui depois
+    da resposta completa. Se a rede falha, o arquivo anterior fica.
+    """
     today = today or datetime.now(timezone.utc).date()
     closed = _month_end(year, month) <= today - timedelta(days=CLOSED_AFTER_DAYS)
     path = closed_path(code, year, month) if closed else partial_path(code, year, month, today)
-    if path.exists():
+    if path.exists() and not force:
         return path, "cache"
     url = legacy_url(code, year, month)
-    payload = fetch(url, timeout=300)
+    kwargs = {"timeout": timeout}
+    if retries is not None:
+        kwargs["retries"] = retries
+    payload = fetch(url, **kwargs)
     df = parse_legacy(payload)
     _write(
         df,

@@ -47,14 +47,19 @@ def parse_csv(payload: bytes) -> pd.DataFrame:
     return df[df["nom_bacia"].str.strip() == BASIN].reset_index(drop=True)
 
 
-def fetch_month(year: int, month: int, today: date | None = None) -> tuple[Path, str]:
+def fetch_month(year: int, month: int, today: date | None = None, *, timeout: float = 600,
+                retries: int | None = None, force: bool = False) -> tuple[Path, str]:
+    """``force`` baixa de novo e só substitui o arquivo depois da resposta completa."""
     today = today or datetime.now(timezone.utc).date()
     closed = _month_end(year, month) <= today - timedelta(days=CLOSED_AFTER_DAYS)
     path = closed_path(year, month) if closed else partial_path(year, month, today)
-    if path.exists():
+    if path.exists() and not force:
         return path, "cache"
     url = URL.format(y=year, m=month)
-    payload = fetch(url, timeout=600)
+    kwargs = {"timeout": timeout}
+    if retries is not None:
+        kwargs["retries"] = retries
+    payload = fetch(url, **kwargs)
     df = parse_csv(payload)
     table = pa.Table.from_pandas(df, preserve_index=False)
     meta = {

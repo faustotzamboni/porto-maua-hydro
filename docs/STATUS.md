@@ -4,6 +4,31 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 10/12/2026: a previsão não espera fonte lenta
+
+A execução `48444643542` (10/12/2026 01:00 UTC, `workflow_dispatch`) foi cancelada aos 25 min no passo Previsão. O log só tem a falha do lote 60 do ECMWF, às 01:15 UTC; os pluviômetros não terminaram. O normal é cerca de 7 min: a execução `48326314698` levou 6 min 43 s no job e 5 min 58 s no passo (ANA+ONS 7 s, pluviômetros 324 s, QC 15 s).
+
+Cada fonte tem um teto, e a rede toda tem 12 min (`src/product/refresh.py`). O que estoura é pulado e a emissão segue. Uma falha rápida não pula: fica o arquivo que já estava no disco, e a idade máxima das features decide se a leitura ainda serve. O arquivo anterior só é substituído quando a resposta chega inteira.
+
+| fonte | teto | se estourar |
+|---|---|---|
+| cada estação da ANA | 45 s | Alto Uruguai, Itapiranga, Iraí e Barra do Chapecó saem da emissão. Porto Mauá não tem reserva: segue a leitura que já está no disco |
+| ONS | 60 s | modelo reserva sem ONS |
+| ECMWF | 90 s | M1, sem a chuva prevista |
+| pluviômetros | 8 min | as colunas de chuva observada ficam faltantes e o M1 usa a mediana do treino |
+| QC | 60 s, fora da rede | local; na rodada boa foram 15 s |
+| rede, no total | 12 min | o que não couber é pulado |
+
+Os tetos vêm da rodada `48326314698`, da atualização local do ECMWF (14 s, STATUS de 08/12) e da latência da ANA de 3 a 18 s por pedido (09/12). O pedido ao vivo não repete: o coletor histórico continua com o timeout e as tentativas de antes.
+
+A reserva sem ONS estava no artefato e não entrava. `hourly` procurava a chave `("sem_ons", 24)`, e a chave gravada é `("sem_ons", 24, padrão)`. Com o ONS faltando, a previsão usava o M1 completo e preenchia a coluna com a mediana. Agora usa o modelo sem usinas, e a linha de 48–72 h não se chama "com chuva", porque essa reserva não tem as colunas da chuva prevista.
+
+`actions/cache` passou de v4 para v6. A v4 avisou "Node.js 20 is deprecated" no fim da execução `48444643542`. A v6.1.0 (26/06/2026) declara `using: node24` no `action.yml`. Os campos `path`, `key` e `restore-keys` são os mesmos.
+
+`python -m pytest -q`: 141 passed (eram 131; 10 novos em `tests/test_product_refresh.py`).
+
+**Próximo passo:** Fase 4b, experimento, sem mudar o que está no ar.
+
 ## 09/12/2026 (noite): a previsão dispara o arquivamento
 
 **Decisão do usuário (09/12, 17:15 BRT):** no cron-job.org ficou só o disparo da previsão, de hora em hora. O `forecast.yml` abre o `archive_live.yml` por `workflow_dispatch`, com o `GITHUB_TOKEN` e permissão `actions: write`, quando a hora UTC da execução é 0, 1, 3, 6, 9, 12, 15, 18, 21 ou 23. Nas outras horas o job `arquivo` só registra que não é hora.

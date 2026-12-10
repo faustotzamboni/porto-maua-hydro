@@ -88,8 +88,9 @@ jobs:
       # Chuva por zona (ERA5, ERA5-Land, GFS e ECMWF). Sai do bruto no git, que a rodada
       # não muda; o ECMWF recente é acrescentado a cada execução. Sem o cache, era refeita
       # do bruto em toda rodada. A chave muda a cada execução para salvar o ECMWF novo.
+      # v6 roda em Node 24. A v4 avisava "Node.js 20 is deprecated" (execução 48444643542).
       - name: Cache da chuva por zona
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/processed/features
           key: chuva-zona-${{ hashFiles('data/raw/openmeteo/**', 'data/processed/basins/**') }}-${{ github.run_id }}

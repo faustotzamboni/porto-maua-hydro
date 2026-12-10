@@ -132,29 +132,49 @@ def ons_ok(row: pd.Series) -> bool:
     return bool(np.isfinite(_finite(row.get("foz_q"))))
 
 
-def reserva_nome(row: pd.Series, rain_ok: bool) -> str:
-    """Nome da reserva da Fase 4 em uso. Vazio se o modelo principal está completo."""
+_SKIP_LABEL = (
+    ("irai", "sem Iraí"),
+    ("chapeco", "sem Barra do Chapecó"),
+    ("pluviometros", "sem pluviômetros"),
+)
+
+
+def reserva_nome(row: pd.Series, rain_ok: bool, skipped: frozenset[str] = frozenset()) -> str:
+    """Nome da reserva da Fase 4 em uso. Vazio se o modelo principal está completo.
+
+    ``skipped`` são as fontes que estouraram o tempo nesta emissão. Iraí, Barra do
+    Chapecó e os pluviômetros não têm modelo próprio: o M1 preenche essas colunas
+    com a mediana do treino. Alto Uruguai, Itapiranga, ONS e a chuva prevista trocam
+    o modelo.
+    """
     parts = []
-    if not ons_ok(row):
+    if not ons_ok(row) or "ons" in skipped:
         parts.append("sem ONS")
-    if not np.isfinite(_finite(row.get("au_h"))):
+    if not np.isfinite(_finite(row.get("au_h"))) or "au" in skipped:
         parts.append("sem Alto Uruguai")
-    if not np.isfinite(_finite(row.get("ita_h"))):
+    if not np.isfinite(_finite(row.get("ita_h"))) or "ita" in skipped:
         parts.append("sem Itapiranga")
     if not rain_ok and "sem ONS" not in parts:
         parts.append("sem chuva prevista")
+    for key, label in _SKIP_LABEL:
+        if key in skipped and label not in parts:
+            parts.append(label)
     return "" if not parts else "reserva " + " e ".join(parts)
 
 
-def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: str) -> tuple[list[dict], bool, str]:
+def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: str,
+           skipped: frozenset[str] = frozenset()) -> tuple[list[dict], bool, str]:
     sample = rows[config.LEADS[0]]
     rain_ok = all(float(rows[lead]["tem_prev_ecmwf"]) == 1.0 for lead in RAIN_LEADS)
-    family = "sem_ons" if not ons_ok(sample) else None
-    if family == "sem_ons" and ("sem_ons", 24) not in bundle.fitted:
+    family = "sem_ons" if ("ons" in skipped or not ons_ok(sample)) else None
+    # A chave é (família, antecedência, padrão). ("sem_ons", 24) nunca está no artefato.
+    if family == "sem_ons" and not any(key[:2] == ("sem_ons", 24) for key in bundle.fitted):
         family = None
+    # A reserva sem ONS não tem as colunas da chuva prevista. A linha não pode dizer "com chuva".
+    uses_rain = rain_ok and family is None
     main = {0: np.full(len(config.QUANTILES), h0)}
     for lead in config.LEADS:
-        scenario = "com_chuva" if rain_ok and family is None and lead in RAIN_LEADS else "m1"
+        scenario = "com_chuva" if uses_rain and lead in RAIN_LEADS else "m1"
         main[lead] = model.predict_quantiles(bundle, rows[lead], h0, trend, lead, scenario, family=family)
     dry = {}
     if family is None:
@@ -167,7 +187,7 @@ def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: s
             name = "m1"
         elif hour == 36:
             name = "m1"
-        elif not rain_ok:
+        elif not uses_rain:
             name = "m1"
         elif hour < 48:
             name = "transicao"
@@ -177,7 +197,7 @@ def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: s
         if hour > 36 and dry:
             item["sem_chuva"] = _pack(hour, _interp(dry, hour), h0)
         hours.append(item)
-    return hours, rain_ok and family is None, reserva_nome(sample, rain_ok and family is None)
+    return hours, uses_rain, reserva_nome(sample, uses_rain, skipped)
 
 
 def _iso(when: pd.Timestamp) -> str:
@@ -202,11 +222,12 @@ def travessia(hours: list[dict]) -> str:
 
 
 def document_from(bundle: model.Bundle, when: pd.Timestamp, h0: float, read_at: pd.Timestamp | None, age_h: float,
-                  trend: str, rows: dict[int, pd.Series] | None, motivo: str | None = None, extra: dict | None = None) -> dict:
+                  trend: str, rows: dict[int, pd.Series] | None, motivo: str | None = None, extra: dict | None = None,
+                  skipped: frozenset[str] = frozenset()) -> dict:
     """O atraso vira aviso. A previsão, quando existe, continua na página."""
     stale = not np.isfinite(age_h) or age_h > config.MAX_AGE_H or motivo not in (None, "dados atrasados")
     if rows is not None and np.isfinite(h0):
-        hours, rain_ok, reserva = hourly(bundle, rows, h0, trend)
+        hours, rain_ok, reserva = hourly(bundle, rows, h0, trend, skipped)
     else:
         hours, rain_ok, reserva = [], False, ""
     doc = {
@@ -251,13 +272,50 @@ def _latest(series: pd.Series, when: pd.Timestamp, delay_h: int) -> tuple[float,
     return float(last.valor), pd.Timestamp(last.hora)
 
 
+def blank_sources(src: table.Sources, skipped: frozenset[str]) -> table.Sources:
+    """Tira da emissão a fonte que estourou o tempo, sem alterar ``src``."""
+    if not skipped:
+        return src
+    ana_series = dict(src.ana)
+    ons = dict(src.ons)
+    prev = dict(src.prev)
+    gauge = src.gauge_rain
+    for name in ("au", "ita", "irai", "chapeco"):
+        if name in skipped and name in ana_series:
+            ana_series[name] = ana_series[name].iloc[0:0]
+    if "ons" in skipped:
+        ons = {key: pd.DataFrame({"q": frame.q.iloc[0:0], "afl": frame.afl.iloc[0:0]}) for key, frame in ons.items()}
+    if "ecmwf" in skipped and "ecmwf" in prev:
+        prev["ecmwf"] = {day: frame.iloc[0:0] for day, frame in prev["ecmwf"].items()}
+    if "pluviometros" in skipped:
+        gauge = gauge.iloc[0:0]
+    return table.Sources(ana_series, ons, gauge, src.soil, prev, src.era5, src.zone_area)
+
+
+def _blank_gauge_features(rows: dict[int, pd.Series]) -> None:
+    """A chuva dos postos, se faltou, vira NaN. O índice de umidade do solo não entra aqui.
+
+    O acumulado antecedente trata hora sem registro como zero. Na emissão em que os
+    postos foram pulados, a mediana do treino é o que o M1 faz com coluna faltante.
+    """
+    for row in rows.values():
+        for col in row.index:
+            name = str(col)
+            if name.startswith("chuva_prev") or name.startswith("teto_"):
+                continue
+            if name.startswith("chuva_") or name.startswith("api"):
+                row[col] = np.nan
+
+
 def build(when: pd.Timestamp | None = None, bundle: model.Bundle | None = None, src: table.Sources | None = None,
-          start: pd.Timestamp | None = None, climars: dict | None = None, alertas: list | None = None) -> dict:
+          start: pd.Timestamp | None = None, climars: dict | None = None, alertas: list | None = None,
+          skipped: frozenset[str] = frozenset()) -> dict:
     when = (pd.Timestamp.now(tz="UTC") if when is None else pd.Timestamp(when)).floor("h")
     if when.tzinfo is None:
         when = when.tz_localize("UTC")
     bundle = bundle or model.load()
-    src = src or table.load_sources()
+    src = src or table.load_sources(missing_gauges_ok="pluviometros" in skipped)
+    src = blank_sources(src, skipped)
     ana_now = _latest(src.ana["pm"], when, 0)
     clima = None
     if climars is None or alertas is None:
@@ -311,6 +369,8 @@ def build(when: pd.Timestamp | None = None, bundle: model.Bundle | None = None, 
             rows = lead_rows(src, when, start)
         except ValueError:
             rows = None
+        if rows is not None and "pluviometros" in skipped:
+            _blank_gauge_features(rows)
     display_age = (when - display_at) / pd.Timedelta(hours=1) if display_at is not None else np.nan
     extra = {
         "cota_cm": None if not np.isfinite(display_cm) else round(float(display_cm), 1),
@@ -322,9 +382,11 @@ def build(when: pd.Timestamp | None = None, bundle: model.Bundle | None = None, 
         "alertas": alertas or [],
         "conferencia": conferencia,
     }
+    if skipped:
+        extra["fontes_puladas"] = sorted(skipped)
     motivo = None if np.isfinite(display_age) and display_age <= config.MAX_AGE_H else "dados atrasados"
     return document_from(bundle, when, model_h0 if np.isfinite(model_h0) else display_cm, model_at or display_at,
-                         float(display_age) if np.isfinite(display_age) else np.nan, trend, rows, motivo, extra)
+                         float(display_age) if np.isfinite(display_age) else np.nan, trend, rows, motivo, extra, skipped)
 
 
 def write_outputs(doc: dict) -> None:
@@ -342,15 +404,17 @@ def main() -> int:
     args = parser.parse_args()
     if not model.NPZ_PATH.exists():
         raise SystemExit("falta o modelo de produção: python -m src.product.train")
+    skipped: frozenset[str] = frozenset()
     if not args.sem_atualizar:
         from src.product import refresh
 
-        refresh.refresh()
+        _notes, skipped = refresh.refresh()
     when = pd.Timestamp(args.quando, tz="UTC") if args.quando else pd.Timestamp.now(tz="UTC")
-    doc = build(when)
+    doc = build(when, skipped=skipped)
     write_outputs(doc)
     age = doc["idade_horas"]
-    print(f"emissão {doc['emitido_em']} veredito={doc['veredito']} cota={doc['cota_cm']} idade_h={age}", flush=True)
+    reserva = f" {doc['reserva']}" if doc.get("reserva") else ""
+    print(f"emissão {doc['emitido_em']} veredito={doc['veredito']} cota={doc['cota_cm']} idade_h={age}{reserva}", flush=True)
     return 0
 
 
