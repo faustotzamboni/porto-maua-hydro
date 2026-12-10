@@ -1,3 +1,4 @@
 {"emitido_em":"2026-12-10T14:00:00Z","h0_cm":353.0,"prazos_cm":{"ecmwf":{"48":null,"72":null},"gfs":{"48":null,"72":null}},"motivos":{"solo":"era5_land sem atualização","ecmwf":"era5_land sem atualização","gfs":"era5_land sem atualização"}}
 {"emitido_em":"2026-12-10T16:00:00Z","h0_cm":351.0,"prazos_cm":{"ecmwf":{"48":352.5,"72":325.2},"gfs":{"48":314.7,"72":293.5}},"motivos":{"solo":null,"ecmwf":null,"gfs":"prev_gfs_seamless sem atualização"}}
 {"emitido_em":"2026-12-10T17:00:00Z","h0_cm":350.0,"prazos_cm":{"ecmwf":{"48":361.3,"72":334.4},"gfs":{"48":327.6,"72":306.9}},"motivos":{"solo":null,"ecmwf":null,"gfs":"prev_gfs_seamless sem atualização"}}
+{"emitido_em":"2026-12-10T18:00:00Z","h0_cm":348.0,"prazos_cm":{"ecmwf":{"48":351.8,"72":326.5},"gfs":{"48":319.6,"72":302.9}},"motivos":{"solo":null,"ecmwf":null,"gfs":"prev_gfs_seamless sem atualização"}}
