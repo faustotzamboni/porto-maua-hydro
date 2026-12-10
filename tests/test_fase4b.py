@@ -119,6 +119,18 @@ def test_update_time_round_trips_and_the_age_is_recorded(monkeypatch, tmp_path):
     assert ages["solo"]["dado_ate"] is None
 
 
+def test_future_rain_uses_the_soil_known_at_emission():
+    from src.backtest.fase4b import LAG_H, forecast_generated
+
+    zone = "altouruguai_portomaua"
+    emitted = pd.Timestamp("2026-01-10", tz="UTC")
+    hours = pd.date_range(emitted - pd.Timedelta(hours=200), periods=400, freq="h", tz="UTC")
+    prev = {day: pd.DataFrame({zone: np.ones(len(hours))}, index=hours) for day in range(6)}
+    wet = pd.DataFrame({zone: np.where(hours <= emitted, 0.0, 9.0)}, index=hours)
+    agua = forecast_generated(pd.DatetimeIndex([emitted]), prev, wet, LAG_H[zone] + 24)
+    assert agua.iloc[0, 0] == 0.0
+
+
 def test_covered_sum_drops_a_window_below_80_percent():
     values = np.array([[1.0, 1.0, 1.0, 1.0, np.nan], [1.0, np.nan, np.nan, np.nan, np.nan]])
     out = covered_sum(values)

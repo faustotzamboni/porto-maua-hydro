@@ -51,15 +51,15 @@ Defluência futura da Foz (Foz do Chapecó, Itá, Machadinho, Barra Grande, Camp
 | prazo | M1 | ECMWF | GFS |
 |---|---:|---:|---:|
 | 48 h | 121 | 92 | 96 |
-| 72 h | 171 | 108 | 111 |
+| 72 h | 171 | 108 | 110 |
 
 São 2 folds com 30 pares ou mais: ano_2024 e ano_2025. ano_2023 não tem par na faixa nesse recorte. A cheia de mai/2024 fica de fora da folga, como no restante da fase. A folga pede 5% nos 2. A persistência nesse período é 204 cm em 48 h e 235 cm em 72 h: ECMWF e GFS vencem a persistência e o M1.
-- ecmwf 48 h: passa. ano_2024 88×112 cm, ano_2025 100×134 cm. n = 1265.
+- ecmwf 48 h: passa. ano_2024 88×112 cm, ano_2025 99×134 cm. n = 1265.
 - ecmwf 72 h: passa. ano_2024 104×163 cm, ano_2025 114×185 cm. n = 1263.
 - gfs 48 h: passa. ano_2024 94×112 cm, ano_2025 99×134 cm. n = 1265.
-- gfs 72 h: passa. ano_2024 109×163 cm, ano_2025 114×185 cm. n = 1263.
+- gfs 72 h: passa. ano_2024 108×163 cm, ano_2025 114×185 cm. n = 1263.
 - 96 h, sem M1: ECMWF 120 cm, GFS 136 cm, persistência 249 cm, tendência amortecida 266 cm (n ECMWF = 1217).
-- 120 h, sem M1: ECMWF 141 cm, GFS 162 cm, persistência 270 cm, tendência amortecida 287 cm (n ECMWF = 1203).
+- 120 h, sem M1: ECMWF 143 cm, GFS 165 cm, persistência 270 cm, tendência amortecida 287 cm (n ECMWF = 1203).
 
 Sanidade (`python -m src.backtest.fase4b --sanidade`), nas mesmas linhas desde 2024-02: chuva perfeita 94 cm em 48 h e 102 cm em 72 h. ECMWF 92 e 108, GFS 96 e 111. A prevista não ganha da perfeita por mais de 10% (em 48 h o ECMWF fica 2% abaixo; em 72 h fica acima).
 

@@ -315,8 +315,11 @@ def forecast_generated(index: pd.DatetimeIndex, prev: dict[int, pd.DataFrame], w
             continue
         offsets = np.arange(-lag + 1, lead - lag + 1)
         rain_mm = np.asarray(rain.forecast_rain_matrix(prev, zone, index, offsets), float)
+        # A série já está atrasada 6 dias. Hora de chuva depois da emissão pediria umidade
+        # ainda não publicada: vale a última conhecida, a da própria emissão.
         wet_at = np.column_stack([
-            at_hours(wet[zone], index + pd.Timedelta(hours=int(off))) for off in offsets
+            at_hours(wet[zone], index if int(off) > 0 else index + pd.Timedelta(hours=int(off)))
+            for off in offsets
         ])
         values = np.where(np.isfinite(rain_mm) & np.isfinite(wet_at), rain_mm * wet_at, np.nan)
         cols[f"agua_{zone}"] = covered_sum(values)

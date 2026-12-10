@@ -6,18 +6,20 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## 10/12/2026 (noite): bloco "enquanto a sombra acumula"
 
-O painel não mudou. `python -m pytest -q`: 156 passed (7 novos em `tests/test_fase4b.py`, `tests/test_product_refresh.py` e `tests/test_sombra_semanal.py`; nenhum teste antigo mudou).
+O painel não mudou. `python -m pytest -q`: 157 passed (8 novos em `tests/test_fase4b.py`, `tests/test_product_refresh.py` e `tests/test_sombra_semanal.py`; nenhum teste antigo mudou).
 
-**1. Sombra em 96 e 120 h** (commit `90ba141`). O ECMWF passou a ter 48, 72, 96 e 120 h. Em 96 e 120 h, o estado do rio é o da linha de features de 72 h e a água gerada é a do prazo, como no experimento. A linha do artefato diz `"linha": 72`. O GFS continua só em 48 e 72 h. Os modelos de 48 e 72 h ficaram idênticos aos do artefato anterior (comparado com `git show`). O treino tem 13.825 linhas em 96 h e 13.791 em 120 h.
+**1. Sombra em 96 e 120 h.** O ECMWF passou a ter 48, 72, 96 e 120 h. Em 96 e 120 h, o estado do rio é o da linha de features de 72 h e a água gerada é a do prazo, como no experimento. A linha do artefato diz `"linha": 72`. O GFS continua só em 48 e 72 h. O treino tem 13.825 linhas em 96 h e 13.791 em 120 h.
 
-Não há M1 nesses prazos. `python -m src.backtest.fase4b`, desde 2024-02-06, faixa 600–1000 cm, sem a cheia de mai/2024:
+Não há M1 nesses prazos. `python -m src.backtest.fase4b`, desde 2024-02-06, faixa 600–1000 cm, sem a cheia de mai/2024. A umidade da chuva futura é a última já publicada na emissão: a série atrasada 6 dias, sem usar a umidade de uma hora que ainda não chegou. Sem esse corte, o backtest usava umidade posterior à emissão e, ao vivo, 120 h saía vazio.
 
-| prazo | ECMWF | persistência | tendência amortecida | n |
-|---|---:|---:|---:|---:|
-| 96 h | 120 | 249 | 266 | 1.217 |
-| 120 h | 141 | 270 | 287 | 1.203 |
+| prazo | ECMWF | GFS | persistência | tendência amortecida | n |
+|---|---:|---:|---:|---:|---:|
+| 96 h | 120 | 136 | 249 | 266 | 1.217 |
+| 120 h | 143 | 165 | 270 | 287 | 1.203 |
 
-A tendência amortecida é nova na tabela e perde para a persistência nos dois prazos.
+Em 48 e 72 h o ECMWF continua 92 e 108 cm (M1 121 e 171). O GFS em 72 h ficou 110 cm; antes do corte da umidade era 111. A tendência amortecida perde para a persistência nos dois prazos longos.
+
+A primeira emissão com 96 h foi a das 19:00 UTC (execução `48622892488`, commit `6ce88ee`, antes do corte da umidade). Cota 345 cm. ECMWF 48 h 328,5, 72 h 314,7, 96 h 317,4 e 120 h vazio, com o motivo "chuva prevista sem a janela": a umidade no cache ia até 2026-12-04 23:00, e a janela de 120 h pedia hora de chuva depois disso. ECMWF e GFS tinham acabado de atualizar (`idade_h` 0,1; dado até 2026-12-15 23:00). A hora seguinte, já com o corte, é a que passa a gravar 120 h.
 
 **2. GFS desatualizado.** No Actions, o GFS falha no handshake TLS dos lotes 0 e 70 (execução `48599751971`), e a sombra usa o cache. Cada linha da sombra ganhou o campo `fontes`, com `baixado_em`, `idade_h` e `dado_ate` para `ecmwf`, `gfs` e `solo`.
 - `baixado_em` é a hora da última resposta inteira. O `refresh` grava essa hora em `data/processed/features/atualizado_<produto>.json`, que vai junto no cache do Actions.
