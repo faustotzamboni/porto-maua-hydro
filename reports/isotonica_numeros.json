@@ -1,0 +1,98 @@
+{
+  "comando": "python -m src.backtest.isotonica",
+  "emissoes_ate_utc": "2025-12-06 23:00",
+  "folds": [
+    "ano_2019",
+    "ano_2020",
+    "ano_2021",
+    "ano_2022",
+    "ano_2023",
+    "ano_2024",
+    "cheia_2024_05",
+    "ano_2025"
+  ],
+  "criterio": "confiabilidade em 24 h até 0,10 e Brier não pior em cada prazo",
+  "resultados": {
+    "1": {
+      "n": 39817,
+      "eventos": 777,
+      "brier": 0.00027515069313012165,
+      "brier_iso": 0.0002622899106248611,
+      "confiabilidade": 0.00018165410160364548,
+      "confiabilidade_iso": 0.07934053102757288
+    },
+    "3": {
+      "n": 39585,
+      "eventos": 771,
+      "brier": 0.0003917174949691146,
+      "brier_iso": 0.0004025594976810567,
+      "confiabilidade": 0.10485426651879358,
+      "confiabilidade_iso": 0.053652745218725956
+    },
+    "6": {
+      "n": 39320,
+      "eventos": 765,
+      "brier": 0.0006347130798297302,
+      "brier_iso": 0.0007458528909881279,
+      "confiabilidade": 0.07574622320964375,
+      "confiabilidade_iso": 0.08900495706238681
+    },
+    "12": {
+      "n": 39523,
+      "eventos": 759,
+      "brier": 0.001212280753249548,
+      "brier_iso": 0.0012533532540385623,
+      "confiabilidade": 0.07579245775082884,
+      "confiabilidade_iso": 0.07339813973238075
+    },
+    "18": {
+      "n": 39475,
+      "eventos": 758,
+      "brier": 0.0022200669065951546,
+      "brier_iso": 0.002163899078455019,
+      "confiabilidade": 0.11352304405422507,
+      "confiabilidade_iso": 0.11483477754151472
+    },
+    "24": {
+      "n": 39473,
+      "eventos": 758,
+      "brier": 0.0034003358887837133,
+      "brier_iso": 0.0033798005080534813,
+      "confiabilidade": 0.1311067375502728,
+      "confiabilidade_iso": 0.1158555961149664
+    },
+    "36": {
+      "n": 39257,
+      "eventos": 773,
+      "brier": 0.005417476680778374,
+      "brier_iso": 0.005351580982577692,
+      "confiabilidade": 0.07389223021810452,
+      "confiabilidade_iso": 0.06465398990278216
+    },
+    "48": {
+      "n": 13065,
+      "eventos": 111,
+      "brier": 0.006712114936945447,
+      "brier_iso": 0.007058850571564779,
+      "confiabilidade": 0.14458873572805772,
+      "confiabilidade_iso": 0.20440888876647798
+    },
+    "60": {
+      "n": 12749,
+      "eventos": 111,
+      "brier": 0.008248959449044167,
+      "brier_iso": 0.008702619238252834,
+      "confiabilidade": 0.186880604481991,
+      "confiabilidade_iso": 0.2697352824888852
+    },
+    "72": {
+      "n": 13041,
+      "eventos": 111,
+      "brier": 0.009123436899942008,
+      "brier_iso": 0.009860137272596154,
+      "confiabilidade": 0.2988344994639207,
+      "confiabilidade_iso": 0.3311522653736912
+    }
+  },
+  "passa": false
+}
