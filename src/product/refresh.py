@@ -257,14 +257,24 @@ def update_recent_zones(product_name: str, columns: tuple[str, ...], *, days: in
             raise TimeoutError(f"passou de {seconds:.0f} s")
         points = grid.iloc[offset : offset + openmeteo.BATCH]
         url = openmeteo.request_url(product, points, start, end)
-        timeout = 45 if remain is None else min(30.0, remain)
+        timeout = 45.0 if remain is None else min(40.0, remain)
         try:
             payload = fetch(url, timeout=timeout, retries=0)
         except (FetchError, TimeoutError, OSError) as error:
-            log(f"{product_name} lote {offset} não veio: {error!r}"[:180])
-            if deadline is not None and time.monotonic() >= deadline - 1:
-                raise TimeoutError(f"passou de {seconds:.0f} s") from error
-            return f"{product_name} sem atualização"
+            # A causa fica no fim da mensagem; a URL, no começo. Um lote que falha
+            # uma vez é pedido de novo enquanto ainda há tempo (o ERA5-Land falhou
+            # no lote 20 em 10/12/2026 14:00 UTC e a sombra ficou sem número).
+            log(f"{product_name} lote {offset} não veio: {repr(error)[-160:]}")
+            remain = None if deadline is None else deadline - time.monotonic()
+            if remain is not None and remain < 15:
+                if remain <= 1:
+                    raise TimeoutError(f"passou de {seconds:.0f} s") from error
+                return f"{product_name} sem atualização"
+            try:
+                payload = fetch(url, timeout=40 if remain is None else min(40.0, remain), retries=0)
+            except (FetchError, TimeoutError, OSError) as again:
+                log(f"{product_name} lote {offset} de novo: {repr(again)[-160:]}")
+                return f"{product_name} sem atualização"
         frames.append(openmeteo.parse(payload, points))
     long = pd.concat(frames, ignore_index=True)
     for col in columns:

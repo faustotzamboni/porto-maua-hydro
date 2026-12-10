@@ -65,11 +65,10 @@ def emission_line(when: pd.Timestamp, h0: float, src, rows: dict, spec: dict, no
     notes = notes or []
     index = pd.DatetimeIndex([pd.Timestamp(when)])
     wet = wetness(index)
-    soil_note = _note_for(notes, "solo")
     at_emission = np.column_stack([at_hours(wet[col], index) for col in wet.columns]) if len(wet.columns) else np.empty((1, 0))
     soil_ok = bool(at_emission.size and np.isfinite(at_emission).any())
-    if not soil_ok and soil_note is None:
-        soil_note = f"umidade sem a hora de {SOIL_DELAY_H} h atrás"
+    # Uma falha da coleta só tira o número quando a hora atrasada realmente não está no cache.
+    soil_note = None if soil_ok else (_note_for(notes, "solo") or f"umidade sem a hora de {SOIL_DELAY_H} h atrás")
     prazos: dict[str, dict] = {}
     motivos: dict[str, str | None] = {"solo": soil_note}
     for name, models in spec["modelos"].items():
