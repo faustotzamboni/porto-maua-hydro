@@ -1,10 +1,10 @@
 {
   "procedimento": "M1 congelado, retreinado com todos os dados até a última hora",
   "comando": "python -m src.product.train",
-  "gerado_em_utc": "2026-12-08 16:27",
-  "treino_ultima_hora_utc": "2026-12-08 15:00",
-  "n_emissoes": 52572,
-  "n_rotuladas": 51913,
+  "gerado_em_utc": "2026-12-10 20:55",
+  "treino_ultima_hora_utc": "2026-12-09 13:00",
+  "n_emissoes": 52594,
+  "n_rotuladas": 51935,
   "folds": [
     "ano_2019",
     "ano_2020",
@@ -17,7 +17,7 @@
     "ano_2026"
   ],
   "qc_features": "causal",
-  "chuva_observada_ate_utc": "2026-12-07 03:00",
+  "chuva_observada_ate_utc": "2026-12-09 15:00",
   "desempenho_publicado": {
     "fonte": "reports/holdout.md",
     "comando": "python -m src.backtest.holdout",
@@ -69,94 +69,94 @@
     "Pico de cheia tende a sair alto.",
     "Subida repentina por chuva forte pode chegar sem aviso."
   ],
-  "nota": "O desempenho publicado é o do holdout. O MAE fora da amostra abaixo é só sanidade do ajuste, não o número do produto.",
+  "nota": "O desempenho publicado é o do holdout, com a calibração anterior. As faixas deste artefato são a faixa_conhecida, adotada pela revisão de 10/12/2026; a prova final é ao vivo. O MAE fora da amostra abaixo é só sanidade do ajuste, não o número do produto.",
   "sanidade_oof": {
     "base_1": {
-      "n_cal": 49557,
+      "n_cal": 49579,
       "oof_faixa": {
         "n": 3328,
         "mae_cm": 2.1
       }
     },
     "base_3": {
-      "n_cal": 49323,
+      "n_cal": 49345,
       "oof_faixa": {
         "n": 3317,
         "mae_cm": 3.8
       }
     },
     "base_6": {
-      "n_cal": 49055,
+      "n_cal": 49077,
       "oof_faixa": {
         "n": 3298,
         "mae_cm": 6.7
       }
     },
     "base_12": {
-      "n_cal": 49252,
+      "n_cal": 49274,
       "oof_faixa": {
         "n": 3286,
         "mae_cm": 12.4
       }
     },
     "base_18": {
-      "n_cal": 49202,
+      "n_cal": 49224,
       "oof_faixa": {
         "n": 3315,
         "mae_cm": 20.2
       }
     },
     "base_24": {
-      "n_cal": 49200,
+      "n_cal": 49222,
       "oof_faixa": {
         "n": 3315,
         "mae_cm": 29.0
       }
     },
     "base_36": {
-      "n_cal": 48984,
+      "n_cal": 49006,
       "oof_faixa": {
         "n": 3259,
         "mae_cm": 55.2
       }
     },
     "base_48": {
-      "n_cal": 48940,
+      "n_cal": 48962,
       "oof_faixa": {
         "n": 3289,
         "mae_cm": 80.2
       }
     },
     "ecmwf_48": {
-      "n_cal": 22792,
+      "n_cal": 22814,
       "oof_faixa": {
         "n": 2070,
         "mae_cm": 71.6
       }
     },
     "base_60": {
-      "n_cal": 48759,
+      "n_cal": 48780,
       "oof_faixa": {
         "n": 3238,
         "mae_cm": 98.3
       }
     },
     "ecmwf_60": {
-      "n_cal": 22476,
+      "n_cal": 22497,
       "oof_faixa": {
         "n": 2056,
         "mae_cm": 82.5
       }
     },
     "base_72": {
-      "n_cal": 48760,
+      "n_cal": 48781,
       "oof_faixa": {
         "n": 3274,
-        "mae_cm": 109.6
+        "mae_cm": 109.5
       }
     },
     "ecmwf_72": {
-      "n_cal": 22769,
+      "n_cal": 22790,
       "oof_faixa": {
         "n": 2070,
         "mae_cm": 83.3
@@ -165,6 +165,8 @@
   },
   "sem_regra_de_cheia": true,
   "sem_isotonica": true,
+  "calibracao_faixas": "faixa_conhecida",
+  "prova_faixas": "ao vivo",
   "models": [
     {
       "family": "base",
@@ -4300,5 +4302,5 @@
     "chuva_prev_ecmwf_acima_foz",
     "tem_prev_ecmwf"
   ],
-  "reserva_ons": "M1 sem as colunas das usinas, o mesmo procedimento da Fase 4, treinado até 2026-12-08 15:00 UTC"
+  "reserva_ons": "M1 sem as colunas das usinas, o mesmo procedimento da Fase 4, treinado até 2026-12-09 13:00 UTC"
 }
