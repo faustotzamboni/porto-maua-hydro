@@ -77,4 +77,5 @@ def test_high_river_paints_the_zone_above_800():
     page = panel.html_page(doc)
     assert 'fill="#fbe5e5"' in page
     assert "acima da escala" not in page
+    assert "sombra" not in page
     assert ">paralisação</text>" in page

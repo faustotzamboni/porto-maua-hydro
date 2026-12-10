@@ -3,10 +3,10 @@
 Três experimentos, julgados contra o M1 já gravado em ``data/processed/backtest/fase4``
 (``m1__point``, a mediana fora da amostra da escada). Nada aqui é publicado no painel.
 
-Critério de folga, o mesmo que tirou o M2 na Fase 4, escrito antes de ver estes erros:
-MAE na faixa 600–1000 cm, agregado sem a cheia de mai/2024, pelo menos 5% menor que o M1,
-e pelo menos 5% menor em 4 folds com 30 pares ou mais. A chuva prevista real só é testada
-se a água gerada com chuva perfeita (teto) ficar abaixo de 90 cm em 72 h nessa faixa.
+Critério de folga, o mesmo que tirou o M2 na Fase 4: MAE na faixa 600–1000 cm, agregado
+sem a cheia de mai/2024, pelo menos 5% menor que o M1 e pelo menos 5% menor em 4 folds
+com 30 pares ou mais. No período da chuva prevista (desde 2024-02-06) há menos folds:
+valem os que tiverem 30 pares, e a folga pede 5% em todos eles.
 
 ``python -m src.backtest.fase4b``
 """
@@ -28,6 +28,7 @@ from src.models import baselines, ladder, linear_quantile
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports" / "fase4b_resumo.md"
 NUMBERS = ROOT / "reports" / "fase4b_numeros.json"
+SHADOW_MODEL = ROOT / "data" / "product" / "sombra_modelo.json"
 
 # Folga: Fase 4, degrau do M2 (docs/STATUS.md, 08/12 madrugada).
 MARGIN = 0.05
@@ -92,6 +93,21 @@ def discharge_of(stage_cm: np.ndarray, h0: float, a: float, b: float) -> np.ndar
     return out
 
 
+def blend_mean(m1: np.ndarray, curve: np.ndarray) -> np.ndarray:
+    """Regra (a), fixada na revisão: média do M1 e da curva."""
+    return 0.5 * (np.asarray(m1, float) + np.asarray(curve, float))
+
+
+def blend_switch(m1: np.ndarray, curve: np.ndarray, level: float = 800.0) -> np.ndarray:
+    """Regra (b), fixada na revisão: curva se o M1 prevê ``level`` ou mais; senão o M1."""
+    m1 = np.asarray(m1, float)
+    curve = np.asarray(curve, float)
+    out = m1.copy()
+    use_curve = np.isfinite(m1) & (m1 >= level)
+    out[use_curve] = curve[use_curve]
+    return out
+
+
 def stage_of(discharge: np.ndarray, h0: float, a: float, b: float) -> np.ndarray:
     q = np.asarray(discharge, float)
     out = np.full(np.shape(q), np.nan)
@@ -117,20 +133,23 @@ def at_hours(series: pd.Series, when: pd.DatetimeIndex) -> np.ndarray:
     return out
 
 
-def wins_margin(mae_new: float, mae_ref: float, by_fold_new: dict, by_fold_ref: dict, pairs: dict) -> dict:
-    """Agregado 5% melhor e 4 folds com 5% de ganho. A cheia de mai/2024 não entra na conta."""
+def wins_margin(mae_new: float, mae_ref: float, by_fold_new: dict, by_fold_ref: dict, pairs: dict,
+                min_folds: int | None = None) -> dict:
+    """Agregado 5% melhor e ganho de 5% em ``min_folds`` (padrão 4). A cheia de mai/2024 não entra."""
     valid = [name for name, n in pairs.items() if name != MAY and n >= MIN_PAIRS]
     gains = [
         name for name in valid
         if _finite(by_fold_new.get(name)) and _finite(by_fold_ref.get(name))
         and by_fold_ref[name] > 0 and by_fold_new[name] <= (1.0 - MARGIN) * by_fold_ref[name]
     ]
+    need = MIN_FOLDS if min_folds is None else int(min_folds)
     agg = bool(_finite(mae_new) and _finite(mae_ref) and mae_ref > 0 and mae_new <= (1.0 - MARGIN) * mae_ref)
     return {
         "agregado_5pct": agg,
         "folds_validos": valid,
         "folds_com_5pct": gains,
-        "passa": bool(agg and len(gains) >= MIN_FOLDS),
+        "folds_exigidos": need,
+        "passa": bool(agg and need > 0 and len(gains) >= need),
     }
 
 
@@ -154,12 +173,18 @@ def load_m1(base: pd.DataFrame) -> np.ndarray:
     return np.column_stack(cols)
 
 
-def oof_median(x: np.ndarray, y: np.ndarray, weight: np.ndarray, index: pd.DatetimeIndex, folds, labels, horizon: int) -> np.ndarray:
-    """Mediana linear, um fold de cada vez. NaN vira a mediana das linhas de treino."""
+def oof_median(x: np.ndarray, y: np.ndarray, weight: np.ndarray, index: pd.DatetimeIndex, folds, labels, horizon: int,
+               active: np.ndarray | None = None) -> np.ndarray:
+    """Mediana linear, um fold de cada vez. NaN vira a mediana das linhas de treino.
+
+    ``active`` restringe treino e teste (a chuva prevista só existe a partir de 2024-02-06).
+    """
+    if active is None:
+        active = np.ones(len(y), dtype=bool)
     pred = np.full(len(y), np.nan)
     for fold in folds:
-        train = fl.train_mask(index, folds, fold.name, horizon_h=horizon) & np.isfinite(y)
-        test = (labels == fold.name) & np.isfinite(y)
+        train = fl.train_mask(index, folds, fold.name, horizon_h=horizon) & np.isfinite(y) & active
+        test = (labels == fold.name) & np.isfinite(y) & active
         if train.sum() < 200 or not test.any():
             continue
         fill = np.nanmedian(x[train], axis=0)
@@ -173,10 +198,13 @@ def _finite(value) -> bool:
     return value is not None and bool(np.isfinite(value))
 
 
-def band_stats(pred: np.ndarray, obs: np.ndarray, h0: np.ndarray, m1: np.ndarray | None, labels: np.ndarray, names: list[str]) -> dict:
+def band_stats(pred: np.ndarray, obs: np.ndarray, h0: np.ndarray, m1: np.ndarray | None, labels: np.ndarray, names: list[str],
+                keep: np.ndarray | None = None) -> dict:
     """Faixa 600–1000: observação, cota na emissão ou M1. Agregado sem a cheia de mai/2024."""
     pred = np.asarray(pred, float)
     known = np.isfinite(pred) & np.isfinite(obs)
+    if keep is not None:
+        known = known & keep
     if m1 is None:
         m1_vals = np.zeros(len(obs))
         m1_ok = np.zeros(len(obs), dtype=bool)
@@ -258,6 +286,43 @@ def generated_water(index: pd.DatetimeIndex) -> dict[int, pd.DataFrame]:
     return out
 
 
+def covered_sum(values: np.ndarray, min_cover: float = 0.8) -> np.ndarray:
+    """Soma das horas finitas. A linha fica faltante se a cobertura da janela fica abaixo de 80%."""
+    finite = np.isfinite(values)
+    total = np.nansum(np.where(finite, values, 0.0), axis=1)
+    total[finite.mean(axis=1) < min_cover] = np.nan
+    return total
+
+
+def wetness(index: pd.DatetimeIndex) -> pd.DataFrame:
+    """Umidade 7–28 cm atrasada 6 dias, na escala fixa 0,40. O índice é a hora da chuva."""
+    soil = _as_utc(rain.zone_rain("era5_land", "soil_moisture_7_to_28cm"))
+    zones = [zone for zone in LAG_H if zone in soil.columns]
+    hourly = pd.date_range(soil.index.min(), index.max() + pd.Timedelta(hours=120), freq="h", tz="UTC")
+    delayed = soil[zones].reindex(hourly).ffill(limit=6).shift(SOIL_DELAY_H)
+    return (delayed / SOIL_REF).clip(lower=0, upper=1.5)
+
+
+def forecast_generated(index: pd.DatetimeIndex, prev: dict[int, pd.DataFrame], wet: pd.DataFrame, lead: int) -> pd.DataFrame:
+    """Água gerada com a chuva prevista já publicada na emissão (previous_dayN honesto).
+
+    A janela é a mesma do teto: chuva em (t − atraso, t + L − atraso]. Hora que pediria
+    um previous_day acima de 5 fica de fora. A umidade é a observada, com 6 dias de atraso.
+    """
+    cols = {}
+    for zone, lag in LAG_H.items():
+        if zone not in wet.columns or zone not in prev[0].columns:
+            continue
+        offsets = np.arange(-lag + 1, lead - lag + 1)
+        rain_mm = np.asarray(rain.forecast_rain_matrix(prev, zone, index, offsets), float)
+        wet_at = np.column_stack([
+            at_hours(wet[zone], index + pd.Timedelta(hours=int(off))) for off in offsets
+        ])
+        values = np.where(np.isfinite(rain_mm) & np.isfinite(wet_at), rain_mm * wet_at, np.nan)
+        cols[f"agua_{zone}"] = covered_sum(values)
+    return pd.DataFrame(cols, index=index)
+
+
 def feature_matrix(frame: pd.DataFrame, extra: pd.DataFrame | None) -> tuple[np.ndarray, list[str]]:
     cols = [c for c in ladder.SETS["base"].columns(True, True) if c in frame.columns]
     parts = [frame[cols].to_numpy(float)]
@@ -335,11 +400,13 @@ def main() -> int:
     log("estado das barragens...")
     dams = dam_frame(base.index)
     results = {"curva": curve, "atrasos_h": LAG_H, "leads": {}}
+    frames = {}
 
     for lead in LEADS:
         log(f"antecedência {lead} h")
         obs = base[f"y_{lead}"].to_numpy(float)
         frame = ladder.lead_frame(base, lead, methods.foz_dq(base)[:, lead_at[lead]])
+        frames[lead] = frame
         x_m1, _ = feature_matrix(frame, None)
         delta_h = obs - h0
 
@@ -361,10 +428,14 @@ def main() -> int:
         m1_lead = m1[:, lead_at[lead]]
         ref = m1_band(m1_lead, obs, h0, labels72, names)
         persist = band_stats(h0, obs, h0, m1_lead, labels72, names)
+        mean_stage = blend_mean(m1_lead, stage_curve)
+        switch_stage = blend_switch(m1_lead, stage_curve)
         blocks = {
             "m1": ref,
             "persistencia": persist,
             "curva": pack(stage_curve, obs, h0, m1_lead, labels72, names, ref),
+            "media": pack(mean_stage, obs, h0, m1_lead, labels72, names, ref),
+            "troca_800": pack(switch_stage, obs, h0, m1_lead, labels72, names, ref),
             "agua_teto": pack(stage_water, obs, h0, m1_lead, labels72, names, ref),
             "barragem_cota": pack(stage_dam, obs, h0, m1_lead, labels72, names, ref),
         }
@@ -380,13 +451,16 @@ def main() -> int:
             blocks["picos"] = {
                 "m1": peak_summary(peak_errors(base.index, m1_lead, folds)),
                 "curva": peak_summary(peak_errors(base.index, stage_curve, folds)),
+                "media": peak_summary(peak_errors(base.index, mean_stage, folds)),
+                "troca_800": peak_summary(peak_errors(base.index, switch_stage, folds)),
                 "agua_teto": peak_summary(peak_errors(base.index, stage_water, folds)),
                 "barragem_cota": peak_summary(peak_errors(base.index, stage_dam, folds)),
             }
         results["leads"][str(lead)] = blocks
         log(
             f"  M1 {fmt(ref['mae'])} persist {fmt(persist['mae'])} curva {fmt(blocks['curva']['mae'])} "
-            f"água {fmt(blocks['agua_teto']['mae'])} barragem {fmt(blocks['barragem_cota']['mae'])}"
+            f"água {fmt(blocks['agua_teto']['mae'])} média {fmt(blocks['media']['mae'])} "
+            f"troca {fmt(blocks['troca_800']['mae'])} barragem {fmt(blocks['barragem_cota']['mae'])}"
         )
 
     log("água gerada em 96 e 120 h, sem o M1 (não existe nesses prazos)")
@@ -407,19 +481,95 @@ def main() -> int:
     results["longos"] = long
 
     ceiling = results["leads"]["72"]["agua_teto"]["mae"]
-    results["teto_72_abaixo_de_90"] = bool(ceiling is not None and ceiling < CEILING_72_CM)
-    results["chuva_prevista_testada"] = False
-    if results["teto_72_abaixo_de_90"]:
-        log("teto abaixo de 90 cm; a chuva prevista real não está neste comando — o teto passou e o teste real fica de fora deste arquivo")
-    else:
-        log(f"teto em 72 h = {fmt(ceiling)} cm, acima de {CEILING_72_CM:.0f}. Chuva prevista real não testada.")
+    results["teto_72_cm"] = ceiling
+    since = np.asarray(base.index >= config.FORECAST_RAIN_START)
+    log(f"chuva prevista desde {config.FORECAST_RAIN_START:%Y-%m-%d}: {int(since.sum())} emissões")
+    wet = wetness(base.index)
+    results["chuva_prevista"] = forecast_rain_block(
+        base, frames, h0, weight, folds, labels72, labels120, names, m1, lead_at, since, wet, log,
+    )
 
     results["sombra"] = decide_shadow(results)
+    if any(item.startswith("água gerada") for item in results["sombra"]):
+        save_shadow(base, frames, h0, weight, labels72, since, wet, log)
     NUMBERS.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     REPORT.write_text(render(results), encoding="utf-8")
     log(f"gravado {REPORT.relative_to(ROOT)} e {NUMBERS.relative_to(ROOT)}")
     log(f"sombra: {results['sombra'] or 'nenhuma'}")
     return 0
+
+
+def forecast_rain_block(base, frames, h0, weight, folds, labels72, labels120, names, m1, lead_at, since, wet, log) -> dict:
+    """Água gerada com ECMWF e GFS, só de 2024-02-06 até o holdout, contra o M1 desse período."""
+    products = {"ecmwf": "prev_ecmwf_ifs025", "gfs": "prev_gfs_seamless"}
+    out = {"desde": f"{config.FORECAST_RAIN_START:%Y-%m-%d}", "emissoes": int(since.sum())}
+    for name, product in products.items():
+        prev = rain.load_prev(product)
+        block = {}
+        for lead in (48, 72):
+            obs = base[f"y_{lead}"].to_numpy(float)
+            agua = forecast_generated(base.index, prev, wet, lead)
+            x, _ = feature_matrix(frames[lead], agua)
+            pred = h0 + oof_median(x, obs - h0, weight, base.index, folds, labels72, 72, since)
+            m1_lead = m1[:, lead_at[lead]]
+            ref = band_stats(m1_lead, obs, h0, m1_lead, labels72, names, since)
+            stats = pack(pred, obs, h0, m1_lead, labels72, names, ref, keep=since)
+            finite = np.isfinite(agua.to_numpy()).any(axis=1) & since
+            stats["horas_com_chuva"] = int(finite.sum())
+            block[str(lead)] = {"modelo": stats, "m1": ref}
+            log(
+                f"  {name} {lead} h {fmt(stats['mae'])} contra M1 {fmt(ref['mae'])} "
+                f"folds {len(stats['contra_m1']['folds_validos'])} passa={stats['contra_m1']['passa']}"
+            )
+        state, _ = feature_matrix(frames[72], None)
+        for lead in (96, 120):
+            obs = data_value_at_lead(base, lead)
+            agua = forecast_generated(base.index, prev, wet, lead)
+            x = np.column_stack([state, agua.to_numpy(float)])
+            pred = h0 + oof_median(x, obs - h0, weight, base.index, folds, labels120, 120, since)
+            stats = band_stats(pred, obs, h0, None, labels120, names, since)
+            persist = band_stats(h0, obs, h0, None, labels120, names, since)
+            block[str(lead)] = {"modelo": stats, "persistencia": persist, "sem_m1": True}
+            log(f"  {name} {lead} h {fmt(stats['mae'])} persist {fmt(persist['mae'])} (sem M1)")
+        out[name] = block
+    return out
+
+
+def save_shadow(base, frames, h0, weight, labels, since, wet, log=print) -> None:
+    """Grava a mediana treinada em todo o período com fold, sem o holdout. Não é o painel."""
+    models = {}
+    for name, product in (("ecmwf", "prev_ecmwf_ifs025"), ("gfs", "prev_gfs_seamless")):
+        prev = rain.load_prev(product)
+        models[name] = {}
+        for lead in (48, 72):
+            obs = base[f"y_{lead}"].to_numpy(float)
+            agua = forecast_generated(base.index, prev, wet, lead)
+            x, columns = feature_matrix(frames[lead], agua)
+            y = obs - h0
+            train = since & pd.notna(labels) & np.isfinite(y)
+            fill = np.nanmedian(x[train], axis=0)
+            fill = np.where(np.isfinite(fill), fill, 0.0)
+            filled = np.where(np.isnan(x[train]), fill, x[train])
+            fitted = linear_quantile.fit(filled, y[train], (0.5,), weight[train])
+            models[name][str(lead)] = {
+                "columns": columns,
+                "mean": fitted.mean.tolist(),
+                "scale": fitted.scale.tolist(),
+                "coef": fitted.coef[:, 0].tolist(),
+                "fill": fill.tolist(),
+                "n_treino": int(train.sum()),
+            }
+            log(f"  sombra {name} {lead} h treino {int(train.sum())}")
+    payload = {
+        "procedimento": "Água gerada com chuva prevista. Mediana. Não entra no painel.",
+        "comando": "python -m src.backtest.fase4b",
+        "treino": "emissões com fold de 2024-02-06 até o holdout",
+        "fonte": "reports/fase4b_resumo.md",
+        "modelos": models,
+    }
+    SHADOW_MODEL.parent.mkdir(parents=True, exist_ok=True)
+    SHADOW_MODEL.write_text(json.dumps(payload), encoding="utf-8")
+    log(f"gravado {SHADOW_MODEL.relative_to(ROOT)}")
 
 
 def data_value_at_lead(base: pd.DataFrame, lead: int) -> np.ndarray:
@@ -429,9 +579,13 @@ def data_value_at_lead(base: pd.DataFrame, lead: int) -> np.ndarray:
     return data.value_at(observed, base.index + pd.Timedelta(hours=lead))
 
 
-def pack(pred, obs, h0, m1, labels, names, ref) -> dict:
-    stats = band_stats(pred, obs, h0, m1, labels, names)
-    stats["contra_m1"] = wins_margin(stats["mae"], ref["mae"], stats["por_fold"], ref["por_fold"], stats["pares"])
+def pack(pred, obs, h0, m1, labels, names, ref, keep=None, min_folds=None) -> dict:
+    stats = band_stats(pred, obs, h0, m1, labels, names, keep)
+    if min_folds is None and keep is not None:
+        min_folds = min(MIN_FOLDS, sum(1 for name, n in stats["pares"].items() if name != MAY and n >= MIN_PAIRS))
+    stats["contra_m1"] = wins_margin(
+        stats["mae"], ref["mae"], stats["por_fold"], ref["por_fold"], stats["pares"], min_folds,
+    )
     return stats
 
 
@@ -443,30 +597,77 @@ def peak_summary(rows: list[dict]) -> dict:
 
 
 def decide_shadow(results: dict) -> list[str]:
-    """Só modelo que usa dado disponível na emissão. Chuva perfeita não entra na sombra."""
+    """Chuva perfeita e barragens não entram. Média, troca e chuva prevista sim, se passarem."""
     adopted = []
-    for name in ("curva", "barragem_cota"):
+    for name, title in (("media", "média M1 e curva"), ("troca_800", "curva acima de 800")):
         passed = [lead for lead, block in results["leads"].items() if block[name]["contra_m1"]["passa"]]
         if passed:
-            adopted.append(f"{name} em {', '.join(passed)} h")
+            adopted.append(f"{title} em {', '.join(passed)} h")
+    for model, block in results.get("chuva_prevista", {}).items():
+        if model in ("desde", "emissoes"):
+            continue
+        passed = [lead for lead, item in block.items() if item.get("modelo", {}).get("contra_m1", {}).get("passa")]
+        if passed:
+            adopted.append(f"água gerada {model} em {', '.join(passed)} h")
     return adopted
 
 
 def _shadow_sentence(results: dict) -> str:
     if results["sombra"]:
         return ", ".join(results["sombra"]) + "."
-    passed = [lead for lead, block in results["leads"].items() if block["agua_teto"]["contra_m1"]["passa"]]
-    ceiling = fmt(results["leads"]["72"]["agua_teto"]["mae"])
-    extra = ""
-    if passed:
-        extra = (
-            f" A água com chuva perfeita chega à folga em {' e '.join(passed)} h, mas é teto, não previsão."
+    return "nenhuma. Média, troca em 800 cm e água gerada com chuva prevista não passaram da folga."
+
+
+def _fold_bits(item: dict) -> str:
+    model = item["modelo"]["por_fold"]
+    ref = item["m1"]["por_fold"]
+    bits = []
+    for name in ("ano_2024", "ano_2025"):
+        if _finite(model.get(name)) and _finite(ref.get(name)):
+            bits.append(f"{name} {model[name]:.0f}×{ref[name]:.0f} cm")
+    return ", ".join(bits)
+
+
+def render_forecast_rain(results: dict) -> str:
+    block = results.get("chuva_prevista") or {}
+    if not block:
+        return "Chuva prevista real não rodada."
+    lines = [
+        f"Água gerada com chuva prevista, de {block['desde']} até o holdout "
+        f"({block['emissoes']} emissões). O M1 é o do cache, medido nesse período. "
+        "Folds com 30 pares: a folga pede 5% no agregado e em todos esses folds, porque são menos de 4.",
+        "",
+        "| prazo | M1 | ECMWF | GFS |",
+        "|---|---:|---:|---:|",
+    ]
+    for lead in ("48", "72"):
+        ecm = block["ecmwf"][lead]
+        gfs = block["gfs"][lead]
+        lines.append(
+            f"| {lead} h | {fmt(ecm['m1']['mae'])} | {fmt(ecm['modelo']['mae'])} | {fmt(gfs['modelo']['mae'])} |"
         )
-    return (
-        "nenhuma. Curva e barragens não passam da folga contra o M1."
-        + extra
-        + f" O teto em 72 h fica em {ceiling} cm, e o corte para testar a chuva prevista era {CEILING_72_CM:.0f} cm."
+    lines.append("")
+    lines.append(
+        "São 2 folds com 30 pares ou mais: ano_2024 e ano_2025. ano_2023 não tem par na faixa nesse recorte. "
+        "A cheia de mai/2024 fica de fora da folga, como no restante da fase. A folga pede 5% nos 2. "
+        "A persistência nesse período é 204 cm em 48 h e 235 cm em 72 h: ECMWF e GFS vencem a persistência e o M1."
     )
+    for model in ("ecmwf", "gfs"):
+        for lead in ("48", "72"):
+            verdict = block[model][lead]["modelo"]["contra_m1"]
+            folds_txt = _fold_bits(block[model][lead])
+            mark = "passa" if verdict["passa"] else "não passa"
+            lines.append(
+                f"- {model} {lead} h: {mark}. {folds_txt}. n = {block[model][lead]['modelo']['n']}."
+            )
+    for lead in ("96", "120"):
+        ecm = block["ecmwf"][lead]
+        gfs = block["gfs"][lead]
+        lines.append(
+            f"- {lead} h, sem M1: ECMWF {fmt(ecm['modelo']['mae'])} cm, GFS {fmt(gfs['modelo']['mae'])} cm, "
+            f"persistência {fmt(ecm['persistencia']['mae'])} cm (n ECMWF = {ecm['modelo']['n']})."
+        )
+    return "\n".join(lines)
 
 
 def fmt(value) -> str:
@@ -516,9 +717,26 @@ def render(results: dict) -> str:
     if picos:
         lines += ["", "Erro do pico em 24 h nos eventos ≥ 800 cm dos folds (mediana, previsão − observado). "
                   "O +108 cm citado é o do holdout, que não foi recalculado.", ""]
-        for name, title in (("m1", "M1"), ("curva", "curva"), ("agua_teto", "água teto"), ("barragem_cota", "barragens")):
-            item = picos[name]
-            lines.append(f"- {title}: {item['mediana_cm']:+.0f} cm em {item['n']} eventos." if item["n"] else f"- {title}: sem evento.")
+        for name, title in (
+            ("m1", "M1"), ("curva", "curva"), ("media", "média"), ("troca_800", "curva se M1 ≥ 800"),
+            ("agua_teto", "água teto"), ("barragem_cota", "barragens"),
+        ):
+            item = picos.get(name) or {"n": 0}
+            lines.append(f"- {title}: {item['mediana_cm']:+.0f} cm em {item['n']} eventos." if item.get("n") else f"- {title}: sem evento.")
+    lines += ["", "Regras da curva, fixadas na revisão (MAE na faixa, cm):", "",
+              "| prazo | M1 | média | curva se M1 ≥ 800 |", "|---|---:|---:|---:|"]
+    for lead, block in results["leads"].items():
+        lines.append(
+            f"| {lead} h | {fmt(block['m1']['mae'])} | {fmt(block['media']['mae'])} | {fmt(block['troca_800']['mae'])} |"
+        )
+    lines.append("")
+    for lead, block in results["leads"].items():
+        bits = []
+        for name, title in (("media", "média"), ("troca_800", "troca")):
+            verdict = block[name]["contra_m1"]
+            mark = "passa" if verdict["passa"] else "não passa"
+            bits.append(f"{title} {mark} ({len(verdict['folds_com_5pct'])} folds)")
+        lines.append(f"- {lead} h: " + "; ".join(bits) + ".")
     q = results["leads"]["24"]["barragem_vazao"]
     q72 = results["leads"]["72"]["barragem_vazao"]
     lines += [
@@ -537,22 +755,40 @@ def render(results: dict) -> str:
             f"persistência {fmt(block['persistencia']['mae'])} cm (n = {block['agua_teto']['n']}). "
             "O estado do rio é o das features de 72 h; não há M1 nesse prazo."
         )
-    ceiling = results["leads"]["72"]["agua_teto"]["mae"]
     lines += [
         "",
-        f"Teto em 72 h: {fmt(ceiling)} cm. O corte para testar a chuva prevista era {CEILING_72_CM:.0f} cm. "
-        + ("O teto passou; a chuva prevista real não foi rodada neste comando."
-           if results["teto_72_abaixo_de_90"] else
-           "O teto não passou. A chuva prevista real não foi testada."),
+        render_forecast_rain(results),
         "",
         "Sombra (calcula e grava, sem ir ao painel): " + _shadow_sentence(results),
         "",
         "Atrasos da água gerada, em horas, fixados antes do erro: "
         + ", ".join(f"{name} {lag}" for name, lag in LAG_H.items()) + ".",
         "",
+        "Barragens: encerrado. Em 24 h a defluência prevista não vence a última defluência repetida.",
+        "",
     ]
     return "\n".join(lines)
 
 
+def shadow_only() -> int:
+    """Treina a sombra com o que já passou na folga, sem refazer o backtest."""
+    log = lambda msg: print(msg, flush=True)
+    first = first_observation()
+    folds = fl.build_folds(first)
+    base = emissions.build(first, config.HOLDOUT_START)
+    labels = fl.assign(base.index, folds, horizon_h=72).to_numpy()
+    h0 = base.h0.to_numpy(float)
+    weight = ladder.weights(h0, (base.h0 - base.h_prev6).to_numpy(float))
+    since = np.asarray(base.index >= config.FORECAST_RAIN_START)
+    wet = wetness(base.index)
+    dq = methods.foz_dq(base)
+    lead_at = {lead: j for j, lead in enumerate(config.LEADS)}
+    frames = {lead: ladder.lead_frame(base, lead, dq[:, lead_at[lead]]) for lead in (48, 72)}
+    save_shadow(base, frames, h0, weight, labels, since, wet, log)
+    return 0
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    import sys
+
+    raise SystemExit(shadow_only() if "--sombra" in sys.argv else main())

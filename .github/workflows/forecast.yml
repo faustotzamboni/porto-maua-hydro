@@ -111,6 +111,7 @@ jobs:
           mkdir -p /tmp/pm/site /tmp/pm/product
           cp -a site/. /tmp/pm/site/
           cp data/product/forecast.json data/product/ledger.jsonl data/product/m1_producao.json /tmp/pm/product/
+          if [ -f data/product/sombra.json ]; then cp data/product/sombra.json /tmp/pm/product/; fi
           if git rev-parse --verify origin/previsao >/dev/null 2>&1; then
             git checkout -f -B previsao origin/previsao
           else
@@ -121,6 +122,7 @@ jobs:
           cp -a /tmp/pm/site/. site/
           cp /tmp/pm/product/* data/product/
           git add site data/product/forecast.json data/product/ledger.jsonl data/product/m1_producao.json
+          if [ -f data/product/sombra.json ]; then git add data/product/sombra.json; fi
           git diff --staged --quiet && exit 0
           git commit -q -m "previsao: $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin previsao

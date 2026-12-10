@@ -412,6 +412,13 @@ def main() -> int:
     when = pd.Timestamp(args.quando, tz="UTC") if args.quando else pd.Timestamp.now(tz="UTC")
     doc = build(when, skipped=skipped)
     write_outputs(doc)
+    if doc.get("modelo_h0_cm") is not None:
+        try:
+            from src.product import shadow
+
+            shadow.record(when.floor("h") if when.tzinfo else pd.Timestamp(when, tz="UTC").floor("h"), doc["modelo_h0_cm"])
+        except Exception as error:  # noqa: BLE001 - a sombra não pode derrubar o painel
+            print(f"sombra erro: {error!r}"[:200], flush=True)
     age = doc["idade_horas"]
     reserva = f" {doc['reserva']}" if doc.get("reserva") else ""
     print(f"emissão {doc['emitido_em']} veredito={doc['veredito']} cota={doc['cota_cm']} idade_h={age}{reserva}", flush=True)

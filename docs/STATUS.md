@@ -4,6 +4,25 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 10/12/2026 (madrugada): chuva prevista na sombra; curva e barragens não
+
+Revisão do Claude. Os commits `558d924` e `0755bac` foram enviados ao `main` (`d0979e6..0755bac`). A rodada das 04:00 UTC é a primeira com o limite de tempo.
+
+`python -m src.backtest.fase4b` de novo. A água gerada passou a usar a chuva prevista (Previous Runs, `previous_dayN` honesto), de 2024-02-06 até o holdout. São 2 folds com 30 pares na faixa: ano_2024 e ano_2025. ano_2023 tem 0. A cheia de mai/2024 fica de fora da folga. Com 2 folds, a folga pede 5% no agregado e nos dois.
+
+| prazo | M1 | ECMWF | GFS | persistência |
+|---|---:|---:|---:|---:|
+| 48 h | 121 | 92 | 96 | 204 |
+| 72 h | 171 | 108 | 111 | 235 |
+
+Os dois passam nos dois folds (ECMWF em 48 h: 88×112 e 100×134; em 72 h: 104×163 e 114×185). Em 96 e 120 h não há M1: ECMWF 120 e 141 cm, contra persistência 249 e 270. GFS 136 e 162.
+
+As duas regras da curva não passam. Média: 54, 144 e 195 cm em 24, 48 e 72 h, contra M1 45, 127 e 182. Curva quando o M1 prevê 800 ou mais: 50, 133 e 185. O pico em 24 h da troca fica em +10 cm, como a curva sozinha, e o MAE da faixa piora.
+
+Barragens: encerrado.
+
+**Sombra:** ECMWF e GFS em 48 e 72 h. `data/product/sombra_modelo.json` (treino com fold, 14.121 linhas em 48 h). Cada emissão grava `data/product/sombra.json` e o painel não lê. `python -m pytest -q`: 147 passed.
+
 ## 10/12/2026: Fase 4b, experimento nos folds. Nada entra na sombra
 
 `python -m src.backtest.fase4b` (89 s). Holdout não aberto. O M1 é o `m1__point` do cache da Fase 4. Faixa 600–1000 cm, agregado sem a cheia de mai/2024. Folga: 5% abaixo do M1 no agregado e em pelo menos 4 folds com 30 pares (`src/backtest/fase4b.py`). Relato: `reports/fase4b_resumo.md`.

@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.backtest.fase4b import arrival_sum, discharge_of, fit_rating, stage_of, wins_margin
+from src.backtest.fase4b import arrival_sum, blend_mean, blend_switch, covered_sum, discharge_of, fit_rating, stage_of, wins_margin
 
 
 def test_rating_curve_recovers_a_power_law():
@@ -35,3 +35,32 @@ def test_margin_needs_five_percent_in_the_aggregate_and_in_four_folds():
     three["ano_2019"] = 100.0
     three["ano_2020"] = 100.0
     assert wins_margin(94, 100, three, ref, pairs)["passa"] is False
+    two = {"ano_2024": 90.0, "ano_2025": 90.0}
+    two_ref = {"ano_2024": 100.0, "ano_2025": 100.0}
+    two_n = {"ano_2024": 40, "ano_2025": 40}
+    assert wins_margin(90, 100, two, two_ref, two_n, min_folds=2)["passa"] is True
+    assert wins_margin(90, 100, two, two_ref, two_n, min_folds=4)["passa"] is False
+
+
+def test_blend_rules_average_and_switch_at_800():
+    m1 = np.array([700.0, 900.0, np.nan])
+    curve = np.array([600.0, 800.0, 500.0])
+    assert blend_mean(m1, curve).tolist()[:2] == [650.0, 850.0]
+    switched = blend_switch(m1, curve)
+    assert switched[0] == 700.0
+    assert switched[1] == 800.0
+    assert np.isnan(switched[2])
+
+
+def test_shadow_delta_uses_the_saved_line():
+    from src.product.shadow import predict_delta
+
+    spec = {"columns": ["x"], "fill": [0.0], "mean": [0.0], "scale": [1.0], "coef": [2.0, 3.0]}
+    assert predict_delta(spec, pd.Series({"x": 4.0}), pd.DataFrame({"outra": [1.0]})) == 11.0
+
+
+def test_covered_sum_drops_a_window_below_80_percent():
+    values = np.array([[1.0, 1.0, 1.0, 1.0, np.nan], [1.0, np.nan, np.nan, np.nan, np.nan]])
+    out = covered_sum(values)
+    assert out[0] == 4.0
+    assert np.isnan(out[1])

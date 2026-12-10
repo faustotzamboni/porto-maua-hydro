@@ -24,16 +24,45 @@ Erro do pico em 24 h nos eventos ≥ 800 cm dos folds (mediana, previsão − ob
 
 - M1: +52 cm em 16 eventos.
 - curva: +10 cm em 16 eventos.
+- média: +29 cm em 16 eventos.
+- curva se M1 ≥ 800: +10 cm em 16 eventos.
 - água teto: +29 cm em 16 eventos.
 - barragens: +33 cm em 16 eventos.
+
+Regras da curva, fixadas na revisão (MAE na faixa, cm):
+
+| prazo | M1 | média | curva se M1 ≥ 800 |
+|---|---:|---:|---:|
+| 24 h | 45 | 54 | 50 |
+| 48 h | 127 | 144 | 133 |
+| 72 h | 182 | 195 | 185 |
+
+- 24 h: média não passa (0 folds); troca não passa (0 folds).
+- 48 h: média não passa (0 folds); troca não passa (0 folds).
+- 72 h: média não passa (0 folds); troca não passa (0 folds).
 
 Defluência futura da Foz (Foz do Chapecó, Itá, Machadinho, Barra Grande, Campos Novos: nível, afluência e defluência publicados, e a variação em 24 h). Em 24 h o modelo não vence a última defluência repetida: 531 × 528 m³/s (n = 42085, todas as emissões dos folds). Em 72 h vence a repetição, 672 × 747 m³/s (n = 42071), e a cota com essas variáveis continua empatada com o M1.
 
 Água gerada com chuva perfeita em 96 h: MAE 134 cm, persistência 277 cm (n = 3290). O estado do rio é o das features de 72 h; não há M1 nesse prazo.
 Água gerada com chuva perfeita em 120 h: MAE 144 cm, persistência 294 cm (n = 3352). O estado do rio é o das features de 72 h; não há M1 nesse prazo.
 
-Teto em 72 h: 126 cm. O corte para testar a chuva prevista era 90 cm. O teto não passou. A chuva prevista real não foi testada.
+Água gerada com chuva prevista, de 2024-02-06 até o holdout (15095 emissões). O M1 é o do cache, medido nesse período. Folds com 30 pares: a folga pede 5% no agregado e em todos esses folds, porque são menos de 4.
 
-Sombra (calcula e grava, sem ir ao painel): nenhuma. Curva e barragens não passam da folga contra o M1. A água com chuva perfeita chega à folga em 48 e 72 h, mas é teto, não previsão. O teto em 72 h fica em 126 cm, e o corte para testar a chuva prevista era 90 cm.
+| prazo | M1 | ECMWF | GFS |
+|---|---:|---:|---:|
+| 48 h | 121 | 92 | 96 |
+| 72 h | 171 | 108 | 111 |
+
+São 2 folds com 30 pares ou mais: ano_2024 e ano_2025. ano_2023 não tem par na faixa nesse recorte. A cheia de mai/2024 fica de fora da folga, como no restante da fase. A folga pede 5% nos 2. A persistência nesse período é 204 cm em 48 h e 235 cm em 72 h: ECMWF e GFS vencem a persistência e o M1.
+- ecmwf 48 h: passa. ano_2024 88×112 cm, ano_2025 100×134 cm. n = 1265.
+- ecmwf 72 h: passa. ano_2024 104×163 cm, ano_2025 114×185 cm. n = 1263.
+- gfs 48 h: passa. ano_2024 94×112 cm, ano_2025 99×134 cm. n = 1265.
+- gfs 72 h: passa. ano_2024 109×163 cm, ano_2025 114×185 cm. n = 1263.
+- 96 h, sem M1: ECMWF 120 cm, GFS 136 cm, persistência 249 cm (n ECMWF = 1217).
+- 120 h, sem M1: ECMWF 141 cm, GFS 162 cm, persistência 270 cm (n ECMWF = 1203).
+
+Sombra (calcula e grava, sem ir ao painel): água gerada ecmwf em 48, 72 h, água gerada gfs em 48, 72 h.
 
 Atrasos da água gerada, em horas, fixados antes do erro: altouruguai_portomaua 12, itapiranga_altouruguai 18, peperi 24, turvo 30, irai_itapiranga 30, guarita 36, foz_irai 42, chapeco 48, varzea 48, acima_foz 72.
+
+Barragens: encerrado. Em 24 h a defluência prevista não vence a última defluência repetida.
