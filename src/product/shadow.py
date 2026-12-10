@@ -114,9 +114,17 @@ def record(when: pd.Timestamp, h0: float, src=None, rows: dict | None = None, no
         from src.features import table
         from src.product.forecast import lead_rows
 
-        src = src or table.load_sources()
+        src = src or table.load_sources(missing_gauges_ok=True)
         rows = rows or lead_rows(src, when)
-    line = emission_line(when, h0, src, rows, spec, notes)
+    try:
+        line = emission_line(when, h0, src, rows, spec, notes)
+    except FileNotFoundError as error:
+        line = {
+            "emitido_em": pd.Timestamp(when).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "h0_cm": round(float(h0), 1),
+            "prazos_cm": {},
+            "motivos": {"erro": f"arquivo ausente: {error.filename or error}"},
+        }
     LINE_PATH.parent.mkdir(parents=True, exist_ok=True)
     LINE_PATH.write_text(json.dumps(line, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     log(f"sombra {line['emitido_em']} {line['prazos_cm']}")

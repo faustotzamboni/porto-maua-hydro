@@ -16,7 +16,7 @@ da latência da ANA de 3 a 18 s por pedido (09/12):
 - ONS: 60
 - ECMWF: 90
 - GFS: 90
-- umidade ERA5-Land: 90 (a fonte atrasa cerca de 6 dias; a sombra precisa dela ao vivo)
+- umidade ERA5-Land: 240 (o handshake TLS passou de 40 s em 10/12/2026 15:00 UTC)
 - pluviômetros: 480 (8 min; a rodada boa usou 324 s)
 - QC, local: 60, fora do orçamento de rede
 - rede, no total: 720 (12 min)
@@ -53,8 +53,10 @@ ORDER = (
 )
 RESERVE_SOURCES = frozenset({"au", "ita", "irai", "chapeco", "ons", "ecmwf", "pluviometros"})
 LIMIT_S = {
-    "ana": 45.0, "ons": 60.0, "ecmwf": 90.0, "gfs": 90.0, "solo": 90.0,
+    "ana": 45.0, "ons": 60.0, "ecmwf": 90.0, "gfs": 90.0, "solo": 240.0,
     "pluviometros": 8 * 60.0, "qc": 60.0,
+    # O handshake TLS da API de arquivo passou de 40 s em 10/12/2026 15:00 UTC.
+    # 4 min cabem 8 lotes com uma repetição, e a rede toda continua em 12 min.
 }
 NETWORK_BUDGET_S = 12 * 60.0
 GAUGE_WORKERS = 6
@@ -237,7 +239,7 @@ def refresh_gauges(today, seconds: float, log=print) -> str:
 
 
 def update_recent_zones(product_name: str, columns: tuple[str, ...], *, days: int, end_offset_days: int,
-                        seconds: float | None, log=print) -> str:
+                        seconds: float | None, log=print, timeout_cap: float = 40.0) -> str:
     """Acrescenta os últimos dias de um produto Open-Meteo no cache por zona.
 
     Se um lote falha depressa, o cache antigo fica. Se ``seconds`` acaba, levanta
@@ -257,7 +259,7 @@ def update_recent_zones(product_name: str, columns: tuple[str, ...], *, days: in
             raise TimeoutError(f"passou de {seconds:.0f} s")
         points = grid.iloc[offset : offset + openmeteo.BATCH]
         url = openmeteo.request_url(product, points, start, end)
-        timeout = 45.0 if remain is None else min(40.0, remain)
+        timeout = 45.0 if remain is None else min(timeout_cap, remain)
         try:
             payload = fetch(url, timeout=timeout, retries=0)
         except (FetchError, TimeoutError, OSError) as error:
@@ -271,7 +273,7 @@ def update_recent_zones(product_name: str, columns: tuple[str, ...], *, days: in
                     raise TimeoutError(f"passou de {seconds:.0f} s") from error
                 return f"{product_name} sem atualização"
             try:
-                payload = fetch(url, timeout=40 if remain is None else min(40.0, remain), retries=0)
+                payload = fetch(url, timeout=timeout_cap if remain is None else min(timeout_cap, remain), retries=0)
             except (FetchError, TimeoutError, OSError) as again:
                 log(f"{product_name} lote {offset} de novo: {repr(again)[-160:]}")
                 return f"{product_name} sem atualização"
@@ -305,9 +307,13 @@ def update_recent_gfs(days: int = 8, log=print, seconds: float | None = None) ->
     )
 
 
-def update_recent_soil(days: int = 14, log=print, seconds: float | None = None) -> str:
-    """Umidade ERA5-Land recente. A fonte atrasa cerca de 6 dias; 14 dias cobrem esse atraso."""
+def update_recent_soil(days: int = 10, log=print, seconds: float | None = None) -> str:
+    """Umidade ERA5-Land recente. A fonte atrasa cerca de 6 dias; 10 dias cobrem o cache velho.
+
+    O pedido espera até 70 s. Em 10/12/2026 15:00 UTC o handshake TLS da API de arquivo
+    estourou os 40 s e a sombra ficou sem número.
+    """
     return update_recent_zones(
         "era5_land", ("soil_moisture_0_to_7cm", "soil_moisture_7_to_28cm"),
-        days=days, end_offset_days=0, seconds=seconds, log=log,
+        days=days, end_offset_days=0, seconds=seconds, log=log, timeout_cap=70.0,
     )

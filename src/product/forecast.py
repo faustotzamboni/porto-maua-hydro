@@ -26,6 +26,9 @@ from src.product import model, panel, verify
 from src.product.model import RAIN_LEADS
 
 FORECAST_JSON = model.DIR / "forecast.json"
+# A sombra reusa a mesma leitura. Um segundo load_sources falha se os pluviômetros
+# foram pulados e o parquet da chuva por zona não foi gerado.
+LAST_LIVE: dict = {}
 
 
 def _finite(value) -> float:
@@ -371,6 +374,8 @@ def build(when: pd.Timestamp | None = None, bundle: model.Bundle | None = None, 
             rows = None
         if rows is not None and "pluviometros" in skipped:
             _blank_gauge_features(rows)
+        LAST_LIVE["src"] = src
+        LAST_LIVE["rows"] = rows
     display_age = (when - display_at) / pd.Timedelta(hours=1) if display_at is not None else np.nan
     extra = {
         "cota_cm": None if not np.isfinite(display_cm) else round(float(display_cm), 1),
@@ -418,7 +423,7 @@ def main() -> int:
         try:
             from src.product import shadow
 
-            shadow.record(when.floor("h"), doc["modelo_h0_cm"], notes=_notes)
+            shadow.record(when.floor("h"), doc["modelo_h0_cm"], src=LAST_LIVE.get("src"), rows=LAST_LIVE.get("rows"), notes=_notes)
         except Exception as error:  # noqa: BLE001 - a sombra não pode derrubar o painel
             print(f"sombra erro: {error!r}"[:200], flush=True)
     age = doc["idade_horas"]
