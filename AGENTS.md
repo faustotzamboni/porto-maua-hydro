@@ -43,7 +43,7 @@ O usuário não lê os comandos, e cada pergunta custa a atenção dele. Decida 
 - apagar o que dá para recriar: cache, respostas vazias ou "sem dados", saídas de script, pastas temporárias. Deixe o motivo no commit ou no STATUS;
 - escolher nomes, pastas, formatos, organização, parâmetros de coleta e bibliotecas permitidas;
 - refazer uma coleta, corrigir um bug, desfazer um commit seu que ainda não foi enviado;
-- `git add`, `commit`, `tag`, `branch` e `push` normal.
+- `git add`, `commit`, `tag`, `branch` e `push` normal. Ao fim de cada bloco, ou antes de parar para revisão, faça `push` e confira que `git log origin/main..HEAD` está vazio: o que não foi enviado não roda no Actions.
 
 Na dúvida entre opções, escolha a mais simples e reversível, anote uma linha no STATUS.md ("Decidi X porque Y") e siga.
 
