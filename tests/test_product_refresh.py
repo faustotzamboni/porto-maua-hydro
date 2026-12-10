@@ -166,3 +166,29 @@ def _intercept(n_columns: int, value: float) -> np.ndarray:
     coef = np.zeros((n_columns + 1, len(config.QUANTILES)))
     coef[-1, :] = value
     return coef
+
+
+def test_update_time_is_marked_only_when_every_batch_arrived(monkeypatch, tmp_path):
+    from src.features import rain
+    from src.ingest import openmeteo
+
+    monkeypatch.setattr(rain, "CACHE_DIR", tmp_path)
+
+    def failing(url, timeout=None, retries=None):
+        raise FetchError("handshake")
+
+    monkeypatch.setattr(refresh, "fetch", failing)
+    out = refresh.update_recent_zones("prev_gfs_seamless", ("precipitation",), days=1, end_offset_days=1, seconds=None, log=lambda _m: None)
+    assert out == "prev_gfs_seamless sem atualização"
+    assert rain.last_update("prev_gfs_seamless") is None
+
+    def parse(payload, points):
+        times = pd.date_range("2026-12-10", periods=2, freq="h")
+        return pd.DataFrame([{"point_id": p, "time": t, "precipitation": 1.0} for p in points.point_id for t in times])
+
+    monkeypatch.setattr(refresh, "fetch", lambda url, timeout=None, retries=None: b"{}")
+    monkeypatch.setattr(openmeteo, "parse", parse)
+    out = refresh.update_recent_zones("prev_gfs_seamless", ("precipitation",), days=1, end_offset_days=1, seconds=None, log=lambda _m: None)
+    assert out.startswith("prev_gfs_seamless ")
+    assert rain.last_update("prev_gfs_seamless") is not None
+    assert (tmp_path / "chuva_zona_prev_gfs_seamless_precipitation.parquet").exists()

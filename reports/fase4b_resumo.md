@@ -43,8 +43,8 @@ Regras da curva, fixadas na revisão (MAE na faixa, cm):
 
 Defluência futura da Foz (Foz do Chapecó, Itá, Machadinho, Barra Grande, Campos Novos: nível, afluência e defluência publicados, e a variação em 24 h). Em 24 h o modelo não vence a última defluência repetida: 531 × 528 m³/s (n = 42085, todas as emissões dos folds). Em 72 h vence a repetição, 672 × 747 m³/s (n = 42071), e a cota com essas variáveis continua empatada com o M1.
 
-Água gerada com chuva perfeita em 96 h: MAE 134 cm, persistência 277 cm (n = 3290). O estado do rio é o das features de 72 h; não há M1 nesse prazo.
-Água gerada com chuva perfeita em 120 h: MAE 144 cm, persistência 294 cm (n = 3352). O estado do rio é o das features de 72 h; não há M1 nesse prazo.
+Água gerada com chuva perfeita em 96 h: MAE 134 cm, persistência 277 cm, tendência amortecida 282 cm (n = 3290). O estado do rio é o das features de 72 h; não há M1 nesse prazo.
+Água gerada com chuva perfeita em 120 h: MAE 144 cm, persistência 294 cm, tendência amortecida 297 cm (n = 3352). O estado do rio é o das features de 72 h; não há M1 nesse prazo.
 
 Água gerada com chuva prevista, de 2024-02-06 até o holdout (15095 emissões). O M1 é o do cache, medido nesse período. Folds com 30 pares: a folga pede 5% no agregado e em todos esses folds, porque são menos de 4.
 
@@ -54,16 +54,16 @@ Defluência futura da Foz (Foz do Chapecó, Itá, Machadinho, Barra Grande, Camp
 | 72 h | 171 | 108 | 111 |
 
 São 2 folds com 30 pares ou mais: ano_2024 e ano_2025. ano_2023 não tem par na faixa nesse recorte. A cheia de mai/2024 fica de fora da folga, como no restante da fase. A folga pede 5% nos 2. A persistência nesse período é 204 cm em 48 h e 235 cm em 72 h: ECMWF e GFS vencem a persistência e o M1.
-
-Sanidade (`python -m src.backtest.fase4b --sanidade`), nas mesmas linhas desde 2024-02: chuva perfeita 94 cm em 48 h e 102 cm em 72 h. ECMWF 92 e 108, GFS 96 e 111. A prevista não ganha da perfeita por mais de 10% (em 48 h o ECMWF fica 2% abaixo; em 72 h fica acima).
 - ecmwf 48 h: passa. ano_2024 88×112 cm, ano_2025 100×134 cm. n = 1265.
 - ecmwf 72 h: passa. ano_2024 104×163 cm, ano_2025 114×185 cm. n = 1263.
 - gfs 48 h: passa. ano_2024 94×112 cm, ano_2025 99×134 cm. n = 1265.
 - gfs 72 h: passa. ano_2024 109×163 cm, ano_2025 114×185 cm. n = 1263.
-- 96 h, sem M1: ECMWF 120 cm, GFS 136 cm, persistência 249 cm (n ECMWF = 1217).
-- 120 h, sem M1: ECMWF 141 cm, GFS 162 cm, persistência 270 cm (n ECMWF = 1203).
+- 96 h, sem M1: ECMWF 120 cm, GFS 136 cm, persistência 249 cm, tendência amortecida 266 cm (n ECMWF = 1217).
+- 120 h, sem M1: ECMWF 141 cm, GFS 162 cm, persistência 270 cm, tendência amortecida 287 cm (n ECMWF = 1203).
 
-Sombra (calcula e grava, sem ir ao painel): água gerada ecmwf em 48, 72 h, água gerada gfs em 48, 72 h.
+Sanidade (`python -m src.backtest.fase4b --sanidade`), nas mesmas linhas desde 2024-02: chuva perfeita 94 cm em 48 h e 102 cm em 72 h. ECMWF 92 e 108, GFS 96 e 111. A prevista não ganha da perfeita por mais de 10% (em 48 h o ECMWF fica 2% abaixo; em 72 h fica acima).
+
+Sombra (calcula e grava, sem ir ao painel): água gerada ecmwf em 48, 72 h, água gerada gfs em 48, 72 h. ECMWF também em 96 e 120 h, onde não há M1: a comparação é com a persistência.
 
 Atrasos da água gerada, em horas, fixados antes do erro: altouruguai_portomaua 12, itapiranga_altouruguai 18, peperi 24, turvo 30, irai_itapiranga 30, guarita 36, foz_irai 42, chapeco 48, varzea 48, acima_foz 72.
 

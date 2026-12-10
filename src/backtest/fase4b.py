@@ -476,8 +476,9 @@ def main() -> int:
         pred = h0 + oof_median(x_water, obs - h0, weight, base.index, folds, labels120, 120)
         stats = band_stats(pred, obs, h0, None, labels120, names)
         persist = band_stats(h0, obs, h0, None, labels120, names)
-        long[str(lead)] = {"agua_teto": stats, "persistencia": persist}
-        log(f"  {lead} h água {fmt(stats['mae'])} persist {fmt(persist['mae'])} n={stats['n']}")
+        trend = band_stats(damped_trend_at(base, lead), obs, h0, None, labels120, names)
+        long[str(lead)] = {"agua_teto": stats, "persistencia": persist, "tendencia": trend}
+        log(f"  {lead} h água {fmt(stats['mae'])} persist {fmt(persist['mae'])} tendência {fmt(trend['mae'])} n={stats['n']}")
     results["longos"] = long
 
     ceiling = results["leads"]["72"]["agua_teto"]["mae"]
@@ -491,7 +492,7 @@ def main() -> int:
 
     results["sombra"] = decide_shadow(results)
     if any(item.startswith("água gerada") for item in results["sombra"]):
-        save_shadow(base, frames, h0, weight, labels72, since, wet, log)
+        save_shadow(base, frames, h0, weight, labels72, since, wet, log, labels_long=labels120)
     NUMBERS.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     REPORT.write_text(render(results), encoding="utf-8")
     log(f"gravado {REPORT.relative_to(ROOT)} e {NUMBERS.relative_to(ROOT)}")
@@ -529,24 +530,32 @@ def forecast_rain_block(base, frames, h0, weight, folds, labels72, labels120, na
             pred = h0 + oof_median(x, obs - h0, weight, base.index, folds, labels120, 120, since)
             stats = band_stats(pred, obs, h0, None, labels120, names, since)
             persist = band_stats(h0, obs, h0, None, labels120, names, since)
-            block[str(lead)] = {"modelo": stats, "persistencia": persist, "sem_m1": True}
-            log(f"  {name} {lead} h {fmt(stats['mae'])} persist {fmt(persist['mae'])} (sem M1)")
+            trend = band_stats(damped_trend_at(base, lead), obs, h0, None, labels120, names, since)
+            block[str(lead)] = {"modelo": stats, "persistencia": persist, "tendencia": trend, "sem_m1": True}
+            log(f"  {name} {lead} h {fmt(stats['mae'])} persist {fmt(persist['mae'])} tendência {fmt(trend['mae'])} (sem M1)")
         out[name] = block
     return out
 
 
-def save_shadow(base, frames, h0, weight, labels, since, wet, log=print) -> None:
-    """Grava a mediana treinada em todo o período com fold, sem o holdout. Não é o painel."""
+def save_shadow(base, frames, h0, weight, labels, since, wet, log=print, labels_long=None) -> None:
+    """Grava a mediana treinada em todo o período com fold, sem o holdout. Não é o painel.
+
+    ECMWF também em 96 e 120 h, onde não há M1: estado do rio das features de 72 h e a água
+    gerada do prazo, como no experimento. A linha gravada diz qual linha de features usar.
+    """
     models = {}
-    for name, product in (("ecmwf", "prev_ecmwf_ifs025"), ("gfs", "prev_gfs_seamless")):
+    for name, product, leads in (("ecmwf", "prev_ecmwf_ifs025", (48, 72, 96, 120)), ("gfs", "prev_gfs_seamless", (48, 72))):
         prev = rain.load_prev(product)
         models[name] = {}
-        for lead in (48, 72):
-            obs = base[f"y_{lead}"].to_numpy(float)
+        for lead in leads:
+            long = lead not in frames
+            if long and labels_long is None:
+                raise ValueError("96 e 120 h pedem os rótulos de fold com horizonte de 120 h")
+            obs = data_value_at_lead(base, lead) if long else base[f"y_{lead}"].to_numpy(float)
             agua = forecast_generated(base.index, prev, wet, lead)
-            x, columns = feature_matrix(frames[lead], agua)
+            x, columns = feature_matrix(frames[72] if long else frames[lead], agua)
             y = obs - h0
-            train = since & pd.notna(labels) & np.isfinite(y)
+            train = since & pd.notna(labels_long if long else labels) & np.isfinite(y)
             fill = np.nanmedian(x[train], axis=0)
             fill = np.where(np.isfinite(fill), fill, 0.0)
             filled = np.where(np.isnan(x[train]), fill, x[train])
@@ -559,17 +568,25 @@ def save_shadow(base, frames, h0, weight, labels, since, wet, log=print) -> None
                 "fill": fill.tolist(),
                 "n_treino": int(train.sum()),
             }
+            if long:
+                models[name][str(lead)]["linha"] = 72
             log(f"  sombra {name} {lead} h treino {int(train.sum())}")
     payload = {
         "procedimento": "Água gerada com chuva prevista. Mediana. Não entra no painel.",
         "comando": "python -m src.backtest.fase4b",
         "treino": "emissões com fold de 2024-02-06 até o holdout",
+        "prazos_sem_m1": "ECMWF 96 e 120 h: compare com a persistência",
         "fonte": "reports/fase4b_resumo.md",
         "modelos": models,
     }
     SHADOW_MODEL.parent.mkdir(parents=True, exist_ok=True)
     SHADOW_MODEL.write_text(json.dumps(payload), encoding="utf-8")
     log(f"gravado {SHADOW_MODEL.relative_to(ROOT)}")
+
+
+def damped_trend_at(base: pd.DataFrame, lead: int) -> np.ndarray:
+    """Tendência amortecida da Fase 2 no prazo ``lead``, com a idade da leitura."""
+    return baselines.damped_trend(base.h0.to_numpy(), base.h_prev6.to_numpy(), base.age_h.to_numpy(), (lead,))[:, 0]
 
 
 def data_value_at_lead(base: pd.DataFrame, lead: int) -> np.ndarray:
@@ -614,7 +631,8 @@ def decide_shadow(results: dict) -> list[str]:
 
 def _shadow_sentence(results: dict) -> str:
     if results["sombra"]:
-        return ", ".join(results["sombra"]) + "."
+        return (", ".join(results["sombra"]) + ". ECMWF também em 96 e 120 h, onde não há M1: "
+                "a comparação é com a persistência.")
     return "nenhuma. Média, troca em 800 cm e água gerada com chuva prevista não passaram da folga."
 
 
@@ -663,10 +681,13 @@ def render_forecast_rain(results: dict) -> str:
     for lead in ("96", "120"):
         ecm = block["ecmwf"][lead]
         gfs = block["gfs"][lead]
+        trend = ecm.get("tendencia", {}).get("mae")
         lines.append(
             f"- {lead} h, sem M1: ECMWF {fmt(ecm['modelo']['mae'])} cm, GFS {fmt(gfs['modelo']['mae'])} cm, "
-            f"persistência {fmt(ecm['persistencia']['mae'])} cm (n ECMWF = {ecm['modelo']['n']})."
+            f"persistência {fmt(ecm['persistencia']['mae'])} cm, tendência amortecida {fmt(trend)} cm "
+            f"(n ECMWF = {ecm['modelo']['n']})."
         )
+    lines.append("")
     lines.append(
         "Sanidade (`python -m src.backtest.fase4b --sanidade`), nas mesmas linhas desde 2024-02: "
         "chuva perfeita 94 cm em 48 h e 102 cm em 72 h. ECMWF 92 e 108, GFS 96 e 111. "
@@ -757,7 +778,8 @@ def render(results: dict) -> str:
     for lead, block in results["longos"].items():
         lines.append(
             f"Água gerada com chuva perfeita em {lead} h: MAE {fmt(block['agua_teto']['mae'])} cm, "
-            f"persistência {fmt(block['persistencia']['mae'])} cm (n = {block['agua_teto']['n']}). "
+            f"persistência {fmt(block['persistencia']['mae'])} cm, "
+            f"tendência amortecida {fmt(block.get('tendencia', {}).get('mae'))} cm (n = {block['agua_teto']['n']}). "
             "O estado do rio é o das features de 72 h; não há M1 nesse prazo."
         )
     lines += [
@@ -836,6 +858,7 @@ def shadow_only() -> int:
     folds = fl.build_folds(first)
     base = emissions.build(first, config.HOLDOUT_START)
     labels = fl.assign(base.index, folds, horizon_h=72).to_numpy()
+    labels120 = fl.assign(base.index, folds, horizon_h=120).to_numpy()
     h0 = base.h0.to_numpy(float)
     weight = ladder.weights(h0, (base.h0 - base.h_prev6).to_numpy(float))
     since = np.asarray(base.index >= config.FORECAST_RAIN_START)
@@ -843,7 +866,7 @@ def shadow_only() -> int:
     dq = methods.foz_dq(base)
     lead_at = {lead: j for j, lead in enumerate(config.LEADS)}
     frames = {lead: ladder.lead_frame(base, lead, dq[:, lead_at[lead]]) for lead in (48, 72)}
-    save_shadow(base, frames, h0, weight, labels, since, wet, log)
+    save_shadow(base, frames, h0, weight, labels, since, wet, log, labels_long=labels120)
     return 0
 
 
