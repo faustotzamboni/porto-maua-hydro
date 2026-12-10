@@ -4,6 +4,18 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 10/12/2026 (noite): faixa_conhecida no painel; isotônica não entra
+
+Revisão do Claude: adotar a `faixa_conhecida`. Ela não passou o 77–83% pré-registrado (48 h em 75,9% e 60 h em 75,3%, `python -m src.backtest.calibracao`). Fica mais perto de 80% que a atual em todos os prazos: desvio máximo de 4,7 pontos, contra 7,6. A confiabilidade de P(H ≥ 800) melhora, de 0,148 para 0,131 em 24 h e de 0,196 para 0,145 em 48 h. O CRPS na faixa piora no máximo 1,3%.
+
+O painel usa essa calibração. `python -m src.product.train` e, em seguida, `--reserva-ons`. O artefato vai até 2026-12-09 13:00 UTC, porque a série tinha passado da tabela de 2026-12-08 15:00. Os grupos 200, 201 e 202 (faixa 600–1000 × tendência) estão no M1, no M1+ECMWF e na reserva sem ONS. A mediana não se desloca. Os números do holdout em `desempenho_publicado` continuam os de 08/12, da calibração anterior. **A prova final da faixa_conhecida é ao vivo.**
+
+**Isotônica de P(H ≥ 800), por prazo.** O critério foi commitado antes de rodar (`38b392e`): confiabilidade em 24 h até 0,10 e Brier, em cada uma das 10 antecedências, não pior que o da `faixa_conhecida`. `python -m src.backtest.isotonica`, 43.791 emissões com fold até 2025-12-06 23:00 UTC. Holdout não aberto. **Não passa.** A confiabilidade em 24 h ficou 0,116. O Brier piora em 6 h (0,0006 para 0,0007), 12 h (0,0012 para 0,0013), 48 h (0,0067 para 0,0071), 60 h (0,0082 para 0,0087) e 72 h (0,0091 para 0,0099). O painel não recebe a isotônica. Relatório: `reports/isotonica.md`.
+
+**Sombra em 120 h.** A emissão das 20:00 UTC (execução `48634752184`, commit `231c758`) já tem número. Cota 343 cm. ECMWF 48 h 433,4, 72 h 547,6, 96 h 604,7 e 120 h 639,0. GFS 48 h 462,6 e 72 h 583,7. As três fontes com `idade_h` 0,1. A umidade no cache vai até 2026-12-04 23:00. Linha em `git show origin/archive:data/archive/log/sombra.jsonl`.
+
+**Próximo passo:** revisão do Claude. A faixa nova entra na previsão da hora seguinte ao push. A prova dela é o que o livro passar a acumular.
+
 ## 10/12/2026 (noite): bloco "enquanto a sombra acumula"
 
 O painel não mudou. `python -m pytest -q`: 157 passed (8 novos em `tests/test_fase4b.py`, `tests/test_product_refresh.py` e `tests/test_sombra_semanal.py`; nenhum teste antigo mudou).
