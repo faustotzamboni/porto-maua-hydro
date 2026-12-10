@@ -4,6 +4,52 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 10/12/2026 (noite): bloco "enquanto a sombra acumula"
+
+O painel não mudou. `python -m pytest -q`: 156 passed (7 novos em `tests/test_fase4b.py`, `tests/test_product_refresh.py` e `tests/test_sombra_semanal.py`; nenhum teste antigo mudou).
+
+**1. Sombra em 96 e 120 h** (commit `90ba141`). O ECMWF passou a ter 48, 72, 96 e 120 h. Em 96 e 120 h, o estado do rio é o da linha de features de 72 h e a água gerada é a do prazo, como no experimento. A linha do artefato diz `"linha": 72`. O GFS continua só em 48 e 72 h. Os modelos de 48 e 72 h ficaram idênticos aos do artefato anterior (comparado com `git show`). O treino tem 13.825 linhas em 96 h e 13.791 em 120 h.
+
+Não há M1 nesses prazos. `python -m src.backtest.fase4b`, desde 2024-02-06, faixa 600–1000 cm, sem a cheia de mai/2024:
+
+| prazo | ECMWF | persistência | tendência amortecida | n |
+|---|---:|---:|---:|---:|
+| 96 h | 120 | 249 | 266 | 1.217 |
+| 120 h | 141 | 270 | 287 | 1.203 |
+
+A tendência amortecida é nova na tabela e perde para a persistência nos dois prazos.
+
+**2. GFS desatualizado.** No Actions, o GFS falha no handshake TLS dos lotes 0 e 70 (execução `48599751971`), e a sombra usa o cache. Cada linha da sombra ganhou o campo `fontes`, com `baixado_em`, `idade_h` e `dado_ate` para `ecmwf`, `gfs` e `solo`.
+- `baixado_em` é a hora da última resposta inteira. O `refresh` grava essa hora em `data/processed/features/atualizado_<produto>.json`, que vai junto no cache do Actions.
+- Um cache refeito do bruto não tem essa hora: `baixado_em` e `idade_h` ficam nulos, e `dado_ate` (a última hora com dado no cache) continua aparecendo.
+- O relatório semanal separa "gfs atualizado" (idade até 1,5 h) de "gfs do cache". As linhas antigas, sem idade, são separadas pelo motivo "sem atualização".
+
+**3. Calibração das faixas, só nos folds** (`python -m src.backtest.calibracao`, 31 min, `reports/calibracao.md`). Holdout não aberto. O produto nos folds é o M1 de 1 a 36 h e o M1 + ECMWF de 48 a 72 h, desde 2024-02-06. A calibração usa as previsões dos pares aninhados. As candidatas e o critério foram commitados antes de rodar (`7101531`): cobertura P10–P90 na faixa conhecida entre 77% e 83% em todos os prazos, CRPS no máximo 2% pior e confiabilidade no máximo 0,02 pior. A candidata `atual` refaz os quantis da escada com diferença de 0,0 cm em todos os prazos.
+
+| candidata | 24 h | 36 h | 48 h | 60 h | 72 h | confiab. 24 h | confiab. 48 h |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| atual | 77,7 | 76,8 | 72,4 | 77,6 | 82,0 | 0,148 | 0,196 |
+| faixa_cota | 76,3 | 76,0 | 70,2 | 80,0 | 82,7 | 0,128 | 0,198 |
+| faixa_conhecida | 78,3 | 77,3 | 75,9 | 75,3 | 79,2 | 0,131 | 0,145 |
+
+De 1 a 18 h, as três ficam entre 77,6% e 79,6%.
+- **Nenhuma passa. O painel não muda.** Os folds reproduzem a falha do holdout: com a calibração atual, 72,4% em 48 h e 76,8% em 36 h.
+- A `faixa_conhecida` foi a que chegou mais perto. Fica entre 75,3% e 79,6% em todos os prazos, dentro do alvo de 75–85% do plano, mas fora do 77–83% pré-registrado em 48 e 60 h. O CRPS na faixa piora no máximo 1,3%, e a confiabilidade melhora em 24 h e em 48 h.
+- Nenhuma candidata leva a confiabilidade de 24 h a 0,10. Conformal por grupo de cota não resolve o alarme alto em 24 h.
+- O pior fold de cada prazo continua baixo. Com a atual, fica entre 54% (ano_2025, 12 h) e 73% (ano_2025, 72 h). Com a `faixa_conhecida`, entre 58% (ano_2020, 1 h) e 72% (ano_2025, 48 h).
+- Decidi que "perto de 80%" seria 77–83%, porque 75–85% já era o critério que falhou no holdout. Não troquei o critério depois de ver os números. Adotar a `faixa_conhecida` fica para a revisão.
+
+**4. Relatório semanal** (commit `6ce88ee`). `python -m src.product.sombra_semanal` compara sombra, M1 e cota observada nos prazos vencidos e grava `reports/sombra_semanal.md` no branch `archive`. Leia com `git show origin/archive:reports/sombra_semanal.md`.
+- **Fontes:** a sombra vem de `data/archive/log/sombra.jsonl`. O M1 é a mediana publicada, tirada do `ledger.jsonl` do branch `previsao`. A cota observada são as leituras de hora cheia que o livro já guarda em `observado`.
+- **Comparação:** em 48 e 72 h, sombra, M1 e persistência entram nas mesmas emissões. Em 96 e 120 h, a sombra é comparada só com a persistência. O relatório mostra os últimos 7 dias, o acumulado desde o início e a faixa 600–1000 cm.
+- **Workflow `sombra_semanal.yml`:** usa só a biblioteca padrão e não instala nada. O `forecast.yml` o dispara às segundas, às 12 e às 13 UTC. O cron do GitHub (segunda, 11:47 UTC) fica de reserva. Se o relatório tem menos de 3 dias, a execução não o regrava.
+- **Teste manual:** execução `48613914678`, com sucesso, que gravou o commit `c10adf6` no `archive`. Deu 0 pares vencidos, porque a primeira linha com número é das 16:00 UTC de hoje.
+- Decidi gravar no branch `archive`, e não no `main`, porque um commit semanal do Actions no `main` divergiria do `main` local, e a previsão já evita escrever no `main`.
+
+**Achado fora do bloco:** cada emissão ocupa cerca de 18 KB no `ledger.jsonl` (27 emissões somam 478 KB no branch `previsao`), o que dá cerca de 150 MB por ano com a previsão de hora em hora. Não mexi.
+
+**Próximo passo:** revisão do Claude. Pergunta da revisão: adotar a `faixa_conhecida` no painel (75–85% nos folds em todos os prazos, confiabilidade melhor), com a prova final ao vivo, ou manter a calibração atual?
+
 ## 10/12/2026 (tarde): a sombra acumula no branch archive
 
 Cada emissão acrescenta uma linha em `data/archive/log/sombra.jsonl` no branch `archive`. Não grava por cima. O painel não lê esse arquivo.
