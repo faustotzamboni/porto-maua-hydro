@@ -18,6 +18,7 @@ name: Previsão da balsa
 # e 23 UTC, o job "arquivo" dispara o archive_live.yml com o GITHUB_TOKEN. O cron
 # do arquivamento no GitHub continua de reserva, e a trava de 50 min dele evita a
 # rodada dupla. O GITHUB_TOKEN pode abrir workflow_dispatch; os outros eventos não.
+# Às segundas, nas horas 12 e 13 UTC, o mesmo job abre o sombra_semanal.yml.
 on:
   schedule:
     - cron: "23 * * * *"
@@ -217,3 +218,14 @@ jobs:
               echo "hora $hora UTC fora da grade do arquivamento"
               ;;
           esac
+      # Relatório semanal da sombra: segunda, 12 e 13 UTC. A trava de 3 dias dele evita a dupla.
+      - name: Disparar o relatório semanal da sombra
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dia=$(date -u +%u)
+          hora=$(date -u +%H)
+          if [ "$dia" = "1" ] && { [ "$hora" = "12" ] || [ "$hora" = "13" ]; }; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/sombra_semanal.yml/dispatches" -f ref=main
+            echo "relatório semanal disparado"
+          fi

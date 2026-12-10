@@ -1,0 +1,71 @@
+name: Relatório semanal da sombra
+
+# Uma vez por semana compara sombra, M1 e cota observada nos prazos que já venceram e grava
+# reports/sombra_semanal.md no branch archive, ao lado do log da sombra. Não publica em lugar
+# nenhum e não escreve no main.
+#
+# O forecast.yml (disparado pelo cron-job.org) abre este workflow às segundas, nas horas 12 e
+# 13 UTC. O cron do GitHub, às segundas 11:47 UTC, fica de reserva. Se o relatório no branch
+# archive tem menos de 3 dias, a execução sai sem regravar. O relatório recalcula tudo desde
+# a primeira linha da sombra, então uma semana pulada não perde nada.
+#
+# Só biblioteca padrão do Python do runner: nada é instalado.
+on:
+  schedule:
+    - cron: "47 11 * * 1"
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Regravar mesmo se o relatório tem menos de 3 dias"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sombra-semanal
+  cancel-in-progress: false
+
+jobs:
+  relatorio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: src/product
+      - uses: actions/checkout@v5
+        with:
+          ref: archive
+          path: archive_dir
+          filter: blob:none
+          sparse-checkout: |
+            data/archive/log/sombra.jsonl
+            reports
+          sparse-checkout-cone-mode: false
+      - name: Livro das emissões
+        run: |
+          git fetch --depth=1 origin previsao
+          git show FETCH_HEAD:data/product/ledger.jsonl > /tmp/ledger.jsonl
+      - name: Relatório
+        env:
+          FORCAR: ${{ inputs.forcar }}
+        run: |
+          guarda="--se-mais-velho-que-dias 3"
+          if [ "$FORCAR" = "true" ]; then guarda=""; fi
+          python3 -m src.product.sombra_semanal \
+            --sombra archive_dir/data/archive/log/sombra.jsonl \
+            --livro /tmp/ledger.jsonl \
+            --saida archive_dir/reports/sombra_semanal.md $guarda
+      # O push repete porque a previsão e o arquivamento também gravam nesse branch.
+      - name: Gravar no branch archive
+        working-directory: archive_dir
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reports/sombra_semanal.md
+          git diff --staged --quiet && { echo "relatório sem mudança"; exit 0; }
+          git commit -q -m "sombra semanal: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git push origin HEAD:archive && exit 0; sleep 10; git pull --no-rebase --no-edit origin archive; done
+          exit 1
