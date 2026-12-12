@@ -221,16 +221,17 @@ def _svg(doc: dict, series: dict, name: str, lay: dict) -> tuple[str, list]:
         out.append(_halo(f"{level:.0f} cm", x(hour) - 7, y(level) - 8, font, "#111", "end", "700"))
     if future:
         last = future[-1]
-        ends = [("com chuva prevista" if doc.get("chuva_prevista") else "mediana", last["p50"], COLORS["median"])]
+        rain_name = "chuva" if name == "estreito" else "com chuva prevista"
+        ends = [(rain_name if doc.get("chuva_prevista") else "mediana", last["p50"], COLORS["median"])]
         if series["dry"]:
             ends.append(("sem chuva", series["dry"][-1][1]["p50"], COLORS["dry"]))
         ends.sort(key=lambda item: -item[1])
         gap = font + 3
         y_end = [y(level) for _label, level, _c in ends]
         if len(ends) == 1:
-            ys = [y_end[0] - 6]
+            ys = [y_end[0] - (font + 2)]
         else:
-            ys = [y_end[0] - 6, y_end[1] + font + 2]
+            ys = [y_end[0] - (font + 4), y_end[1] + font + 4]
             if ys[1] - ys[0] < gap:
                 mid = (ys[0] + ys[1]) / 2
                 ys = [mid - gap / 2, mid + gap / 2]
@@ -332,7 +333,7 @@ def _conference(doc: dict) -> str:
         parts.append(f"ANA {conf['ana_cm']:.0f} cm às {_br(conf.get('ana_lida_em'))}")
     diff = conf.get("diferenca_cm")
     extra = f" Diferença {diff:+.0f} cm." if diff is not None else ""
-    return f"<p class=\"meta\">Conferência da mesma régua 74720000: {html.escape('; '.join(parts))}.{html.escape(extra)}</p>"
+    return f"<p class=\"meta\">Mesma régua: {html.escape('; '.join(parts))}.{html.escape(extra)}</p>"
 
 
 def html_page(doc: dict) -> str:
@@ -350,11 +351,6 @@ def html_page(doc: dict) -> str:
         reserva = f"<p class=\"meta\">Modelo em uso: {html.escape(doc['reserva'])}.</p>"
     skill = doc.get("desempenho_publicado") or {"mae_faixa_cm": {"24": "—"}, "mae_faixa_persistencia_cm": {"24": "—"}}
     limits = "".join(f"<li>{html.escape(text)}</li>" for text in doc.get("limitacoes") or [])
-    porque = (
-        "A cota da ANA que o modelo usa só entra com 2 h de margem. "
-        "Na rodada anterior o arquivo já gravado parecia novo e não era baixado de novo, "
-        "então a régua ficava horas atrás do ClimaRS, que é a mesma estação pela SEMA."
-    )
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -384,6 +380,11 @@ svg {{ width: 100%; height: auto; display: block; font-family: inherit; }}
 table {{ width: 100%; border-collapse: collapse; font-size: 0.95rem; }}
 th, td {{ text-align: right; padding: 0.35rem 0.3rem; border-bottom: 1px solid #ddd; }}
 th:first-child, td:first-child {{ text-align: left; }}
+@media (max-width: 559px) {{
+  table {{ font-size: 0.82rem; }}
+  th, td {{ padding: 0.3rem 0.12rem; }}
+  td:nth-child(n+2) {{ white-space: nowrap; }}
+}}
 ul {{ padding-left: 1.1rem; }}
 a {{ color: #1d4e89; }}
 </style>
@@ -399,10 +400,10 @@ a {{ color: #1d4e89; }}
 <p class="meta">Previsão emitida às {_br(doc.get("emitido_em"))} (horário de Brasília).</p>
 {_conference(doc)}
 {reserva}
-<p class="meta">{html.escape(porque)}</p>
 {_chart(doc)}
 {_table(doc.get("horas") or [])}
 <p class="skill">No teste de dez/2025 a dez/2026, o erro típico em 24 h na faixa de decisão foi {skill["mae_faixa_cm"]["24"]} cm, contra {skill["mae_faixa_persistencia_cm"]["24"]} cm se a cota ficasse igual. De 36 a 72 h a faixa cobre menos que o alvo.</p>
+<p class="meta"><a href="verificacao.html">Comparar com a cota que a régua mostrou depois</a></p>
 <h2>Alertas da Defesa Civil</h2>
 {_alerts(doc)}
 <h2>Limitações</h2>
@@ -423,7 +424,7 @@ a {{ color: #1d4e89; }}
   if (!iso) return;
   var horas = (Date.now() - new Date(iso).getTime()) / 3600000;
   var texto = (Math.round(horas * 10) / 10).toFixed(1).replace(".", ",");
-  el.textContent = el.textContent + " Há " + texto + " h, contadas ao abrir a página.";
+  el.textContent = el.textContent + " Há " + texto + " h.";
   if (horas > 3) aviso.hidden = false;
 }})();
 (function () {{

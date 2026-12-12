@@ -72,6 +72,28 @@ def test_low_river_keeps_the_scale_on_the_data_and_flags_800_off_scale():
     assert ">700</text>" not in page
 
 
+def test_page_drops_the_internal_note_and_shortens_the_narrow_label():
+    doc = _doc()
+    doc["conferencia"] = {
+        "ana_cm": 322.0,
+        "ana_lida_em": "2026-12-11T23:00:00Z",
+        "climars_cm": 322.0,
+        "climars_lida_em": "2026-12-11T23:30:00Z",
+        "diferenca_cm": 0.0,
+    }
+    page = panel.html_page(doc)
+    assert "arquivo já gravado" not in page
+    assert "74720000" not in page
+    assert "contadas ao abrir" not in page
+    assert "Mesma régua:" in page
+    assert "Comparar com a cota que a régua mostrou depois" in page
+    narrow = page.split('data-layout="estreito"', 1)[1].split("</svg>", 1)[0]
+    wide = page.split('data-layout="largo"', 1)[1].split("</svg>", 1)[0]
+    assert "com chuva prevista:" in wide
+    assert "com chuva prevista:" not in narrow
+    assert ">chuva:" in narrow
+
+
 def test_high_river_paints_the_zone_above_800():
     doc = _doc(h0=760.0, observed=[700.0 + i for i in range(72)])
     page = panel.html_page(doc)

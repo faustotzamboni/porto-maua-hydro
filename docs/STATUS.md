@@ -4,6 +4,12 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 11/12/2026 (noite): o painel deixa de explicar o bastidor
+
+A frase da margem de 2 h da ANA saiu de `src/product/panel.py`. A conferência ficou "Mesma régua", sem o código 74720000. A idade da leitura ficou "Há X h". No gráfico estreito o fim da linha diz "chuva: N cm", acima da curva. Abaixo de 560 px os números da tabela ficam numa linha só. A verificação diz que o livro ao vivo mistura todas as cotas, e que na faixa de 600 a 1000 cm o teste de dez/2025 a dez/2026 deu 43 cm contra 153 cm em 24 h (`reports/holdout.md`). O link dessa comparação subiu para junto do texto do teste.
+
+`python -m pytest -q tests/test_product_panel.py tests/test_product_forecast.py::test_ledger_keeps_the_first_verdict_and_scores_it tests/test_product_forecast.py::test_panel_shows_the_level_the_chance_and_the_limitations`: 7 passed. Em 320 px de largura, o HTML gerado não rola para o lado e a frase interna não aparece. O modelo não mudou. A página no ar troca na previsão seguinte a este envio.
+
 ## 10/12/2026 (noite): pico e EMOS não passam; a sombra ganha os membros
 
 Revisão do Claude da literatura. GloFAS, Google e El Soberbio não entram. O LSTM fica no degrau 6 do plano. O critério foi commitado antes de rodar (`c269b32`). O holdout não foi aberto. O painel não muda.

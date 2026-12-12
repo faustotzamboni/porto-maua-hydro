@@ -105,7 +105,19 @@ def score(records: list[dict], obs: pd.Series, as_of: pd.Timestamp | None = None
         windows[str(days)] = block
     recent = _pairs(records, obs, as_of, 24, 90)
     recent = list(reversed(recent[-12:]))
-    return {"ate_utc": as_of.strftime("%Y-%m-%d %H:%M"), "janelas": windows, "recentes_24h": recent}
+    times = []
+    for doc in records:
+        if doc.get("emitido_em"):
+            stamp = pd.Timestamp(doc["emitido_em"])
+            times.append(stamp.tz_localize("UTC") if stamp.tzinfo is None else stamp)
+    first = min(times) if times else None
+    return {
+        "ate_utc": as_of.strftime("%Y-%m-%d %H:%M"),
+        "janelas": windows,
+        "recentes_24h": recent,
+        "primeira_emissao": None if first is None else first.tz_convert("America/Sao_Paulo").strftime("%d/%m/%Y"),
+        "livro_curto": bool(first is not None and as_of - first < pd.Timedelta(days=30)),
+    }
 
 
 def html_page(summary: dict) -> str:
@@ -135,6 +147,17 @@ def html_page(summary: dict) -> str:
             "</tr>"
         )
     recent = "\n".join(recent_rows) or "<tr><td colspan=\"5\">Ainda não há previsão com a hora alvo já observada.</td></tr>"
+    published = model.PUBLISHED
+    inicio = ""
+    if summary.get("primeira_emissao"):
+        inicio = f" A primeira emissão gravada é de {html.escape(summary['primeira_emissao'])}."
+    curto = " 30 e 90 dias ainda são o mesmo período." if summary.get("livro_curto") else ""
+    contexto = (
+        f"<p>Estas contas reúnem todas as cotas já comparadas.{inicio}{curto} "
+        f"Na faixa de 600 a 1000 cm, o teste de dez/2025 a dez/2026 deu "
+        f"{published['mae_faixa_cm']['24']} cm em 24 h, contra "
+        f"{published['mae_faixa_persistencia_cm']['24']} cm se a cota ficasse igual.</p>"
+    )
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -148,6 +171,11 @@ main {{ max-width: 40rem; margin: 0 auto; padding: 1rem; }}
 table {{ width: 100%; border-collapse: collapse; font-size: 0.9rem; }}
 th, td {{ text-align: right; padding: 0.3rem; border-bottom: 1px solid #ddd; }}
 th:first-child, td:first-child {{ text-align: left; }}
+@media (max-width: 559px) {{
+  table {{ font-size: 0.82rem; }}
+  th, td {{ padding: 0.28rem 0.1rem; }}
+  td:nth-child(n+2) {{ white-space: nowrap; }}
+}}
 a {{ color: #1d4e89; }}
 </style>
 </head>
@@ -157,6 +185,7 @@ a {{ color: #1d4e89; }}
 <h1>Verificação</h1>
 <p>Cada previsão emitida fica gravada e é comparada com a cota que a régua mostrou depois.
 O erro é o da mediana. A persistência é “a cota fica igual”. Até {html.escape(summary["ate_utc"])} UTC.</p>
+{contexto}
 <table>
 <thead><tr><th>Janela</th><th>n</th><th>Erro (cm)</th><th>Persistência (cm)</th><th>Cobertura P10–P90</th></tr></thead>
 <tbody>

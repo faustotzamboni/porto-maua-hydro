@@ -145,6 +145,10 @@ def test_ledger_keeps_the_first_verdict_and_scores_it(tmp_path):
     page = verify.html_page(summary)
     assert "10.0" in page and "20.0" in page
     assert "Experimental, não oficial." in page
+    assert summary["primeira_emissao"] == "31/05/2026"
+    assert summary["livro_curto"] is True
+    assert "600 a 1000 cm" in page
+    assert "deu 43 cm em 24 h, contra 153 cm" in page
 
 
 def test_live_features_match_the_frozen_table_on_a_past_hour():
