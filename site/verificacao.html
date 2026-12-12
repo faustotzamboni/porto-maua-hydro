@@ -11,6 +11,11 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 th, td { text-align: right; padding: 0.3rem; border-bottom: 1px solid #ddd; }
 th:first-child, td:first-child { text-align: left; }
+@media (max-width: 559px) {
+  table { font-size: 0.82rem; }
+  th, td { padding: 0.28rem 0.1rem; }
+  td:nth-child(n+2) { white-space: nowrap; }
+}
 a { color: #1d4e89; }
 </style>
 </head>
@@ -20,6 +25,7 @@ a { color: #1d4e89; }
 <h1>Verificação</h1>
 <p>Cada previsão emitida fica gravada e é comparada com a cota que a régua mostrou depois.
 O erro é o da mediana. A persistência é “a cota fica igual”. Até 2026-12-12 00:00 UTC.</p>
+<p>Estas contas reúnem todas as cotas já comparadas. A primeira emissão gravada é de 08/12/2026. 30 e 90 dias ainda são o mesmo período. Na faixa de 600 a 1000 cm, o teste de dez/2025 a dez/2026 deu 43 cm em 24 h, contra 153 cm se a cota ficasse igual.</p>
 <table>
 <thead><tr><th>Janela</th><th>n</th><th>Erro (cm)</th><th>Persistência (cm)</th><th>Cobertura P10–P90</th></tr></thead>
 <tbody>
