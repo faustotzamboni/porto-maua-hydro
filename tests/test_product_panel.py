@@ -87,6 +87,9 @@ def test_page_drops_the_internal_note_and_shortens_the_narrow_label():
     assert "contadas ao abrir" not in page
     assert "Mesma régua:" in page
     assert "Comparar com a cota que a régua mostrou depois" in page
+    assert page.index("<svg") < page.index("Passar de 800") < page.index("<summary>Mais detalhes</summary>")
+    assert page.index("<summary>Mais detalhes</summary>") < page.index(">Mediana</th>")
+    assert page.index("<summary>Mais detalhes</summary>") < page.index("Mesma régua:")
     narrow = page.split('data-layout="estreito"', 1)[1].split("</svg>", 1)[0]
     wide = page.split('data-layout="largo"', 1)[1].split("</svg>", 1)[0]
     assert "com chuva prevista:" in wide

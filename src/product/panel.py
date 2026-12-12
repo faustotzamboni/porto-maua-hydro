@@ -268,12 +268,9 @@ def _chart(doc: dict) -> str:
         data[name] = points
         blocks.append(f'<div class="grafico-caixa {name}">\n{svg}\n<div class="dica" hidden></div>\n</div>')
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    legend = ("Linha cinza: cota observada. Azul: mediana prevista e faixa P10–P90. "
-              "Fundo vermelho: acima de 800 cm, paralisação. Toque ou passe o mouse para ver os valores.")
+    legend = "Cinza: a régua até agora. Azul: o previsto. Toque para ver o valor."
     if series["dry"]:
-        legend += " Tracejado: sem chuva, saindo da linha principal em 36 h."
-    elif doc.get("reserva"):
-        legend += " " + doc["reserva"] + "."
+        legend += " Tracejado: se não chover."
     return ("\n".join(blocks) + f'\n<script type="application/json" id="dados-grafico">{payload}</script>'
             + f'\n<p class="legend">{html.escape(legend)}</p>')
 
@@ -286,6 +283,41 @@ def _row(label: str, item: dict) -> str:
         f"<td>{item['p10']:.0f}–{item['p90']:.0f}</td>"
         f"<td>{_pct(item['p800'])}</td>"
         "</tr>"
+    )
+
+
+def _plain_chance(hours: list[dict]) -> str:
+    window = [item for item in hours if 1 <= item["h"] <= 24]
+    if not window:
+        return ""
+    top = max(window, key=lambda item: item["p800"])
+    if top["p800"] < 0.005:
+        return "Nas próximas 24 h, a chance de passar de 800 cm fica abaixo de 1%."
+    return (
+        f"Nas próximas 24 h, a chance de passar de 800 cm chega a {_pct(top['p800'])}, "
+        f"por volta de +{top['h']} h."
+    )
+
+
+def _plain_table(hours: list[dict]) -> str:
+    by_h = {item["h"]: item for item in hours}
+    rows = []
+    for hour in TABLE_HOURS:
+        item = by_h.get(hour)
+        if item is None:
+            continue
+        rows.append(
+            "<tr>"
+            f"<td>Em {hour} h</td>"
+            f"<td>{item['p50']:.0f} cm</td>"
+            f"<td>{_pct(item['p800'])}</td>"
+            "</tr>"
+        )
+    if not rows:
+        return ""
+    return (
+        "<table class=\"simples\"><thead><tr><th>Quando</th><th>Cota</th><th>Passar de 800</th></tr></thead><tbody>"
+        + "\n".join(rows) + "</tbody></table>"
     )
 
 
@@ -351,6 +383,8 @@ def html_page(doc: dict) -> str:
         reserva = f"<p class=\"meta\">Modelo em uso: {html.escape(doc['reserva'])}.</p>"
     skill = doc.get("desempenho_publicado") or {"mae_faixa_cm": {"24": "—"}, "mae_faixa_persistencia_cm": {"24": "—"}}
     limits = "".join(f"<li>{html.escape(text)}</li>" for text in doc.get("limitacoes") or [])
+    chance = _plain_chance(doc.get("horas") or [])
+    chance_html = f'<p class="chance">{html.escape(chance)}</p>' if chance else ""
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -377,6 +411,9 @@ svg {{ width: 100%; height: auto; display: block; font-family: inherit; }}
   padding: 0.35rem 0.5rem; font-size: 0.85rem; line-height: 1.3; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.15); max-width: 62%; }}
 .dica b {{ display: block; }}
 .legend, .meta, .skill {{ color: #333; font-size: 0.95rem; }}
+.chance {{ font-size: 1.05rem; margin: 0.8rem 0 0.4rem; }}
+details.mais {{ margin-top: 1.4rem; border-top: 1px solid #ddd; }}
+details.mais > summary {{ font-weight: 700; font-size: 1.05rem; cursor: pointer; padding: 0.7rem 0; }}
 table {{ width: 100%; border-collapse: collapse; font-size: 0.95rem; }}
 th, td {{ text-align: right; padding: 0.35rem 0.3rem; border-bottom: 1px solid #ddd; }}
 th:first-child, td:first-child {{ text-align: left; }}
@@ -396,11 +433,16 @@ a {{ color: #1d4e89; }}
 <p class="travessia {css_word}">{travessia}</p>
 <p id="aviso-atraso" class="alert" role="alert" hidden>Dados atrasados. A previsão abaixo continua visível.</p>
 <p class="cota">{html.escape(cota)}</p>
-<p id="idade" class="meta" data-lido="{html.escape(doc.get("cota_lida_em") or "")}">Leitura de {_br(doc.get("cota_lida_em"))}, fonte {fonte}.</p>
+<p id="idade" class="meta" data-lido="{html.escape(doc.get("cota_lida_em") or "")}">Leitura de {_br(doc.get("cota_lida_em"))}, {fonte}.</p>
+{_chart(doc)}
+{chance_html}
+{_plain_table(doc.get("horas") or [])}
+<details class="mais">
+<summary>Mais detalhes</summary>
 <p class="meta">Previsão emitida às {_br(doc.get("emitido_em"))} (horário de Brasília).</p>
 {_conference(doc)}
 {reserva}
-{_chart(doc)}
+<p class="meta">A faixa azul clara é o intervalo em que a cota cai na maior parte das vezes. A linha vermelha em 800 cm é a paralisação da balsa. A tracejada, quando aparece, é o previsto se não chover, a partir de 36 h.</p>
 {_table(doc.get("horas") or [])}
 <p class="skill">No teste de dez/2025 a dez/2026, o erro típico em 24 h na faixa de decisão foi {skill["mae_faixa_cm"]["24"]} cm, contra {skill["mae_faixa_persistencia_cm"]["24"]} cm se a cota ficasse igual. De 36 a 72 h a faixa cobre menos que o alvo.</p>
 <p class="meta"><a href="verificacao.html">Comparar com a cota que a régua mostrou depois</a></p>
@@ -415,6 +457,7 @@ a {{ color: #1d4e89; }}
 <li>Alertas por SMS da Defesa Civil: envie o CEP para 40199</li>
 <li><a href="verificacao.html">Verificação das previsões já emitidas</a></li>
 </ul>
+</details>
 </main>
 <script>
 (function () {{
