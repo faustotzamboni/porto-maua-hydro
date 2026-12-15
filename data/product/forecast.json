@@ -1,10 +1,10 @@
 {
-  "emitido_em": "2026-12-15T05:00:00Z",
+  "emitido_em": "2026-12-15T06:00:00Z",
   "veredito": false,
   "aviso_atraso": false,
   "motivo": null,
-  "cota_cm": 883.0,
-  "cota_lida_em": "2026-12-15T04:30:00Z",
+  "cota_cm": 900.0,
+  "cota_lida_em": "2026-12-15T05:30:00Z",
   "idade_horas": 0.5,
   "tendencia": "sobe",
   "modelo": "M1 congelado, retreinado com todos os dados até a última hora",
@@ -66,10 +66,6 @@
   "travessia": "",
   "horas": [],
   "observado": [
-    {
-      "t": "2026-12-08T05:00:00Z",
-      "cm": 379.0
-    },
     {
       "t": "2026-12-08T06:00:00Z",
       "cm": 377.0
@@ -195,8 +191,8 @@
       "cm": 362.0
     },
     {
-      "t": "2026-12-15T04:30:00Z",
-      "cm": 883.0
+      "t": "2026-12-15T05:30:00Z",
+      "cm": 900.0
     }
   ],
   "alertas": [
@@ -213,8 +209,11 @@
   "conferencia": {
     "ana_cm": 362.0,
     "ana_lida_em": "2026-12-09T13:00:00Z",
-    "climars_cm": 883.0,
-    "climars_lida_em": "2026-12-15T04:30:00Z",
-    "diferenca_cm": 521.0
-  }
+    "climars_cm": 900.0,
+    "climars_lida_em": "2026-12-15T05:30:00Z",
+    "diferenca_cm": 538.0
+  },
+  "fontes_puladas": [
+    "pluviometros"
+  ]
 }
