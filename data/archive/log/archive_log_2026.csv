@@ -398,3 +398,9 @@ fetched_at_utc,source,item,reference_time,available_at_utc,status,rows,bytes,det
 2026-12-14T23:00:57Z,ana:legado,74500000,2026-12-14 19:30:00,,ok,175,55380,"reference_time como a fonte devolve, sem fuso"
 2026-12-14T23:00:57Z,ana:legado,74329000,2026-12-14 19:15:00,,ok,174,55116,"reference_time como a fonte devolve, sem fuso"
 2026-12-14T23:00:57Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-14 19:00:00,,ok,0,9933605,"reference_time como a fonte devolve, sem fuso"
+2026-12-15T00:00:45Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-14T12:00:00Z,2026-12-14T23:07:36Z,gravado,251328,173973,ecmwf_ifs025_20261214T12Z.parquet
+2026-12-15T00:00:45Z,open-meteo:ncep_gefs025,ensemble,2026-12-14T18:00:00Z,2026-12-14T23:50:45Z,gravado,152768,117455,ncep_gefs025_20261214T18Z.parquet
+2026-12-15T00:00:45Z,ana:legado,74720000,2026-12-14 20:30:00,,ok,179,55525,"reference_time como a fonte devolve, sem fuso"
+2026-12-15T00:00:45Z,ana:legado,74500000,2026-12-14 20:30:00,,ok,179,56648,"reference_time como a fonte devolve, sem fuso"
+2026-12-15T00:00:45Z,ana:legado,74329000,2026-12-14 20:15:00,,ok,178,56384,"reference_time como a fonte devolve, sem fuso"
+2026-12-15T00:00:45Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-14 20:00:00,,ok,0,9957586,"reference_time como a fonte devolve, sem fuso"
