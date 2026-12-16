@@ -1,0 +1,3779 @@
+{
+  "fontes": {
+    "ecmwf": "Previous Runs ECMWF IFS 0,25, previous_dayN com latência de 12 h, cache atualizado em 2026-12-16",
+    "postos": "pluviômetros ANA, média por zona, QC causal, dezembro baixado em 2026-12-16",
+    "era5": "Open-Meteo ERA5, pedido em 2026-12-16",
+    "era5_ultima_hora_utc": "2026-12-10 23:00",
+    "umidade": "ERA5-Land 7–28 cm / 0.4, atrasada 144 h, como a água gerada",
+    "modelo": "data/product/sombra_modelo.json, sem retreino",
+    "h0": "modelo_h0_cm do livro ao vivo"
+  },
+  "zonas": [
+    "altouruguai_portomaua",
+    "itapiranga_altouruguai",
+    "peperi",
+    "turvo",
+    "irai_itapiranga",
+    "guarita",
+    "foz_irai",
+    "chapeco",
+    "varzea",
+    "acima_foz"
+  ],
+  "por_zona": [
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "altouruguai_portomaua",
+      "area_km2": 8267.4,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 103.1,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 172.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 131.1,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 174.3,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 131.3,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 174.4,
+        "cobertura": 0.917,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 7,
+      "janela_agua_72h": {
+        "de": "2026-12-11 12:00",
+        "ate": "2026-12-14 12:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 99.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 151.7,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "itapiranga_altouruguai",
+      "area_km2": 3737.1,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 94.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 123.2,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 162.6,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 123.4,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 163.4,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 123.4,
+        "cobertura": 0.917,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 1,
+      "janela_agua_72h": {
+        "de": "2026-12-11 06:00",
+        "ate": "2026-12-14 06:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 92.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 51.2,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "peperi",
+      "area_km2": 2345.7,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 91.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 29.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 155.5,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 30.2,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 156.2,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 30.3,
+        "cobertura": 0.917,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 4,
+      "janela_agua_72h": {
+        "de": "2026-12-11 00:00",
+        "ate": "2026-12-14 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 78.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 2.4,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "turvo",
+      "area_km2": 1877.7,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 124.1,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 144.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 150.9,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 144.9,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 151.4,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 145.0,
+        "cobertura": 0.917,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 6,
+      "janela_agua_72h": {
+        "de": "2026-12-10 18:00",
+        "ate": "2026-12-13 18:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 100.2,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 41.7,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": 0.3,
+        "cobertura": 0.069,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "irai_itapiranga",
+      "area_km2": 4360.6,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 103.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 75.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 155.7,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 77.9,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 156.8,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 77.9,
+        "cobertura": 0.917,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 14,
+      "janela_agua_72h": {
+        "de": "2026-12-10 18:00",
+        "ate": "2026-12-13 18:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 90.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 12.1,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": 0.0,
+        "cobertura": 0.069,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "guarita",
+      "area_km2": 2234.1,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 127.1,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 178.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 160.9,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 179.7,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 161.5,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 180.0,
+        "cobertura": 0.908,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 8,
+      "janela_agua_72h": {
+        "de": "2026-12-10 12:00",
+        "ate": "2026-12-13 12:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 105.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 5.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": 1.7,
+        "cobertura": 0.153,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "foz_irai",
+      "area_km2": 954.7,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 128.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 106.7,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 173.2,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 107.8,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 173.9,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 107.8,
+        "cobertura": 0.917,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 3,
+      "janela_agua_72h": {
+        "de": "2026-12-10 06:00",
+        "ate": "2026-12-13 06:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 82.3,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 7.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": 1.3,
+        "cobertura": 0.236,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "chapeco",
+      "area_km2": 8363.7,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 78.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 58.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 123.4,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 61.3,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 125.4,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 61.6,
+        "cobertura": 0.917,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 31,
+      "janela_agua_72h": {
+        "de": "2026-12-10 00:00",
+        "ate": "2026-12-13 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 58.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 1.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": 2.8,
+        "cobertura": 0.319,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "varzea",
+      "area_km2": 5480.8,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 102.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 91.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 122.9,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 92.0,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 123.4,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 92.2,
+        "cobertura": 0.917,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 6,
+      "janela_agua_72h": {
+        "de": "2026-12-10 00:00",
+        "ate": "2026-12-13 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 83.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 5.2,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": 8.5,
+        "cobertura": 0.319,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "zona": "acima_foz",
+      "area_km2": 53088.5,
+      "ate_o_pico_h": 90,
+      "ecmwf_h72": {
+        "mm": 66.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 91.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 79.7,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 93.4,
+        "cobertura": 1.0,
+        "horas": 90,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 90,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 82.2,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 93.5,
+        "cobertura": 0.917,
+        "horas": 120,
+        "completa": true
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 33,
+      "janela_agua_72h": {
+        "de": "2026-12-09 00:00",
+        "ate": "2026-12-12 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 34.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 9.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": 24.9,
+        "cobertura": 0.653,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "altouruguai_portomaua",
+      "area_km2": 8267.4,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 70.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 174.4,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 64.4,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 174.3,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 70.0,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 174.4,
+        "cobertura": 0.717,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 7,
+      "janela_agua_72h": {
+        "de": "2026-12-12 12:00",
+        "ate": "2026-12-15 12:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 63.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 173.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "itapiranga_altouruguai",
+      "area_km2": 3737.1,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 91.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 123.4,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 86.1,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 123.4,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 92.4,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 123.4,
+        "cobertura": 0.717,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 1,
+      "janela_agua_72h": {
+        "de": "2026-12-12 06:00",
+        "ate": "2026-12-15 06:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 75.1,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 123.2,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "peperi",
+      "area_km2": 2345.7,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 98.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 30.1,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 91.6,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 30.0,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 100.3,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 30.1,
+        "cobertura": 0.717,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 4,
+      "janela_agua_72h": {
+        "de": "2026-12-12 00:00",
+        "ate": "2026-12-15 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 44.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 29.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "turvo",
+      "area_km2": 1877.7,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 65.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 144.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 59.7,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 144.9,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 65.3,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 145.0,
+        "cobertura": 0.717,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 6,
+      "janela_agua_72h": {
+        "de": "2026-12-11 18:00",
+        "ate": "2026-12-14 18:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 19.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 140.2,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "irai_itapiranga",
+      "area_km2": 4360.6,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 88.4,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 77.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 83.1,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 77.9,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 90.7,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 77.9,
+        "cobertura": 0.717,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 14,
+      "janela_agua_72h": {
+        "de": "2026-12-11 18:00",
+        "ate": "2026-12-14 18:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 30.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 69.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "guarita",
+      "area_km2": 2234.1,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 72.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 180.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 69.5,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 179.7,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 73.5,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 180.0,
+        "cobertura": 0.708,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 8,
+      "janela_agua_72h": {
+        "de": "2026-12-11 12:00",
+        "ate": "2026-12-14 12:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 19.7,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 157.7,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "foz_irai",
+      "area_km2": 954.7,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 89.2,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 100.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 83.3,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 100.9,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 91.9,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 100.9,
+        "cobertura": 0.717,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 3,
+      "janela_agua_72h": {
+        "de": "2026-12-11 06:00",
+        "ate": "2026-12-14 06:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 19.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 26.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "chapeco",
+      "area_km2": 8363.7,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 92.3,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 61.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 86.7,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 61.2,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 102.3,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 61.5,
+        "cobertura": 0.717,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 31,
+      "janela_agua_72h": {
+        "de": "2026-12-11 00:00",
+        "ate": "2026-12-14 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 36.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 6.2,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "varzea",
+      "area_km2": 5480.8,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 71.4,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 91.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 65.0,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 91.0,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 72.2,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 91.2,
+        "cobertura": 0.717,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 6,
+      "janela_agua_72h": {
+        "de": "2026-12-11 00:00",
+        "ate": "2026-12-14 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 30.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 24.3,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "zona": "acima_foz",
+      "area_km2": 53088.5,
+      "ate_o_pico_h": 66,
+      "ecmwf_h72": {
+        "mm": 69.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 92.1,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 63.3,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 92.0,
+        "cobertura": 1.0,
+        "horas": 66,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 66,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 75.7,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 92.1,
+        "cobertura": 0.717,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 33,
+      "janela_agua_72h": {
+        "de": "2026-12-10 00:00",
+        "ate": "2026-12-13 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 21.4,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 6.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": 4.7,
+        "cobertura": 0.319,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "altouruguai_portomaua",
+      "area_km2": 8267.4,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 59.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 127.6,
+        "cobertura": 0.861,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 57.3,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 127.5,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 59.8,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 127.6,
+        "cobertura": 0.517,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 7,
+      "janela_agua_72h": {
+        "de": "2026-12-13 12:00",
+        "ate": "2026-12-16 12:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 60.2,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 164.5,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "itapiranga_altouruguai",
+      "area_km2": 3737.1,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 54.3,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 74.4,
+        "cobertura": 0.861,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 51.5,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 74.4,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 54.4,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 74.4,
+        "cobertura": 0.517,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 1,
+      "janela_agua_72h": {
+        "de": "2026-12-13 06:00",
+        "ate": "2026-12-16 06:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 61.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 120.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "peperi",
+      "area_km2": 2345.7,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 56.7,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 27.9,
+        "cobertura": 0.861,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 53.8,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 27.8,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 57.0,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 27.9,
+        "cobertura": 0.517,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 4,
+      "janela_agua_72h": {
+        "de": "2026-12-13 00:00",
+        "ate": "2026-12-16 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 63.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 30.1,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "turvo",
+      "area_km2": 1877.7,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 54.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 102.9,
+        "cobertura": 0.861,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 51.5,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 102.9,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 54.0,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 102.9,
+        "cobertura": 0.517,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 6,
+      "janela_agua_72h": {
+        "de": "2026-12-12 18:00",
+        "ate": "2026-12-15 18:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 64.3,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 144.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "irai_itapiranga",
+      "area_km2": 4360.6,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 55.0,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 62.2,
+        "cobertura": 0.861,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 47.2,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 62.1,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 55.4,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 62.2,
+        "cobertura": 0.517,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 14,
+      "janela_agua_72h": {
+        "de": "2026-12-12 18:00",
+        "ate": "2026-12-15 18:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 53.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 77.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "guarita",
+      "area_km2": 2234.1,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 51.4,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 141.0,
+        "cobertura": 0.847,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 48.5,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 140.7,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 51.5,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 141.0,
+        "cobertura": 0.508,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 8,
+      "janela_agua_72h": {
+        "de": "2026-12-12 12:00",
+        "ate": "2026-12-15 12:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 54.3,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 179.6,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "foz_irai",
+      "area_km2": 954.7,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 59.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 81.9,
+        "cobertura": 0.861,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 57.4,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 81.9,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 60.1,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 81.9,
+        "cobertura": 0.517,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 3,
+      "janela_agua_72h": {
+        "de": "2026-12-12 06:00",
+        "ate": "2026-12-15 06:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 44.7,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 107.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "chapeco",
+      "area_km2": 8363.7,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 84.3,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 56.3,
+        "cobertura": 0.861,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 51.6,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 56.0,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 84.7,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 56.3,
+        "cobertura": 0.517,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 31,
+      "janela_agua_72h": {
+        "de": "2026-12-12 00:00",
+        "ate": "2026-12-15 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 12.3,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 58.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "varzea",
+      "area_km2": 5480.8,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 40.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 71.7,
+        "cobertura": 0.861,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 37.8,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 71.5,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 40.8,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 71.7,
+        "cobertura": 0.517,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 6,
+      "janela_agua_72h": {
+        "de": "2026-12-12 00:00",
+        "ate": "2026-12-15 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 28.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 91.8,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "zona": "acima_foz",
+      "area_km2": 53088.5,
+      "ate_o_pico_h": 42,
+      "ecmwf_h72": {
+        "mm": 53.1,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_h72": {
+        "mm": 81.1,
+        "cobertura": 0.861,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_h72": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      },
+      "ecmwf_ate_pico": {
+        "mm": 38.7,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "postos_ate_pico": {
+        "mm": 81.0,
+        "cobertura": 1.0,
+        "horas": 42,
+        "completa": true
+      },
+      "era5_ate_pico": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 42,
+        "completa": false
+      },
+      "ecmwf_h120": {
+        "mm": 53.4,
+        "cobertura": 0.9,
+        "horas": 120,
+        "completa": true
+      },
+      "postos_h120": {
+        "mm": 81.1,
+        "cobertura": 0.517,
+        "horas": 120,
+        "completa": false
+      },
+      "era5_h120": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 120,
+        "completa": false
+      },
+      "postos_no_pico": 33,
+      "janela_agua_72h": {
+        "de": "2026-12-11 00:00",
+        "ate": "2026-12-14 00:00"
+      },
+      "ecmwf_agua_72h": {
+        "mm": 22.7,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "postos_agua_72h": {
+        "mm": 15.9,
+        "cobertura": 1.0,
+        "horas": 72,
+        "completa": true
+      },
+      "era5_agua_72h": {
+        "mm": null,
+        "cobertura": 0.0,
+        "horas": 72,
+        "completa": false
+      }
+    }
+  ],
+  "medias": {
+    "h72": [
+      {
+        "emissao": "2026-12-12T00:00:00Z",
+        "ecmwf_incremental": {
+          "mm": 99.3,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_incremental": {
+          "mm": 107.9,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_incremental": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ]
+        },
+        "ecmwf_acima_foz": {
+          "mm": 66.5,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_acima_foz": {
+          "mm": 91.9,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_acima_foz": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "acima_foz"
+          ]
+        }
+      },
+      {
+        "emissao": "2026-12-13T00:00:00Z",
+        "ecmwf_incremental": {
+          "mm": 81.6,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_incremental": {
+          "mm": 108.9,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_incremental": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ]
+        },
+        "ecmwf_acima_foz": {
+          "mm": 69.9,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_acima_foz": {
+          "mm": 92.1,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_acima_foz": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "acima_foz"
+          ]
+        }
+      },
+      {
+        "emissao": "2026-12-14T00:00:00Z",
+        "ecmwf_incremental": {
+          "mm": 60.4,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_incremental": {
+          "mm": 82.9,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_incremental": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ]
+        },
+        "ecmwf_acima_foz": {
+          "mm": 53.1,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_acima_foz": {
+          "mm": 81.1,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_acima_foz": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "acima_foz"
+          ]
+        }
+      }
+    ],
+    "ate_pico": [
+      {
+        "emissao": "2026-12-12T00:00:00Z",
+        "ecmwf_incremental": {
+          "mm": 139.5,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_incremental": {
+          "mm": 109.1,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_incremental": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ]
+        },
+        "ecmwf_acima_foz": {
+          "mm": 79.7,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_acima_foz": {
+          "mm": 93.4,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_acima_foz": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "acima_foz"
+          ]
+        }
+      },
+      {
+        "emissao": "2026-12-13T00:00:00Z",
+        "ecmwf_incremental": {
+          "mm": 76.0,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_incremental": {
+          "mm": 108.8,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_incremental": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ]
+        },
+        "ecmwf_acima_foz": {
+          "mm": 63.3,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_acima_foz": {
+          "mm": 92.0,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_acima_foz": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "acima_foz"
+          ]
+        }
+      },
+      {
+        "emissao": "2026-12-14T00:00:00Z",
+        "ecmwf_incremental": {
+          "mm": 50.4,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_incremental": {
+          "mm": 82.8,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_incremental": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ]
+        },
+        "ecmwf_acima_foz": {
+          "mm": 38.7,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_acima_foz": {
+          "mm": 81.0,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_acima_foz": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "acima_foz"
+          ]
+        }
+      }
+    ],
+    "agua_72h": [
+      {
+        "emissao": "2026-12-12T00:00:00Z",
+        "ecmwf_incremental": {
+          "mm": 85.1,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_incremental": {
+          "mm": 43.7,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_incremental": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ]
+        },
+        "ecmwf_acima_foz": {
+          "mm": 34.0,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_acima_foz": {
+          "mm": 9.6,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_acima_foz": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "acima_foz"
+          ]
+        }
+      },
+      {
+        "emissao": "2026-12-13T00:00:00Z",
+        "ecmwf_incremental": {
+          "mm": 42.9,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_incremental": {
+          "mm": 82.1,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_incremental": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ]
+        },
+        "ecmwf_acima_foz": {
+          "mm": 21.4,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_acima_foz": {
+          "mm": 6.8,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_acima_foz": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "acima_foz"
+          ]
+        }
+      },
+      {
+        "emissao": "2026-12-14T00:00:00Z",
+        "ecmwf_incremental": {
+          "mm": 44.1,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_incremental": {
+          "mm": 106.2,
+          "zonas": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_incremental": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai",
+            "chapeco",
+            "varzea"
+          ]
+        },
+        "ecmwf_acima_foz": {
+          "mm": 22.7,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "postos_acima_foz": {
+          "mm": 15.9,
+          "zonas": [
+            "acima_foz"
+          ],
+          "zonas_de_fora": []
+        },
+        "era5_acima_foz": {
+          "mm": null,
+          "zonas": [],
+          "zonas_de_fora": [
+            "acima_foz"
+          ]
+        }
+      }
+    ]
+  },
+  "teto": [
+    {
+      "emissao": "2026-12-11T20:00:00Z",
+      "h0_livro_cm": 334.0,
+      "h0_refeito_cm": 334.0,
+      "prazos": {
+        "48": {
+          "valido_em": "2026-12-13T20:00:00Z",
+          "obs_cm": 375.0,
+          "sombra_ao_vivo_cm": 489.8,
+          "ecmwf_refeito_cm": 491.2,
+          "teto_postos_cm": 317.0,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "72": {
+          "valido_em": "2026-12-14T20:00:00Z",
+          "obs_cm": 712.0,
+          "sombra_ao_vivo_cm": 644.0,
+          "ecmwf_refeito_cm": 644.4,
+          "teto_postos_cm": 473.5,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "96": {
+          "valido_em": "2026-12-15T20:00:00Z",
+          "obs_cm": 1004.0,
+          "sombra_ao_vivo_cm": 777.9,
+          "ecmwf_refeito_cm": 779.1,
+          "teto_postos_cm": 663.3,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "120": {
+          "valido_em": "2026-12-16T20:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 800.1,
+          "ecmwf_refeito_cm": 799.7,
+          "teto_postos_cm": 656.6,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        }
+      }
+    },
+    {
+      "emissao": "2026-12-12T00:00:00Z",
+      "h0_livro_cm": 323.0,
+      "h0_refeito_cm": 323.0,
+      "prazos": {
+        "48": {
+          "valido_em": "2026-12-14T00:00:00Z",
+          "obs_cm": 390.0,
+          "sombra_ao_vivo_cm": 471.2,
+          "ecmwf_refeito_cm": 471.6,
+          "teto_postos_cm": 316.8,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "72": {
+          "valido_em": "2026-12-15T00:00:00Z",
+          "obs_cm": 792.0,
+          "sombra_ao_vivo_cm": 611.0,
+          "ecmwf_refeito_cm": 612.5,
+          "teto_postos_cm": 543.3,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "96": {
+          "valido_em": "2026-12-16T00:00:00Z",
+          "obs_cm": 981.0,
+          "sombra_ao_vivo_cm": 738.8,
+          "ecmwf_refeito_cm": 740.2,
+          "teto_postos_cm": 680.0,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "120": {
+          "valido_em": "2026-12-17T00:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 768.0,
+          "ecmwf_refeito_cm": 766.9,
+          "teto_postos_cm": 643.6,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        }
+      }
+    },
+    {
+      "emissao": "2026-12-12T18:00:00Z",
+      "h0_livro_cm": 345.0,
+      "h0_refeito_cm": 345.0,
+      "prazos": {
+        "48": {
+          "valido_em": "2026-12-14T18:00:00Z",
+          "obs_cm": 682.0,
+          "sombra_ao_vivo_cm": 376.6,
+          "ecmwf_refeito_cm": 376.5,
+          "teto_postos_cm": 422.1,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "72": {
+          "valido_em": "2026-12-15T18:00:00Z",
+          "obs_cm": 1008.0,
+          "sombra_ao_vivo_cm": 476.1,
+          "ecmwf_refeito_cm": 476.1,
+          "teto_postos_cm": 686.5,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "96": {
+          "valido_em": "2026-12-16T18:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 593.8,
+          "ecmwf_refeito_cm": 593.8,
+          "teto_postos_cm": 736.8,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "120": {
+          "valido_em": "2026-12-17T18:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 616.5,
+          "ecmwf_refeito_cm": 616.5,
+          "teto_postos_cm": 668.1,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 0.867,
+            "itapiranga_altouruguai": 0.917,
+            "peperi": 0.967,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        }
+      }
+    },
+    {
+      "emissao": "2026-12-13T00:00:00Z",
+      "h0_livro_cm": 329.0,
+      "h0_refeito_cm": 329.0,
+      "prazos": {
+        "48": {
+          "valido_em": "2026-12-15T00:00:00Z",
+          "obs_cm": 792.0,
+          "sombra_ao_vivo_cm": 361.2,
+          "ecmwf_refeito_cm": 363.4,
+          "teto_postos_cm": 524.7,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "72": {
+          "valido_em": "2026-12-16T00:00:00Z",
+          "obs_cm": 981.0,
+          "sombra_ao_vivo_cm": 446.8,
+          "ecmwf_refeito_cm": 451.4,
+          "teto_postos_cm": 749.9,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "96": {
+          "valido_em": "2026-12-17T00:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 534.7,
+          "ecmwf_refeito_cm": 539.1,
+          "teto_postos_cm": 740.7,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "120": {
+          "valido_em": "2026-12-18T00:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 536.5,
+          "ecmwf_refeito_cm": 535.7,
+          "teto_postos_cm": 655.8,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 0.817,
+            "itapiranga_altouruguai": 0.867,
+            "peperi": 0.917,
+            "turvo": 0.967,
+            "irai_itapiranga": 0.967,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        }
+      }
+    },
+    {
+      "emissao": "2026-12-13T18:00:00Z",
+      "h0_livro_cm": 349.0,
+      "h0_refeito_cm": 349.0,
+      "prazos": {
+        "48": {
+          "valido_em": "2026-12-15T18:00:00Z",
+          "obs_cm": 1008.0,
+          "sombra_ao_vivo_cm": 482.3,
+          "ecmwf_refeito_cm": 481.4,
+          "teto_postos_cm": 732.9,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "72": {
+          "valido_em": "2026-12-16T18:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 537.0,
+          "ecmwf_refeito_cm": 536.6,
+          "teto_postos_cm": 856.8,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "96": {
+          "valido_em": "2026-12-17T18:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 516.2,
+          "ecmwf_refeito_cm": 516.3,
+          "teto_postos_cm": 781.9,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 0.833,
+            "itapiranga_altouruguai": 0.896,
+            "peperi": 0.958,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "120": {
+          "valido_em": "2026-12-18T18:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 512.1,
+          "ecmwf_refeito_cm": 512.3,
+          "teto_postos_cm": 507.3,
+          "zonas_sem_chuva_observada": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi"
+          ],
+          "cobertura": {
+            "altouruguai_portomaua": 0.667,
+            "itapiranga_altouruguai": 0.717,
+            "peperi": 0.767,
+            "turvo": 0.817,
+            "irai_itapiranga": 0.817,
+            "guarita": 0.858,
+            "foz_irai": 0.917,
+            "chapeco": 0.967,
+            "varzea": 0.967,
+            "acima_foz": 1.0
+          }
+        }
+      }
+    },
+    {
+      "emissao": "2026-12-14T00:00:00Z",
+      "h0_livro_cm": 383.0,
+      "h0_refeito_cm": 383.0,
+      "prazos": {
+        "48": {
+          "valido_em": "2026-12-16T00:00:00Z",
+          "obs_cm": 981.0,
+          "sombra_ao_vivo_cm": 515.0,
+          "ecmwf_refeito_cm": 524.6,
+          "teto_postos_cm": 799.8,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "72": {
+          "valido_em": "2026-12-17T00:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 532.3,
+          "ecmwf_refeito_cm": 541.4,
+          "teto_postos_cm": 839.9,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "96": {
+          "valido_em": "2026-12-18T00:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 515.9,
+          "ecmwf_refeito_cm": 521.4,
+          "teto_postos_cm": 596.8,
+          "zonas_sem_chuva_observada": [
+            "altouruguai_portomaua"
+          ],
+          "cobertura": {
+            "altouruguai_portomaua": 0.771,
+            "itapiranga_altouruguai": 0.833,
+            "peperi": 0.896,
+            "turvo": 0.958,
+            "irai_itapiranga": 0.958,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "120": {
+          "valido_em": "2026-12-19T00:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 487.1,
+          "ecmwf_refeito_cm": 496.7,
+          "teto_postos_cm": 424.0,
+          "zonas_sem_chuva_observada": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga"
+          ],
+          "cobertura": {
+            "altouruguai_portomaua": 0.617,
+            "itapiranga_altouruguai": 0.667,
+            "peperi": 0.717,
+            "turvo": 0.767,
+            "irai_itapiranga": 0.767,
+            "guarita": 0.808,
+            "foz_irai": 0.867,
+            "chapeco": 0.917,
+            "varzea": 0.917,
+            "acima_foz": 1.0
+          }
+        }
+      }
+    },
+    {
+      "emissao": "2026-12-14T11:00:00Z",
+      "h0_livro_cm": 519.0,
+      "h0_refeito_cm": 519.0,
+      "prazos": {
+        "48": {
+          "valido_em": "2026-12-16T11:00:00Z",
+          "obs_cm": 845.0,
+          "sombra_ao_vivo_cm": 781.5,
+          "ecmwf_refeito_cm": 782.5,
+          "teto_postos_cm": 977.7,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 1.0,
+            "itapiranga_altouruguai": 1.0,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "72": {
+          "valido_em": "2026-12-17T11:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 706.2,
+          "ecmwf_refeito_cm": 706.5,
+          "teto_postos_cm": 931.4,
+          "zonas_sem_chuva_observada": [],
+          "cobertura": {
+            "altouruguai_portomaua": 0.875,
+            "itapiranga_altouruguai": 0.958,
+            "peperi": 1.0,
+            "turvo": 1.0,
+            "irai_itapiranga": 1.0,
+            "guarita": 1.0,
+            "foz_irai": 1.0,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "96": {
+          "valido_em": "2026-12-18T11:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 599.8,
+          "ecmwf_refeito_cm": 599.6,
+          "teto_postos_cm": 619.0,
+          "zonas_sem_chuva_observada": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi"
+          ],
+          "cobertura": {
+            "altouruguai_portomaua": 0.656,
+            "itapiranga_altouruguai": 0.719,
+            "peperi": 0.781,
+            "turvo": 0.844,
+            "irai_itapiranga": 0.844,
+            "guarita": 0.896,
+            "foz_irai": 0.969,
+            "chapeco": 1.0,
+            "varzea": 1.0,
+            "acima_foz": 1.0
+          }
+        },
+        "120": {
+          "valido_em": "2026-12-19T11:00:00Z",
+          "obs_cm": null,
+          "sombra_ao_vivo_cm": 529.7,
+          "ecmwf_refeito_cm": 529.3,
+          "teto_postos_cm": 404.3,
+          "zonas_sem_chuva_observada": [
+            "altouruguai_portomaua",
+            "itapiranga_altouruguai",
+            "peperi",
+            "turvo",
+            "irai_itapiranga",
+            "guarita",
+            "foz_irai"
+          ],
+          "cobertura": {
+            "altouruguai_portomaua": 0.525,
+            "itapiranga_altouruguai": 0.575,
+            "peperi": 0.625,
+            "turvo": 0.675,
+            "irai_itapiranga": 0.675,
+            "guarita": 0.717,
+            "foz_irai": 0.775,
+            "chapeco": 0.825,
+            "varzea": 0.825,
+            "acima_foz": 1.0
+          }
+        }
+      }
+    }
+  ]
+}

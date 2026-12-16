@@ -4,6 +4,25 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 16/12/2026: cheia ao vivo, sem mudar o modelo
+
+Primeiro evento ≥ 800 cm com o modelo no ar. Relatório: `reports/cheia_2026-12.md`. O modelo, o painel e os testes não mudaram.
+
+A linha do tempo sai do livro (`origin/previsao`, commit `5911149`, 164 emissões até 16/12 13:00 UTC) e da sombra (`origin/archive`, commit `f14a4b9`). Comando: `python scratch/cheia_2026_12/linha.py`.
+
+No livro, a cota vai de 326 cm em 13/12 12:00 a 1008 cm em 15/12 17:00–19:00. A primeira hora ≥ 800 é 15/12 01:00, 815 cm (00:00 estava em 792). Às 16/12 12:00 o rio estava em 830 cm.
+
+- M1: a primeira emissão com P(≥ 800) ≥ 0,50 ou p50 ≥ 800 é 14/12 11:00, 14 h antes da travessia, no prazo de 43–48 h (p50 846 cm, válido em 16/12 11:00). Em 24 h dessa emissão o p50 é 680 cm.
+- Sombra ECMWF: 11/12 20:00, 120 h, 800,1 cm, 77 h antes, válido em 16/12 20:00.
+- ENS, pela mediana: a mesma hora do M1, 14/12 11:00, 48 h, 820 cm.
+- Na hora do pico, o M1 de 72 h (emissão 12/12 18:00) dá 488 cm. O de 48 h (13/12 18:00) dá 511 cm. O 1008 cm fica acima do P90 do ENS nesses prazos.
+
+Chuva (`python scratch/cheia_2026_12/chuva.py`). O ERA5 pedido em 16/12 acaba em 10/12 23:00 UTC; não há ERA5 desta cheia. Em 72 h, a média da área incremental é 99 mm no ECMWF contra 108 mm nos postos no dia 12, 82 contra 109 no dia 13 e 60 contra 83 no dia 14. O Guarita no dia 13 fica 73 contra 180 mm. Chapecó e Peperi ficam acima dos postos.
+
+Decidi rodar o teto da água gerada com os pluviômetros, porque o ERA5 não cobre o evento. É chuva perfeita (teto) com postos, no coeficiente já gravado, sem retreino. Refazer a sombra com o ECMWF reproduz a linha ao vivo (12/12 18:00, 72 h: 476,1 cm nos dois). Com a chuva dos postos, a mesma conta vai a 687 cm, contra o pico de 1008. Na emissão das 13/12 18:00, 48 h, vai de 482 cm para 733 cm. A chuva prevista explica uma parte; a resposta do modelo não chega no pico.
+
+**Próximo passo:** revisão do Claude. Quando o ERA5 passar de 15/12, o mesmo script refaz o teto com a chuva do ERA5.
+
 ## 11/12/2026 (noite): a página abre no gráfico
 
 A tela estreita (até 559 px) continua com o gráfico desenhado para o celular; daí para cima, o de computador. Não há detecção de aparelho. Os dois tamanhos abrem na mesma página curta: travessia, cota, gráfico, chance de passar de 800 cm nas próximas 24 h e a tabela Quando / Cota / Passar de 800. Régua, faixa, teste de 43 cm contra 153 cm, alertas e fontes ficam em "Mais detalhes". O histórico continua em `verificacao.html`, no link de dentro.
