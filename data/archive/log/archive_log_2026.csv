@@ -632,3 +632,9 @@ fetched_at_utc,source,item,reference_time,available_at_utc,status,rows,bytes,det
 2026-12-18T05:54:49Z,ana:legado,74500000,2026-12-18 02:30:00,,ok,107,35022,"reference_time como a fonte devolve, sem fuso"
 2026-12-18T05:54:49Z,ana:legado,74329000,2026-12-18 02:15:00,,ok,106,34705,"reference_time como a fonte devolve, sem fuso"
 2026-12-18T05:54:49Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-17 23:59:00,,ok,0,12331773,"reference_time como a fonte devolve, sem fuso"
+2026-12-18T09:01:21Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-17T18:00:00Z,2026-12-18T02:49:13Z,ja_arquivado,0,0,ecmwf_ifs025_20261217T18Z.parquet
+2026-12-18T09:01:21Z,open-meteo:ncep_gefs025,ensemble,2026-12-18T00:00:00Z,2026-12-18T05:53:01Z,ja_arquivado,0,0,ncep_gefs025_20261218T00Z.parquet
+2026-12-18T09:01:21Z,ana:74720000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74720000&dataInicio=17%2F12%2F2026&dataFim=18%2F12%2F2026: URLError(OSError(101, 'Network is unreachable'))"")"
+2026-12-18T09:01:21Z,ana:74500000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74500000&dataInicio=17%2F12%2F2026&dataFim=18%2F12%2F2026: URLError(OSError(101, 'Network is unreachable'))"")"
+2026-12-18T09:01:21Z,ana:74329000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74329000&dataInicio=17%2F12%2F2026&dataFim=18%2F12%2F2026: URLError(OSError(101, 'Network is unreachable'))"")"
+2026-12-18T09:01:21Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-18 02:00:00,,ok,0,12419017,"reference_time como a fonte devolve, sem fuso"
