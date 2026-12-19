@@ -4,6 +4,22 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 19/12/2026: reserva da ANA pelo HidroWebService (feito pelo Claude)
+
+O usuário viu o painel com "Travessia incerta" e o gráfico vazio. A rota legada da ANA (`telemetria1ws`) falhou em 28 das 72 emissões de 17/12 06:00 a 19/12 17:00 UTC, sempre para as cinco estações juntas. No Actions, o único bruto da ANA no disco é o do git (parcial de 16/12). Por isso a falha tirava a previsão: a página saía só com a leitura do ClimaRS, e o texto padrão "incerta" parecia uma previsão.
+
+O que mudou:
+
+- `src/ingest/ana.py`: a rota 2 (HidroWebService) funciona. O login devolve dois tokens; o que as consultas aceitam é `items.tokenautenticacao`, válido por 1 h. A v2 da série telemétrica aceita várias estações numa consulta e traz 30 dias. Ela foi conferida contra a legada em dezembro inteiro, nas cinco estações: as mesmas horas locais e o mesmo nível em todas. Em Iraí há dois registros às 07:00 e às 17:00, e as rotas os entregam em ordem diferente. O QC fica com o primeiro, então a vazão e a chuva de Iraí podem mudar nessas horas, mas o modelo só lê `nivel_cm`. A credencial vem de `ANA_HIDRO_ID`/`ANA_HIDRO_SENHA`: segredos do repositório no Actions, `.env` no PC (`.env` entrou no `.gitignore`). Credencial e token vão em cabeçalho, nunca na URL.
+- `src/product/refresh.py`: cada estação tenta a legada. Na primeira falha, a emissão inteira passa à rota 2, com uma consulta para as cinco estações, reusada. O teto da estação foi de 45 para 60 s, porque a consulta da rota 2 leva cerca de 14 s.
+- Virada do mês: até o dia 8, o mês anterior também é pedido. Antes, só o mês aberto era baixado, e o runner ficaria sem os últimos dias do mês anterior. As features olham até 168 h para trás, então em 1º/1 a previsão ficaria sem dados.
+- `src/product/panel.py`: sem horas de previsão, a página diz "Sem previsão nesta hora" e explica que as réguas da ANA não responderam.
+- `forecast.yml`: passa os segredos ao passo Previsão. O input `forcar_rota2` testa a reserva pulando a legada.
+
+`python -m pytest -q`: 174 passed, com 7 testes novos em `tests/test_product_refresh.py` e `tests/test_product_panel.py`.
+
+Os pluviômetros continuam só na legada. Eles têm reserva no modelo, e a previsão sai sem eles.
+
 ## 16/12/2026: cheia ao vivo, sem mudar o modelo
 
 Primeiro evento ≥ 800 cm com o modelo no ar. Relatório: `reports/cheia_2026-12.md`. O modelo, o painel e os testes não mudaram.

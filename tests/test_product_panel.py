@@ -104,3 +104,12 @@ def test_high_river_paints_the_zone_above_800():
     assert "acima da escala" not in page
     assert "sombra" not in page
     assert ">paralisação</text>" in page
+
+
+def test_page_without_hours_says_there_is_no_forecast():
+    doc = _doc()
+    doc["horas"], doc["travessia"] = [], ""
+    page = panel.html_page(doc)
+    assert "Sem previsão nesta hora" in page
+    assert "Travessia incerta" not in page
+    assert "não responderam nesta hora" in page

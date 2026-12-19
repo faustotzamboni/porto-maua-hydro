@@ -57,10 +57,14 @@ def fetch(
     sleep=time.sleep,
     data: bytes | None = None,
     content_type: str = "text/plain",
+    extra_headers: dict[str, str] | None = None,
 ) -> bytes:
-    """Baixa ``url`` (POST se ``data`` vier). Erros 4xx que não sejam 408/429 não são repetidos."""
+    """Baixa ``url`` (POST se ``data`` vier). Erros 4xx que não sejam 408/429 não são repetidos.
+
+    ``extra_headers`` leva credencial e token. Eles nunca vão na URL, que aparece nas mensagens de erro.
+    """
     host = urlparse(url).netloc
-    headers = {"User-Agent": USER_AGENT}
+    headers = {"User-Agent": USER_AGENT, **(extra_headers or {})}
     if data is not None:
         headers["Content-Type"] = content_type
     last_error: Exception | None = None

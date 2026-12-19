@@ -371,6 +371,7 @@ def _conference(doc: dict) -> str:
 def html_page(doc: dict) -> str:
     cota = "—" if doc.get("cota_cm") is None else f"{doc['cota_cm']:.0f} cm"
     fonte = html.escape(doc.get("cota_fonte") or "ANA")
+    sem_previsao = not doc.get("horas")
     travessia = html.escape(doc.get("travessia") or "Travessia incerta nas próximas 24 h")
     word = "incerta"
     for name in ("provável", "improvável", "incerta"):
@@ -378,6 +379,15 @@ def html_page(doc: dict) -> str:
             word = name
             break
     css_word = {"provável": "provavel", "improvável": "improvavel", "incerta": "incerta"}[word]
+    sem_previsao_html = ""
+    if sem_previsao:
+        # Em 19/12/2026 a página saiu sem horas e dizia "incerta", como se fosse uma previsão.
+        travessia, css_word = "Sem previsão nesta hora", "sem"
+        sem_previsao_html = (
+            '<p class="meta">As réguas da ANA que a previsão usa não responderam nesta hora. '
+            "A cota abaixo é a última leitura disponível. A previsão volta sozinha quando a ANA responder; "
+            "o painel tenta de novo a cada hora.</p>"
+        )
     reserva = ""
     if doc.get("reserva"):
         reserva = f"<p class=\"meta\">Modelo em uso: {html.escape(doc['reserva'])}.</p>"
@@ -402,6 +412,7 @@ h2 {{ font-size: 1.05rem; margin: 1rem 0 0.3rem; }}
 .travessia {{ font-size: 1.25rem; font-weight: 700; margin: 0.4rem 0; }}
 .provavel {{ color: #1b7f3a; }}
 .incerta {{ color: #8a5a00; }}
+.sem {{ color: #555; }}
 .improvavel {{ color: #9b1c1c; }}
 svg {{ width: 100%; height: auto; display: block; font-family: inherit; }}
 .grafico-caixa {{ position: relative; margin: 0.6rem 0 0.2rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }}
@@ -431,6 +442,7 @@ a {{ color: #1d4e89; }}
 <p class="banner">Experimental, não oficial. Ferramenta complementar; a referência oficial é o SGB e a Defesa Civil.</p>
 <h1>Balsa Porto Mauá–Alba Posse</h1>
 <p class="travessia {css_word}">{travessia}</p>
+{sem_previsao_html}
 <p id="aviso-atraso" class="alert" role="alert" hidden>Dados atrasados. A previsão abaixo continua visível.</p>
 <p class="cota">{html.escape(cota)}</p>
 <p id="idade" class="meta" data-lido="{html.escape(doc.get("cota_lida_em") or "")}">Leitura de {_br(doc.get("cota_lida_em"))}, {fonte}.</p>

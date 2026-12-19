@@ -3,9 +3,10 @@
 Rota 1 (em uso): serviço legado ``telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos``,
 sem credencial. A ANA anunciou a descontinuação dele; em 06/12/2026 ainda respondia.
 
-Rota 2 (pronta, sem credencial): HidroWebService (``https://www.ana.gov.br/hidrowebservice``).
-Exige identificador e senha pedidos a hidro@ana.gov.br, lidos das variáveis de ambiente
-``ANA_HIDRO_ID`` e ``ANA_HIDRO_SENHA``. Sem elas, ``fetch_month_hidrowebservice`` recusa.
+Rota 2 (reserva da coleta ao vivo desde 19/12/2026): HidroWebService
+(``https://www.ana.gov.br/hidrowebservice``). Identificador e senha vêm de ``ANA_HIDRO_ID`` e
+``ANA_HIDRO_SENHA``: segredos do repositório no Actions, ``.env`` no PC (fora do git). Uma consulta
+traz 30 dias de várias estações; ``write_month_hidrowebservice`` grava no mesmo esquema da rota 1.
 
 Bruto: ``data/raw/ana/<codigo>/<codigo>_AAAA-MM.parquet``, uma linha por registro do XML,
 na ordem da resposta, sem deduplicar nem ordenar. ``data_hora`` é o texto da fonte (sem fuso).
@@ -19,16 +20,18 @@ import argparse
 import hashlib
 import json
 import os
+import threading
+import time
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from src.ingest.http import fetch
+from src.ingest.http import FetchError, fetch
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data" / "raw" / "ana"
@@ -157,16 +160,135 @@ def fetch_month(code: str, year: int, month: int, today: date | None = None, *, 
     return path, "baixado"
 
 
-def fetch_month_hidrowebservice(code: str, year: int, month: int) -> Path:
-    """Rota 2. Fica parada até existir credencial; não tenta autenticar sem ela."""
+# Rota 2: HidroWebService. Credencial recebida em 16/12/2026. Conferida em 19/12/2026 contra a
+# rota legada: 74720000 e 74500000, dezembro inteiro (1.783 e 1.791 linhas), mesmas horas locais
+# e diferença zero em nível, vazão e chuva.
+HIDRO_LOGIN = "EstacoesTelemetricas/OAUth/v1"
+HIDRO_SERIES = "EstacoesTelemetricas/HidroinfoanaSerieTelemetricaAdotada/v2"
+# A ANA dá 1 h de validade ao token; ele é reusado por 50 min.
+HIDRO_TOKEN_REUSE_S = 50 * 60
+# A telemetria da ANA vem em hora local, UTC-3 (src.qc.process.ANA_UTC_OFFSET_H).
+ANA_LOCAL_OFFSET_H = 3
+_token: dict = {}
+_token_lock = threading.Lock()
+
+
+def _load_dotenv() -> None:
+    """Lê o .env da raiz, se existir, só para o que ainda não está no ambiente. Nunca imprime valores."""
+    path = ROOT / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+def hidro_credentials() -> tuple[str, str] | None:
+    """ANA_HIDRO_ID e ANA_HIDRO_SENHA do ambiente (segredos no Actions) ou do .env local."""
+    _load_dotenv()
     ident, password = os.environ.get("ANA_HIDRO_ID"), os.environ.get("ANA_HIDRO_SENHA")
-    if not ident or not password:
-        raise PermissionError("HidroWebService exige ANA_HIDRO_ID e ANA_HIDRO_SENHA (credencial pedida a hidro@ana.gov.br)")
-    raise NotImplementedError(
-        "Credencial presente, mas a rota ainda não foi conferida contra a documentação do HidroWebService. "
-        "Implementar ao receber a credencial: autenticação OAuth em /EstacoesTelemetricas/OAUth/v1 e "
-        "consulta em /EstacoesTelemetricas/HidroinfoanaSerieTelemetricaAdotada/v1."
+    return (ident, password) if ident and password else None
+
+
+def _hidro_token(timeout: float) -> str:
+    creds = hidro_credentials()
+    if creds is None:
+        raise PermissionError("HidroWebService exige ANA_HIDRO_ID e ANA_HIDRO_SENHA")
+    with _token_lock:
+        if _token.get("value") and time.monotonic() - _token["at"] < HIDRO_TOKEN_REUSE_S:
+            return _token["value"]
+        payload = fetch(f"{HIDROWEB_URL}/{HIDRO_LOGIN}", timeout=timeout, retries=0,
+                        extra_headers={"Identificador": creds[0], "Senha": creds[1]})
+        # O login devolve "token" (32 caracteres, recusado nas consultas) e "tokenautenticacao" (JWT).
+        token = (json.loads(payload).get("items") or {}).get("tokenautenticacao")
+        if not token:
+            raise FetchError("login do HidroWebService veio sem tokenautenticacao")
+        _token.update(value=token, at=time.monotonic())
+        return token
+
+
+def _num_any(value) -> float | None:
+    if value is None:
+        return None
+    return _num(str(value))
+
+
+def parse_hidrowebservice(payload: bytes) -> pd.DataFrame:
+    """Resposta da v2 no esquema do bruto: hora local em texto, como a rota legada, mais nova primeiro."""
+    items = json.loads(payload).get("items") or []
+    rows = [
+        {
+            "cod_estacao": str(item.get("codigoestacao") or "").strip(),
+            "data_hora": str(item.get("Data_Hora_Medicao") or "").strip()[:19],
+            "vazao": _num_any(item.get("Vazao_Adotada")),
+            "nivel": _num_any(item.get("Cota_Adotada")),
+            "chuva": _num_any(item.get("Chuva_Adotada")),
+        }
+        for item in items
+    ]
+    df = pd.DataFrame(rows, columns=SCHEMA.names)
+    return df.sort_values(["cod_estacao", "data_hora"], ascending=[True, False], kind="stable").reset_index(drop=True)
+
+
+def fetch_recent_hidrowebservice(codes: list[str], *, timeout: float = 60, now: datetime | None = None) -> pd.DataFrame:
+    """Últimos 30 dias das estações numa consulta só (a v2 aceita códigos separados por vírgula)."""
+    now = now or datetime.now(timezone.utc)
+    local_day = (now - timedelta(hours=ANA_LOCAL_OFFSET_H)).date()
+    token = _hidro_token(timeout)
+    query = urlencode(
+        {
+            "Codigos_Estacoes": ",".join(codes),
+            "Tipo Filtro Data": "DATA_LEITURA",
+            "Data de Busca (yyyy-MM-dd)": local_day.isoformat(),
+            "Range Intervalo de busca": "DIAS_30",
+        },
+        quote_via=quote,
     )
+    payload = fetch(f"{HIDROWEB_URL}/{HIDRO_SERIES}?{query}", timeout=timeout, retries=0,
+                    extra_headers={"Authorization": f"Bearer {token}"})
+    return parse_hidrowebservice(payload)
+
+
+def _latest_on_disk(code: str, year: int, month: int) -> Path | None:
+    closed = closed_path(code, year, month)
+    if closed.exists():
+        return closed
+    partials = sorted((RAW_DIR / code).glob(f"{code}_{year:04d}-{month:02d}_parcial_*.parquet"))
+    return partials[-1] if partials else None
+
+
+def write_month_hidrowebservice(frame: pd.DataFrame, code: str, year: int, month: int, today: date) -> tuple[Path, int]:
+    """Grava o mês com as linhas da rota 2 como parcial do dia.
+
+    A janela da v2 é de 30 dias. O que o arquivo anterior do mês tem antes dela continua, para o
+    parcial não perder o começo do mês. Um mês fechado já no disco não é tocado: ele vence o parcial.
+    """
+    prefix = f"{year:04d}-{month:02d}"
+    new = frame[(frame.cod_estacao == code) & frame.data_hora.str.startswith(prefix)]
+    if new.empty:
+        raise FetchError(f"rota 2 sem linhas de {code} em {prefix}")
+    previous = _latest_on_disk(code, year, month)
+    if previous is not None and previous == closed_path(code, year, month):
+        return previous, 0
+    if previous is not None:
+        old = pq.read_table(previous).to_pandas()
+        older = old[old.data_hora.astype(str) < new.data_hora.min()]
+        new = pd.concat([new, older], ignore_index=True)
+    path = partial_path(code, year, month, today)
+    _write(
+        new[SCHEMA.names],
+        path,
+        {
+            "route": "hidrowebservice",
+            "url": f"{HIDROWEB_URL}/{HIDRO_SERIES}",
+            "fetched_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "mes_fechado": False,
+        },
+    )
+    return path, len(new)
 
 
 def load_station(code: str) -> pd.DataFrame:

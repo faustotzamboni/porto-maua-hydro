@@ -13,3 +13,6 @@ data/processed/series/*.parquet
 # Caches do backtest e da chuva por zona: python -m src.backtest.scorecard
 data/processed/backtest/
 data/processed/features/
+# Segredos locais (credencial ANA): nunca no git
+.env
+.env.*

@@ -192,3 +192,114 @@ def test_update_time_is_marked_only_when_every_batch_arrived(monkeypatch, tmp_pa
     assert out.startswith("prev_gfs_seamless ")
     assert rain.last_update("prev_gfs_seamless") is not None
     assert (tmp_path / "chuva_zona_prev_gfs_seamless_precipitation.parquet").exists()
+
+
+# Rota 2 da ANA (HidroWebService), reserva da legada desde 19/12/2026. Sem rede.
+
+def _v2_frame(codes, start="2026-11-20 00:00:00", end="2026-12-19 16:00:00", step="15min"):
+    times = pd.date_range(start, end, freq=step).strftime("%Y-%m-%d %H:%M:%S")
+    rows = [{"cod_estacao": c, "data_hora": t, "vazao": None, "nivel": 400.0, "chuva": 0.0} for c in codes for t in times]
+    return pd.DataFrame(rows, columns=ana.SCHEMA.names).iloc[::-1].reset_index(drop=True)
+
+
+def test_months_include_the_previous_one_only_at_the_turn():
+    assert refresh.ana_months(date(2026, 12, 19)) == [(2026, 12)]
+    assert refresh.ana_months(date(2027, 1, 1)) == [(2026, 12), (2027, 1)]
+    assert refresh.ana_months(date(2027, 3, 8)) == [(2027, 2), (2027, 3)]
+    assert refresh.ana_months(date(2027, 3, 9)) == [(2027, 3)]
+
+
+def test_legacy_failure_switches_every_station_to_one_route2_query(tmp_path, monkeypatch):
+    monkeypatch.setattr(ana, "RAW_DIR", tmp_path)
+    legacy_calls, v2_calls = [], []
+
+    def legacy(code, *args, **kwargs):
+        legacy_calls.append(code)
+        raise FetchError("timeout")
+
+    def v2(codes, **kwargs):
+        v2_calls.append(tuple(codes))
+        return _v2_frame(codes)
+
+    monkeypatch.setattr(ana, "fetch_month", legacy)
+    monkeypatch.setattr(ana, "fetch_recent_hidrowebservice", v2)
+    refresh._ana_run.clear()
+    today = date(2026, 12, 19)
+    notes = [refresh.refresh_station(table.STATIONS[name], today, 30, log=lambda _m: None) for name in refresh.ANA_SOURCES]
+    assert legacy_calls == [table.STATIONS["pm"]]
+    assert len(v2_calls) == 1 and set(v2_calls[0]) == {table.STATIONS[n] for n in refresh.ANA_SOURCES}
+    assert all("rota 2" in note for note in notes)
+    for name in refresh.ANA_SOURCES:
+        code = table.STATIONS[name]
+        df = ana.load_station(code)
+        assert df.data_hora.min() == "2026-12-01 00:00:00" and df.data_hora.max() == "2026-12-19 16:00:00"
+
+
+def test_route2_failure_is_not_retried_for_each_station(tmp_path, monkeypatch):
+    monkeypatch.setattr(ana, "RAW_DIR", tmp_path)
+    calls = []
+    monkeypatch.setattr(ana, "fetch_month", lambda *a, **k: (_ for _ in ()).throw(FetchError("legada fora")))
+
+    def v2(codes, **kwargs):
+        calls.append(1)
+        raise FetchError("rota 2 fora")
+
+    monkeypatch.setattr(ana, "fetch_recent_hidrowebservice", v2)
+    refresh._ana_run.clear()
+    for name in refresh.ANA_SOURCES:
+        with pytest.raises(FetchError):
+            refresh.refresh_station(table.STATIONS[name], date(2026, 12, 19), 30, log=lambda _m: None)
+    assert len(calls) == 1
+
+
+def test_route2_keeps_the_start_of_the_month_and_never_touches_a_closed_month(tmp_path, monkeypatch):
+    monkeypatch.setattr(ana, "RAW_DIR", tmp_path)
+    code = "74720000"
+    old = _v2_frame([code], start="2027-01-01 00:00:00", end="2027-01-20 00:00:00", step="1h")
+    ana._write(old, ana.partial_path(code, 2027, 1, date(2027, 1, 20)), {"route": "legado"})
+    window = _v2_frame([code], start="2027-01-02 00:00:00", end="2027-01-31 12:00:00", step="1h")
+    path, rows = ana.write_month_hidrowebservice(window, code, 2027, 1, date(2027, 1, 31))
+    df = ana.load_station(code)
+    assert path.name.endswith("_parcial_20270131.parquet")
+    assert df.data_hora.min() == "2027-01-01 00:00:00" and df.data_hora.max() == "2027-01-31 12:00:00"
+    assert df.data_hora.is_unique and rows == len(df)
+    closed = ana.closed_path(code, 2026, 12)
+    ana._write(_v2_frame([code], start="2026-12-01", end="2026-12-31 23:00:00", step="1h"), closed, {"route": "legado"})
+    before = closed.read_bytes()
+    kept, n = ana.write_month_hidrowebservice(_v2_frame([code]), code, 2026, 12, date(2027, 1, 7))
+    assert (kept, n) == (closed, 0) and closed.read_bytes() == before
+
+
+def test_route2_payload_maps_to_the_raw_schema():
+    payload = (b'{"items": [{"codigoestacao": "74720000", "Data_Hora_Medicao": "2026-12-19 13:30:00.0",'
+               b' "Cota_Adotada": "766.00", "Vazao_Adotada": null, "Chuva_Adotada": "0.20"},'
+               b' {"codigoestacao": "74720000", "Data_Hora_Medicao": "2026-12-19 13:45:00.0",'
+               b' "Cota_Adotada": null, "Vazao_Adotada": "4511.03", "Chuva_Adotada": "0.00"}]}')
+    df = ana.parse_hidrowebservice(payload)
+    assert list(df.columns) == ana.SCHEMA.names
+    assert df.data_hora.tolist() == ["2026-12-19 13:45:00", "2026-12-19 13:30:00"]
+    assert df.nivel.isna().tolist() == [True, False] and df.nivel.iloc[1] == 766.0
+    assert df.vazao.iloc[0] == 4511.03 and df.chuva.iloc[1] == pytest.approx(0.2)
+
+
+def test_credentials_go_in_headers_never_in_the_url():
+    seen = {}
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return b"{}"
+
+    def opener(request, timeout=None):
+        seen["url"], seen["headers"] = request.full_url, dict(request.header_items())
+        return Response()
+
+    from src.ingest import http
+    http.fetch("https://example.test/x", retries=0, opener=opener, min_interval=0,
+               extra_headers={"Identificador": "id-x", "Senha": "senha-x"})
+    assert "senha-x" not in seen["url"] and seen["headers"].get("Senha") == "senha-x"

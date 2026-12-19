@@ -5,14 +5,15 @@ e o arquivo anterior só é substituído quando a resposta chega inteira. Na exe
 48444643542 (10/12/2026 01:00 UTC) o passo passou de 25 min e foi cancelado; o normal
 é cerca de 7 min (execução 48326314698, 6 min 43 s). Cada fonte tem um teto, e a rede
 toda tem 12 min. O que estoura é pulado: a emissão segue com a reserva treinada sem
-essa fonte. Porto Mauá não tem reserva; se a régua não responde, fica a leitura que
-já está no disco.
+essa fonte. As estações da ANA têm duas rotas: a legada e, se ela falha, o HidroWebService
+(``refresh_station``). Se as duas falham, Porto Mauá não tem reserva no modelo: fica a
+leitura que já está no disco, e o painel diz que não há previsão nesta hora.
 
 Teto de cada fonte, em segundos, a partir da rodada boa 48326314698 (ANA+ONS 7 s,
 pluviômetros 324 s, QC 15 s), da atualização local do ECMWF (14 s, STATUS 08/12) e
 da latência da ANA de 3 a 18 s por pedido (09/12):
 
-- estação da ANA: 45
+- estação da ANA: 60 (até 20 s na legada e, se ela falha, ~15 s na rota 2 para as cinco; 19/12/2026)
 - ONS: 60
 - ECMWF: 90
 - GFS: 90
@@ -24,6 +25,7 @@ da latência da ANA de 3 a 18 s por pedido (09/12):
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -53,12 +55,18 @@ ORDER = (
 )
 RESERVE_SOURCES = frozenset({"au", "ita", "irai", "chapeco", "ons", "ecmwf", "pluviometros"})
 LIMIT_S = {
-    "ana": 45.0, "ons": 60.0, "ecmwf": 90.0, "gfs": 90.0, "solo": 240.0,
+    "ana": 60.0, "ons": 60.0, "ecmwf": 90.0, "gfs": 90.0, "solo": 240.0,
     "pluviometros": 8 * 60.0, "qc": 60.0,
     # O handshake TLS da API de arquivo passou de 40 s em 10/12/2026 15:00 UTC.
     # 4 min cabem 8 lotes com uma repetição, e a rede toda continua em 12 min.
 }
 NETWORK_BUDGET_S = 12 * 60.0
+# Estações da ANA que a previsão usa, na ordem de ORDER.
+ANA_SOURCES = ("pm", "au", "ita", "irai", "chapeco")
+# Dias do mês em que o mês anterior também é pedido (168 h de features e folga).
+PREVIOUS_MONTH_DAYS = 8
+# Estado de uma emissão: a legada caiu? a consulta da rota 2 já veio? Zerado em ``refresh``.
+_ana_run: dict = {}
 GAUGE_WORKERS = 6
 _HTTP_CAP_S = 20.0
 
@@ -135,19 +143,71 @@ def run_with_budget(invoke, *, total_s: float = NETWORK_BUDGET_S, limits: dict |
     return notes, frozenset(skipped)
 
 
+def ana_months(today) -> list[tuple[int, int]]:
+    """Mês aberto e, nos primeiros dias, também o anterior.
+
+    As features olham até 168 h para trás (RAIN_ACC_H), e o runner do Actions só tem no disco o
+    parcial que está no git. Sem o mês anterior, a virada do mês ficaria sem os últimos dias.
+    """
+    current = (today.year, today.month)
+    if today.day > PREVIOUS_MONTH_DAYS:
+        return [current]
+    previous = (today.year - 1, 12) if today.month == 1 else (today.year, today.month - 1)
+    return [previous, current]
+
+
+def refresh_station(code: str, today, seconds: float, log=print) -> str:
+    """Rota legada primeiro; se ela falha, a rota 2 (HidroWebService).
+
+    A rota 2 traz 30 dias das cinco estações numa consulta, feita uma vez por emissão e reusada.
+    Depois da primeira falha da legada, as outras estações vão direto à rota 2: de 17 a 19/12/2026
+    a legada falhou em 28 de 72 emissões, sempre para todas as estações juntas.
+    """
+    deadline = time.monotonic() + seconds
+    parts = []
+    for year, month in ana_months(today):
+        how = None
+        if not _ana_run.get("legada_fora"):
+            try:
+                _path, how = ana.fetch_month(
+                    code, year, month, today, force=True,
+                    timeout=min(_HTTP_CAP_S, max(1.0, deadline - time.monotonic())), retries=0,
+                )
+            except Exception as error:  # noqa: BLE001 - qualquer falha da legada passa para a rota 2
+                _ana_run["legada_fora"] = True
+                log(f"ana {code} {year}-{month:02d} rota legada falhou: {error!r}"[:200])
+        if how is None:
+            if "rota2_erro" in _ana_run:
+                raise _ana_run["rota2_erro"]
+            frame = _ana_run.get("rota2")
+            if frame is None:
+                try:
+                    frame = ana.fetch_recent_hidrowebservice(
+                        [table.STATIONS[name] for name in ANA_SOURCES],
+                        timeout=max(1.0, deadline - time.monotonic()),
+                    )
+                except Exception as error:  # noqa: BLE001
+                    _ana_run["rota2_erro"] = error
+                    raise
+                _ana_run["rota2"] = frame
+            _path, rows = ana.write_month_hidrowebservice(frame, code, year, month, today)
+            how = f"rota 2 ({rows} linhas)" if rows else "rota 2 (mês fechado no disco mantido)"
+        parts.append(f"{year}-{month:02d} {how}")
+    return f"ana {code} " + "; ".join(parts)
+
+
 def refresh(log=print) -> tuple[list[str], frozenset[str]]:
     today = datetime.now(timezone.utc).date()
+    _ana_run.clear()
+    if os.environ.get("PM_ANA_FORCAR_ROTA2") == "1":
+        # Teste da reserva no Actions (input forcar_rota2 do forecast.yml): pula a legada.
+        _ana_run["legada_fora"] = True
+        log("ana: rota legada pulada a pedido (PM_ANA_FORCAR_ROTA2)")
 
     def invoke(group: str, source: str, seconds: float) -> str:
         if group == "ana":
             code = table.STATIONS[source]
-            _path, how = call_within(
-                lambda: ana.fetch_month(
-                    code, today.year, today.month, today, force=True, timeout=min(_HTTP_CAP_S, seconds), retries=0,
-                ),
-                seconds,
-            )
-            return f"ana {code} {how}"
+            return call_within(lambda: refresh_station(code, today, seconds, log), seconds)
         if group == "ons":
             _path, how = call_within(
                 lambda: ons.fetch_month(

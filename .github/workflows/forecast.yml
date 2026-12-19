@@ -28,6 +28,10 @@ on:
         description: "Rodar mesmo se outra execução terminou há menos de 30 min"
         type: boolean
         default: false
+      forcar_rota2:
+        description: "Teste: pular a rota legada da ANA e usar só o HidroWebService"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -108,7 +112,13 @@ jobs:
           git fetch --depth=1 origin archive
           latest=$(git ls-tree -r --name-only origin/archive data/archive/ensemble/ecmwf_ifs025 | sort | tail -1)
           if [ -n "$latest" ]; then git checkout origin/archive -- "$(dirname "$latest")"; fi
+      # A senha da ANA (HidroWebService) é a reserva da rota legada, que falhou em 28 de 72
+      # emissões de 17 a 19/12/2026. Fica nos segredos do repositório; o Actions a mascara no log.
       - name: Previsão
+        env:
+          ANA_HIDRO_ID: ${{ secrets.ANA_HIDRO_ID }}
+          ANA_HIDRO_SENHA: ${{ secrets.ANA_HIDRO_SENHA }}
+          PM_ANA_FORCAR_ROTA2: ${{ inputs.forcar_rota2 && '1' || '' }}
         run: python -u -m src.product.forecast
       # Antes do Pages: se o GitHub falhar na publicação, a emissão já está guardada.
       - name: Publicar no branch previsao
