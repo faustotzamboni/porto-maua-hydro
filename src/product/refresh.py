@@ -13,7 +13,8 @@ Teto de cada fonte, em segundos, a partir da rodada boa 48326314698 (ANA+ONS 7 s
 pluviômetros 324 s, QC 15 s), da atualização local do ECMWF (14 s, STATUS 08/12) e
 da latência da ANA de 3 a 18 s por pedido (09/12):
 
-- estação da ANA: 60 (até 20 s na legada e, se ela falha, ~15 s na rota 2 para as cinco; 19/12/2026)
+- estação da ANA: 90. Até 20 s na legada e, se ela falha, a rota 2 para as cinco estações: 14 s no PC
+  e 32 s no Actions (execução 50533155777, 19/12/2026). Só a primeira estação paga; as outras reusam.
 - ONS: 60
 - ECMWF: 90
 - GFS: 90
@@ -55,7 +56,7 @@ ORDER = (
 )
 RESERVE_SOURCES = frozenset({"au", "ita", "irai", "chapeco", "ons", "ecmwf", "pluviometros"})
 LIMIT_S = {
-    "ana": 60.0, "ons": 60.0, "ecmwf": 90.0, "gfs": 90.0, "solo": 240.0,
+    "ana": 90.0, "ons": 60.0, "ecmwf": 90.0, "gfs": 90.0, "solo": 240.0,
     "pluviometros": 8 * 60.0, "qc": 60.0,
     # O handshake TLS da API de arquivo passou de 40 s em 10/12/2026 15:00 UTC.
     # 4 min cabem 8 lotes com uma repetição, e a rede toda continua em 12 min.

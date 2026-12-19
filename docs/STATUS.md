@@ -11,12 +11,14 @@ O usuário viu o painel com "Travessia incerta" e o gráfico vazio. A rota legad
 O que mudou:
 
 - `src/ingest/ana.py`: a rota 2 (HidroWebService) funciona. O login devolve dois tokens; o que as consultas aceitam é `items.tokenautenticacao`, válido por 1 h. A v2 da série telemétrica aceita várias estações numa consulta e traz 30 dias. Ela foi conferida contra a legada em dezembro inteiro, nas cinco estações: as mesmas horas locais e o mesmo nível em todas. Em Iraí há dois registros às 07:00 e às 17:00, e as rotas os entregam em ordem diferente. O QC fica com o primeiro, então a vazão e a chuva de Iraí podem mudar nessas horas, mas o modelo só lê `nivel_cm`. A credencial vem de `ANA_HIDRO_ID`/`ANA_HIDRO_SENHA`: segredos do repositório no Actions, `.env` no PC (`.env` entrou no `.gitignore`). Credencial e token vão em cabeçalho, nunca na URL.
-- `src/product/refresh.py`: cada estação tenta a legada. Na primeira falha, a emissão inteira passa à rota 2, com uma consulta para as cinco estações, reusada. O teto da estação foi de 45 para 60 s, porque a consulta da rota 2 leva cerca de 14 s.
+- `src/product/refresh.py`: cada estação tenta a legada. Na primeira falha, a emissão inteira passa à rota 2, com uma consulta para as cinco estações, reusada. O teto da estação foi de 45 para 90 s: a consulta da rota 2 levou 14 s no PC e 32 s no Actions.
 - Virada do mês: até o dia 8, o mês anterior também é pedido. Antes, só o mês aberto era baixado, e o runner ficaria sem os últimos dias do mês anterior. As features olham até 168 h para trás, então em 1º/1 a previsão ficaria sem dados.
 - `src/product/panel.py`: sem horas de previsão, a página diz "Sem previsão nesta hora" e explica que as réguas da ANA não responderam.
 - `forecast.yml`: passa os segredos ao passo Previsão. O input `forcar_rota2` testa a reserva pulando a legada.
 
 `python -m pytest -q`: 174 passed, com 7 testes novos em `tests/test_product_refresh.py` e `tests/test_product_panel.py`.
+
+Teste no Actions com `forcar_rota2` (execução 50533155777, 19/12 20:00 UTC): as cinco estações vieram pela rota 2, com 1.783 linhas de Porto Mauá, e a emissão saiu com veredito, cota 447 cm e idade 1,0 h.
 
 Os pluviômetros continuam só na legada. Eles têm reserva no modelo, e a previsão sai sem eles.
 
