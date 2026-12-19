@@ -1,11 +1,11 @@
 {
-  "emitido_em": "2026-12-19T03:00:00Z",
+  "emitido_em": "2026-12-19T04:00:00Z",
   "veredito": false,
   "aviso_atraso": false,
   "motivo": null,
   "cota_cm": 463.0,
   "cota_lida_em": "2026-12-19T02:30:00Z",
-  "idade_horas": 0.5,
+  "idade_horas": 1.5,
   "tendencia": "desce",
   "modelo": "M1 congelado, retreinado com todos os dados até a última hora",
   "reserva": "",
@@ -66,10 +66,6 @@
   "travessia": "",
   "horas": [],
   "observado": [
-    {
-      "t": "2026-12-12T03:00:00Z",
-      "cm": 328.0
-    },
     {
       "t": "2026-12-12T04:00:00Z",
       "cm": 332.0
