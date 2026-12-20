@@ -3,9 +3,9 @@
   "veredito": true,
   "aviso_atraso": false,
   "motivo": null,
-  "cota_cm": 512.0,
-  "cota_lida_em": "2026-12-20T17:00:00Z",
-  "idade_horas": 1.0,
+  "cota_cm": 517.0,
+  "cota_lida_em": "2026-12-20T17:30:00Z",
+  "idade_horas": 0.5,
   "tendencia": "sobe",
   "modelo": "M1 congelado, retreinado com todos os dados até a última hora",
   "reserva": "",
@@ -663,7 +663,7 @@
       "h": 51,
       "linha": "com_chuva",
       "p10": 352.6,
-      "p50": 431.2,
+      "p50": 431.1,
       "p90": 628.1,
       "p800": 0.038,
       "p720": 0.061,
@@ -734,7 +734,7 @@
       "sem_chuva": {
         "p10": 335.1,
         "p50": 408.8,
-        "p90": 601.7,
+        "p90": 601.6,
         "p800": 0.037,
         "p720": 0.056
       }
@@ -743,7 +743,7 @@
       "h": 56,
       "linha": "com_chuva",
       "p10": 343.7,
-      "p50": 429.3,
+      "p50": 429.2,
       "p90": 645.7,
       "p800": 0.048,
       "p720": 0.071,
@@ -942,7 +942,7 @@
       "sem_chuva": {
         "p10": 300.9,
         "p50": 390.2,
-        "p90": 644.2,
+        "p90": 644.1,
         "p800": 0.051,
         "p720": 0.073
       }
@@ -1000,7 +1000,7 @@
       "linha": "com_chuva",
       "p10": 304.8,
       "p50": 414.1,
-      "p90": 708.2,
+      "p90": 708.1,
       "p800": 0.068,
       "p720": 0.095,
       "sem_chuva": {
@@ -1680,18 +1680,22 @@
     {
       "t": "2026-12-20T17:00:00Z",
       "cm": 512.0
+    },
+    {
+      "t": "2026-12-20T17:30:00Z",
+      "cm": 517.0
     }
   ],
   "alertas": [],
   "alertas_fonte": "Defesa Civil / ClimaRS",
-  "cota_fonte": "ANA",
+  "cota_fonte": "ClimaRS (SEMA)",
   "modelo_h0_cm": 503.0,
   "modelo_h0_lido_em": "2026-12-20T16:00:00Z",
   "conferencia": {
     "ana_cm": 512.0,
     "ana_lida_em": "2026-12-20T17:00:00Z",
-    "climars_cm": 507.0,
-    "climars_lida_em": "2026-12-20T16:30:00Z",
-    "diferenca_cm": -5.0
+    "climars_cm": 517.0,
+    "climars_lida_em": "2026-12-20T17:30:00Z",
+    "diferenca_cm": 5.0
   }
 }
