@@ -3,289 +3,647 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Balsa Porto Mauá</title>
+<title>Balsa Porto Mauá–Alba Posse</title>
+<meta name="description" content="Cota do rio Uruguai em Porto Mauá agora e nos próximos três dias, e a chance de a balsa parar. Atualizado a cada hora.">
+<meta name="author" content="Fausto Thomas Zamboni">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Balsa Porto Mauá–Alba Posse">
+<meta property="og:description" content="Cota do rio Uruguai em Porto Mauá agora e nos próximos três dias, e a chance de a balsa parar. Atualizado a cada hora.">
+<meta property="og:url" content="https://faustotzamboni.github.io/porto-maua-hydro/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2317202a'/%3E%3Cpath fill='%23fff' d='M5 1h6v14H5z'/%3E%3Cpath fill='%2317202a' d='M5 3h3v2H5zM5 7h3v2H5zM5 11h3v2H5z'/%3E%3Cpath fill='%23b3261e' d='M3 5.4h10v1.2H3z'/%3E%3C/svg%3E">
 <style>
-body { font: 16px/1.4 system-ui, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
-main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
-h1 { font-size: 1.15rem; margin: 0 0 0.4rem; }
-h2 { font-size: 1.05rem; margin: 1rem 0 0.3rem; }
-.banner { background: #1d4e89; color: #fff; padding: 0.7rem; border-radius: 8px; font-weight: 700; }
-.cota { font-size: 2.4rem; font-weight: 700; margin: 0.2rem 0; }
-.alert { background: #9b1c1c; color: #fff; padding: 0.8rem; border-radius: 8px; font-weight: 700; }
-.travessia { font-size: 1.25rem; font-weight: 700; margin: 0.4rem 0; }
-.provavel { color: #1b7f3a; }
-.incerta { color: #8a5a00; }
-.sem { color: #555; }
-.improvavel { color: #9b1c1c; }
-svg { width: 100%; height: auto; display: block; font-family: inherit; }
-.grafico-caixa { position: relative; margin: 0.6rem 0 0.2rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.grafico-caixa.largo { display: none; }
-@media (min-width: 560px) { .grafico-caixa.estreito { display: none; } .grafico-caixa.largo { display: block; } }
-.dica { position: absolute; top: 0.4rem; background: rgba(255,255,255,0.96); border: 1px solid #9aa5b1; border-radius: 6px;
-  padding: 0.35rem 0.5rem; font-size: 0.85rem; line-height: 1.3; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.15); max-width: 62%; }
-.dica b { display: block; }
-.legend, .meta, .skill { color: #333; font-size: 0.95rem; }
-.chance { font-size: 1.05rem; margin: 0.8rem 0 0.4rem; }
-details.mais { margin-top: 1.4rem; border-top: 1px solid #ddd; }
-details.mais > summary { font-weight: 700; font-size: 1.05rem; cursor: pointer; padding: 0.7rem 0; }
-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-th, td { text-align: right; padding: 0.35rem 0.3rem; border-bottom: 1px solid #ddd; }
-th:first-child, td:first-child { text-align: left; }
-@media (max-width: 559px) {
-  table { font-size: 0.82rem; }
-  th, td { padding: 0.3rem 0.12rem; }
-  td:nth-child(n+2) { white-space: nowrap; }
+:root { color-scheme: light; --tinta: #17202a; --apagado: #55606c; --fio: #dde2e6; --previsto: #1766b0; --seco: #b06a00;
+  --parada: #b3261e; --placa: #4b5560; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--tinta); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.miolo { max-width: 1080px; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-left)); }
+a { color: #14548f; text-underline-offset: 2px; }
+h1, h2, h3, p, table, figure { margin: 0; }
+h2 { font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { font-size: 1.1rem; line-height: 1.25; }
+:focus-visible { outline: 3px solid #17202a; outline-offset: 2px; }
+
+.topo { padding: 14px 0 12px; }
+.topo .miolo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 28px; }
+.topo h1 { font-size: 1.15rem; line-height: 1.3; }
+.topo nav { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 0.95rem; }
+.topo nav a { color: var(--tinta); text-decoration: none; padding: 4px 0; border-bottom: 2px solid var(--fio); }
+.topo nav a:hover { border-color: var(--tinta); }
+
+.placa { background: var(--placa); color: #fff; overflow: hidden; overflow: clip; }
+.placa.provavel { --placa: #17693c; }
+.placa.incerta { --placa: #8a5a00; }
+.placa.improvavel { --placa: #9b1c1c; }
+.placa .miolo { display: grid; grid-template-columns: minmax(0, 1fr) clamp(96px, 17vw, 168px); gap: 0 20px; }
+.placa-texto { position: relative; z-index: 1; padding: clamp(22px, 4vw, 46px) 0 clamp(20px, 3.4vw, 40px); display: grid; gap: clamp(18px, 3vw, 30px) 48px; align-content: center; }
+.travessia { font-size: clamp(1.75rem, 1.05rem + 3.1vw, 3.1rem); line-height: 1.08; font-weight: 750; letter-spacing: -0.015em;
+  max-width: 17ch; text-wrap: balance; }
+.placa .chance { margin-top: 12px; max-width: 44ch; }
+.cota { font-size: clamp(2.6rem, 2rem + 2.6vw, 4rem); line-height: 1; font-weight: 750; letter-spacing: -0.02em; }
+.placa .meta { margin-top: 6px; font-size: 0.95rem; }
+.placa .fatos { margin-top: 10px; max-width: 44ch; }
+.regua { display: block; width: 100%; height: 100%; min-height: 250px; max-height: 400px; align-self: end; overflow: visible; }
+.alert { background: #fff; color: #9b1c1c; padding: 10px 14px; margin-top: 14px; font-weight: 700; border-radius: 3px; max-width: 44ch; }
+.nota-oficial { padding: 11px 0; border-bottom: 1px solid var(--fio); font-size: 0.92rem; color: var(--apagado); }
+.alertas-ativos { border-left: 6px solid #9b1c1c; padding: 4px 0 4px 16px; margin-top: 24px; }
+.alertas-ativos ul { margin: 6px 0 0; padding-left: 1.1rem; }
+
+.parte { padding: clamp(30px, 4.6vw, 58px) 0; border-bottom: 1px solid var(--fio); }
+.parte > .miolo > p { max-width: 66ch; margin-top: 10px; }
+.dupla { display: grid; gap: 28px; margin-top: 18px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 0.92rem; color: var(--apagado); }
+.legenda li { display: flex; align-items: center; gap: 8px; }
+.legenda i { width: 22px; height: 0; border-top: 3px solid var(--tinta); flex: none; }
+.legenda .l-prev { border-color: var(--previsto); }
+.legenda .l-seco { border-top: 3px dashed var(--seco); }
+.legenda .l-faixa { height: 13px; border: 0; background: #d3e3f3; }
+.legenda .l-vazio { height: 13px; border: 0; background: #eceeef; }
+
+.grafico { position: relative; margin-top: 8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; min-height: 290px; }
+.grafico svg { display: block; width: 100%; font-family: inherit; font-variant-numeric: tabular-nums; }
+.dica { position: absolute; top: 26px; background: #fff; border: 1px solid #8b96a1; border-radius: 3px; padding: 7px 11px;
+  font-size: 0.88rem; line-height: 1.4; pointer-events: none; white-space: nowrap; z-index: 2; }
+.dica b { font-size: 1.02rem; }
+.dica span { display: block; color: var(--apagado); }
+.dica span b { color: var(--tinta); }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { font-size: 0.86rem; font-weight: 600; color: var(--apagado); vertical-align: bottom; line-height: 1.25; }
+th, td { text-align: right; padding: 9px 0 9px 12px; border-bottom: 1px solid var(--fio); }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+td small { display: block; color: var(--apagado); font-size: 0.84rem; }
+td.forte { font-weight: 700; font-size: 1.08rem; }
+.dupla table { font-size: 0.95rem; }
+.dupla td:nth-child(-n+3) { white-space: nowrap; }
+.cheias { max-width: 720px; }
+
+.escolha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0 0; padding: 0; border: 1px solid #8b96a1; border-radius: 4px; overflow: hidden; }
+.escolha legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.escolha label { padding: 11px clamp(9px, 1.6vw, 18px) 12px; cursor: pointer; border-left: 1px solid #c3cbd2; }
+.escolha label:first-of-type { border-left: 0; }
+.escolha input { position: absolute; opacity: 0; pointer-events: none; }
+.escolha b { display: block; font-size: clamp(1.15rem, 1rem + 0.9vw, 1.55rem); line-height: 1.2; }
+.escolha span { display: block; font-size: 0.88rem; line-height: 1.35; color: var(--apagado); }
+.escolha label:has(input:checked) { background: var(--tinta); color: #fff; }
+.escolha label:has(input:checked) span { color: #d5dbe0; }
+.escolha label:has(input:focus-visible) { outline: 3px solid var(--previsto); outline-offset: -3px; }
+
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 18px; }
+.controles .periodos { display: flex; border: 1px solid #8b96a1; border-radius: 4px; overflow: hidden; }
+button { font: inherit; color: inherit; background: #fff; border: 0; cursor: pointer; }
+.periodos button { min-height: 44px; padding: 0 14px; border-left: 1px solid #c3cbd2; }
+.periodos button:first-child { border-left: 0; }
+.periodos button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+.andar { display: flex; align-items: center; gap: 6px; }
+.andar button { width: 44px; height: 44px; border: 1px solid #8b96a1; border-radius: 4px; font-size: 1.25rem; line-height: 1; }
+.andar button:disabled { color: #b5bdc4; border-color: var(--fio); cursor: default; }
+#hist-janela { font-weight: 650; padding: 0 6px; }
+.grafico.espera { opacity: 0.45; }
+
+.cheias td:first-child button { color: #14548f; text-decoration: underline; text-underline-offset: 2px; padding: 0; min-height: 28px; text-align: left; }
+.cheias .barra { width: 38%; text-align: left; }
+.cheias .barra i { display: block; height: 10px; background: var(--parada); border-radius: 0 3px 3px 0; }
+.botao { min-height: 44px; padding: 0 16px; border: 1px solid #8b96a1; border-radius: 4px; margin-top: 14px; }
+
+.sobre { display: grid; gap: 30px 56px; margin-top: 20px; }
+.sobre p + p, .sobre h3 + p, .sobre ul { margin-top: 8px; }
+.sobre ul { padding-left: 1.1rem; margin-bottom: 0; }
+.sobre li + li { margin-top: 5px; }
+.rodape { background: var(--tinta); color: #fff; padding: 30px 0 36px; }
+.rodape a { color: #fff; }
+.rodape .autor { font-size: 1.2rem; font-weight: 700; }
+.rodape p + p { margin-top: 6px; color: #d5dbe0; max-width: 66ch; }
+
+@media (min-width: 900px) {
+  .placa-texto { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; min-height: 330px; }
+  .dupla { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 44px; align-items: start; }
+  .sobre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-ul { padding-left: 1.1rem; }
-a { color: #1d4e89; }
+@media (max-width: 599px) {
+  body { font-size: 16px; }
+  th, td { padding: 8px 0 8px 8px; }
+  .cheias .barra { display: none; }
+  .periodos { width: 100%; }
+  .periodos button { flex: 1; padding: 0 6px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<main>
-<p class="banner">Experimental, não oficial. Ferramenta complementar; a referência oficial é o SGB e a Defesa Civil.</p>
+<header class="topo"><div class="miolo">
 <h1>Balsa Porto Mauá–Alba Posse</h1>
-<p class="travessia provavel">Travessia provável nas próximas 24 h</p>
+<nav aria-label="Partes da página"><a href="#previsao">Previsão</a><a href="#acertos">Acertos</a><a href="#historico">Histórico</a><a href="#sobre">Como funciona</a></nav>
+</div></header>
+<main>
+<section class="placa provavel"><div class="miolo">
+<div class="placa-texto">
+<div>
+<p class="travessia">Travessia provável nas próximas 24 h</p>
+<p class="chance">Chance de o rio passar de 800 cm: menos de 1% em 24 h, 1% em 72 h.</p>
 
-<p id="aviso-atraso" class="alert" role="alert" hidden>Dados atrasados. A previsão abaixo continua visível.</p>
+<p id="aviso-atraso" class="alert" role="alert" hidden>Dados atrasados. A última leitura da régua tem mais de 3 horas.</p>
+</div>
+<div>
 <p class="cota">392 cm</p>
 <p id="idade" class="meta" data-lido="2026-12-22T17:30:00Z">Leitura de 22/12 14:30, ClimaRS (SEMA).</p>
-<div class="grafico-caixa estreito">
-<svg class="grafico" data-layout="estreito" viewBox="0 0 360 243" role="img" aria-label="Cota observada nos últimos 3 dias e prevista nas próximas 72 horas" data-t0="1797703200000" data-t1="1798221600000" data-x0="32" data-x1="352">
-<line x1="32" x2="352" y1="209.0" y2="209.0" stroke="#e4e7eb"/>
-<text x="28" y="212.3" font-size="9.5" fill="#3a3a3a" text-anchor="end" font-weight="400">200</text>
-<line x1="32" x2="352" y1="164.0" y2="164.0" stroke="#e4e7eb"/>
-<text x="28" y="167.3" font-size="9.5" fill="#3a3a3a" text-anchor="end" font-weight="400">300</text>
-<line x1="32" x2="352" y1="119.0" y2="119.0" stroke="#e4e7eb"/>
-<text x="28" y="122.3" font-size="9.5" fill="#3a3a3a" text-anchor="end" font-weight="400">400</text>
-<line x1="32" x2="352" y1="74.0" y2="74.0" stroke="#e4e7eb"/>
-<text x="28" y="77.3" font-size="9.5" fill="#3a3a3a" text-anchor="end" font-weight="400">500</text>
-<line x1="32" x2="352" y1="29.0" y2="29.0" stroke="#e4e7eb"/>
-<text x="28" y="32.3" font-size="9.5" fill="#3a3a3a" text-anchor="end" font-weight="400">600</text>
-<text x="28" y="26.0" font-size="9.5" fill="#3a3a3a" text-anchor="end">cm</text>
-<text x="28" y="16.4" font-size="9.5" fill="#9b1c1c" text-anchor="end" font-weight="700">800</text>
-<text x="36.0" y="16.4" font-size="9.5" fill="#9b1c1c" text-anchor="start" font-weight="400" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">↑ paralisação, acima da escala</text>
-<line x1="52.0" x2="52.0" y1="29.0" y2="214.0" stroke="#c4cad1"/>
-<text x="52.0" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="78.7" x2="78.7" y1="29.0" y2="212.0" stroke="#e4e7eb"/>
-<text x="78.7" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="78.7" y="237.0" font-size="9.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">dom 20</text>
-<line x1="105.3" x2="105.3" y1="29.0" y2="214.0" stroke="#c4cad1"/>
-<text x="105.3" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="132.0" x2="132.0" y1="29.0" y2="212.0" stroke="#e4e7eb"/>
-<text x="132.0" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="132.0" y="237.0" font-size="9.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">seg 21</text>
-<line x1="158.7" x2="158.7" y1="29.0" y2="214.0" stroke="#c4cad1"/>
-<text x="158.7" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="185.3" x2="185.3" y1="29.0" y2="212.0" stroke="#e4e7eb"/>
-<text x="185.3" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="185.3" y="237.0" font-size="9.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">ter 22</text>
-<line x1="212.0" x2="212.0" y1="29.0" y2="214.0" stroke="#c4cad1"/>
-<text x="212.0" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="238.7" x2="238.7" y1="29.0" y2="212.0" stroke="#e4e7eb"/>
-<text x="238.7" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="238.7" y="237.0" font-size="9.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">qua 23</text>
-<line x1="265.3" x2="265.3" y1="29.0" y2="214.0" stroke="#c4cad1"/>
-<text x="265.3" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="292.0" x2="292.0" y1="29.0" y2="212.0" stroke="#e4e7eb"/>
-<text x="292.0" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="292.0" y="237.0" font-size="9.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">qui 24</text>
-<line x1="318.7" x2="318.7" y1="29.0" y2="214.0" stroke="#c4cad1"/>
-<text x="318.7" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="345.3" x2="345.3" y1="29.0" y2="212.0" stroke="#e4e7eb"/>
-<text x="345.3" y="222.5" font-size="9.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="345.3" y="237.0" font-size="9.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">sex 25</text>
-<polygon fill="#cfe0f3" fill-opacity="0.85" points="192.0,119.5 194.2,122.8 196.4,123.0 198.7,123.1 200.9,122.2 203.1,121.2 205.3,120.2 207.6,117.6 209.8,115.0 212.0,112.4 214.2,109.9 216.4,107.3 218.7,104.7 220.9,102.5 223.1,100.3 225.3,98.0 227.6,95.8 229.8,93.6 232.0,91.4 234.2,90.3 236.4,89.3 238.7,88.3 240.9,87.3 243.1,86.2 245.3,85.2 247.6,82.8 249.8,80.4 252.0,78.0 254.2,75.6 256.4,73.2 258.7,70.8 260.9,68.4 263.1,66.0 265.3,63.6 267.6,61.2 269.8,58.8 272.0,56.4 274.2,56.4 276.4,56.4 278.7,56.4 280.9,56.4 283.1,56.4 285.3,56.5 287.6,56.5 289.8,56.5 292.0,56.5 294.2,56.5 296.4,56.5 298.7,56.5 300.9,56.0 303.1,55.5 305.3,55.1 307.6,54.6 309.8,54.1 312.0,53.6 314.2,53.2 316.4,52.7 318.7,52.2 320.9,51.7 323.1,51.3 325.3,50.8 327.6,50.5 329.8,50.3 332.0,50.0 334.2,49.7 336.4,49.5 338.7,49.2 340.9,49.0 343.1,48.7 345.3,48.4 347.6,48.2 349.8,47.9 352.0,47.6 352.0,178.2 349.8,177.1 347.6,176.1 345.3,175.1 343.1,174.0 340.9,173.0 338.7,171.9 336.4,170.9 334.2,169.8 332.0,168.8 329.8,167.7 327.6,166.7 325.3,165.7 323.1,164.5 320.9,163.4 318.7,162.2 316.4,161.1 314.2,159.9 312.0,158.8 309.8,157.7 307.6,156.5 305.3,155.4 303.1,154.2 300.9,153.1 298.7,152.0 296.4,150.7 294.2,149.5 292.0,148.3 289.8,147.0 287.6,145.8 285.3,144.6 283.1,143.3 280.9,142.1 278.7,140.9 276.4,139.7 274.2,138.4 272.0,137.2 269.8,136.2 267.6,135.2 265.3,134.3 263.1,133.3 260.9,132.3 258.7,131.4 256.4,130.4 254.2,129.4 252.0,128.4 249.8,127.5 247.6,126.5 245.3,125.5 243.1,124.0 240.9,122.6 238.7,121.1 236.4,119.6 234.2,118.1 232.0,116.7 229.8,117.1 227.6,117.5 225.3,118.0 223.1,118.4 220.9,118.8 218.7,119.2 216.4,120.9 214.2,122.5 212.0,124.2 209.8,125.8 207.6,127.5 205.3,129.1 203.1,128.8 200.9,128.4 198.7,128.1 196.4,126.7 194.2,125.3 192.0,119.5"/>
-<polyline fill="none" stroke="#4a5663" stroke-width="2" stroke-linejoin="round" points="32.0,97.0 34.2,97.8 36.4,98.8 38.7,99.7 40.9,100.1 43.1,100.5 45.3,100.5 47.6,100.1 49.8,99.2 52.0,98.3 54.2,97.0 56.4,95.2 58.7,93.8 60.9,92.0 63.1,90.7 65.3,89.8 67.6,88.4 69.8,87.0 72.0,85.2 74.2,83.0 76.4,79.8 78.7,76.7 80.9,72.7 83.1,68.6 85.3,64.5 87.6,60.5 89.8,56.9 92.0,53.3 94.2,51.0 96.4,48.8 98.7,47.5 100.9,47.0 103.1,46.5 105.3,47.0 107.6,47.9 109.8,49.2 112.0,51.0 114.2,52.9 116.4,55.5 118.7,58.2 120.9,61.4 123.1,64.5 125.3,68.2 127.6,71.3 129.8,74.9 132.0,78.0 134.2,81.2 136.4,84.8 138.7,87.5 140.9,90.7 143.1,93.3 145.3,95.6 147.6,97.8 149.8,100.1 152.0,101.5 154.2,103.2 156.4,104.6 158.7,105.5 160.9,106.4 163.1,106.8 165.3,107.8 167.6,108.2 169.8,109.1 172.0,109.5 174.2,110.9 176.4,111.8 178.7,112.7 180.9,114.0 183.1,115.8 185.3,117.7 187.6,119.5 189.8,121.7 190.9,122.6"/>
-<polyline fill="none" stroke="#9a6b12" stroke-width="2" stroke-dasharray="6 4" points="272.0,99.3 274.2,99.9 276.4,100.5 278.7,101.0 280.9,101.7 283.1,102.3 285.3,102.8 287.6,103.4 289.8,104.1 292.0,104.6 294.2,105.2 296.4,105.8 298.7,106.4 300.9,107.0 303.1,107.5 305.3,108.1 307.6,108.6 309.8,109.2 312.0,109.7 314.2,110.3 316.4,110.8 318.7,111.3 320.9,111.9 323.1,112.5 325.3,113.0 327.6,113.9 329.8,114.8 332.0,115.6 334.2,116.5 336.4,117.4 338.7,118.2 340.9,119.1 343.1,120.0 345.3,120.9 347.6,121.7 349.8,122.6 352.0,123.5"/>
-<polyline fill="none" stroke="#1d4e89" stroke-width="2.4" stroke-linejoin="round" points="192.0,119.5 194.2,123.7 196.4,124.3 198.7,125.0 200.9,124.7 203.1,124.3 205.3,124.0 207.6,122.0 209.8,120.0 212.0,118.1 214.2,116.1 216.4,114.2 218.7,112.2 220.9,111.0 223.1,109.8 225.3,108.6 227.6,107.4 229.8,106.2 232.0,105.0 234.2,105.6 236.4,106.2 238.7,106.8 240.9,107.5 243.1,108.1 245.3,108.7 247.6,108.0 249.8,107.2 252.0,106.4 254.2,105.6 256.4,104.8 258.7,104.0 260.9,103.2 263.1,102.4 265.3,101.6 267.6,100.9 269.8,100.1 272.0,99.3 274.2,99.8 276.4,100.2 278.7,100.7 280.9,101.2 283.1,101.7 285.3,102.2 287.6,102.7 289.8,103.2 292.0,103.7 294.2,104.2 296.4,104.6 298.7,105.1 300.9,105.6 303.1,106.1 305.3,106.6 307.6,107.1 309.8,107.6 312.0,108.1 314.2,108.6 316.4,109.1 318.7,109.5 320.9,110.0 323.1,110.5 325.3,111.0 327.6,111.8 329.8,112.7 332.0,113.5 334.2,114.3 336.4,115.1 338.7,115.9 340.9,116.7 343.1,117.5 345.3,118.3 347.6,119.1 349.8,119.9 352.0,120.7"/>
-<line class="agora" x1="192.0" x2="192.0" y1="29.0" y2="209.0" stroke="#111" stroke-width="1.2" stroke-dasharray="2 2"/>
-<text class="agora-rotulo" x="192.0" y="40.0" font-size="9.5" fill="#111" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">agora</text>
-<circle cx="190.9" cy="122.6" r="4" fill="#4a5663" stroke="#fff" stroke-width="1.5"/>
-<text x="183.9" y="114.6" font-size="11" fill="#111" text-anchor="end" font-weight="700" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">392 cm</text>
-<text x="350.0" y="105.7" font-size="11" fill="#1d4e89" text-anchor="end" font-weight="700" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">chuva: 396 cm</text>
-<text x="350.0" y="138.5" font-size="11" fill="#9a6b12" text-anchor="end" font-weight="700" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">sem chuva: 390 cm</text>
-<line class="cursor" x1="0" x2="0" y1="29.0" y2="209.0" stroke="#111" stroke-width="1" style="display:none"/>
-<circle class="cursor-ponto" r="4.5" fill="#fff" stroke="#111" stroke-width="2" style="display:none"/>
-<rect x="32" y="29.0" width="320" height="180.0" fill="transparent"/>
-</svg>
-<div class="dica" hidden></div>
+<p class="fatos">O rio desceu 84 cm em 24 h. Faltam 408 cm para os 800 cm em que a balsa para.</p>
 </div>
-<div class="grafico-caixa largo">
-<svg class="grafico" data-layout="largo" viewBox="0 0 600 290" role="img" aria-label="Cota observada nos últimos 3 dias e prevista nas próximas 72 horas" data-t0="1797703200000" data-t1="1798221600000" data-x0="40" data-x1="590">
-<line x1="40" x2="590" y1="252.0" y2="252.0" stroke="#e4e7eb"/>
-<text x="36" y="255.7" font-size="10.5" fill="#3a3a3a" text-anchor="end" font-weight="400">200</text>
-<line x1="40" x2="590" y1="197.0" y2="197.0" stroke="#e4e7eb"/>
-<text x="36" y="200.7" font-size="10.5" fill="#3a3a3a" text-anchor="end" font-weight="400">300</text>
-<line x1="40" x2="590" y1="142.0" y2="142.0" stroke="#e4e7eb"/>
-<text x="36" y="145.7" font-size="10.5" fill="#3a3a3a" text-anchor="end" font-weight="400">400</text>
-<line x1="40" x2="590" y1="87.0" y2="87.0" stroke="#e4e7eb"/>
-<text x="36" y="90.7" font-size="10.5" fill="#3a3a3a" text-anchor="end" font-weight="400">500</text>
-<line x1="40" x2="590" y1="32.0" y2="32.0" stroke="#e4e7eb"/>
-<text x="36" y="35.7" font-size="10.5" fill="#3a3a3a" text-anchor="end" font-weight="400">600</text>
-<text x="36" y="29.0" font-size="10.5" fill="#3a3a3a" text-anchor="end">cm</text>
-<text x="36" y="18.8" font-size="10.5" fill="#9b1c1c" text-anchor="end" font-weight="700">800</text>
-<text x="44.0" y="18.8" font-size="10.5" fill="#9b1c1c" text-anchor="start" font-weight="400" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">↑ paralisação, acima da escala</text>
-<line x1="51.5" x2="51.5" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="51.5" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">18h</text>
-<line x1="74.4" x2="74.4" y1="32.0" y2="257.0" stroke="#c4cad1"/>
-<text x="74.4" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="97.3" x2="97.3" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="97.3" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">6h</text>
-<line x1="120.2" x2="120.2" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="120.2" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="120.2" y="282.0" font-size="10.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">dom 20/12</text>
-<line x1="143.1" x2="143.1" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="143.1" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">18h</text>
-<line x1="166.0" x2="166.0" y1="32.0" y2="257.0" stroke="#c4cad1"/>
-<text x="166.0" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="189.0" x2="189.0" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="189.0" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">6h</text>
-<line x1="211.9" x2="211.9" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="211.9" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="211.9" y="282.0" font-size="10.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">seg 21/12</text>
-<line x1="234.8" x2="234.8" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="234.8" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">18h</text>
-<line x1="257.7" x2="257.7" y1="32.0" y2="257.0" stroke="#c4cad1"/>
-<text x="257.7" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="280.6" x2="280.6" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="280.6" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">6h</text>
-<line x1="303.5" x2="303.5" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="303.5" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="303.5" y="282.0" font-size="10.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">ter 22/12</text>
-<line x1="326.5" x2="326.5" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="326.5" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">18h</text>
-<line x1="349.4" x2="349.4" y1="32.0" y2="257.0" stroke="#c4cad1"/>
-<text x="349.4" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="372.3" x2="372.3" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="372.3" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">6h</text>
-<line x1="395.2" x2="395.2" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="395.2" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="395.2" y="282.0" font-size="10.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">qua 23/12</text>
-<line x1="418.1" x2="418.1" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="418.1" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">18h</text>
-<line x1="441.0" x2="441.0" y1="32.0" y2="257.0" stroke="#c4cad1"/>
-<text x="441.0" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="464.0" x2="464.0" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="464.0" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">6h</text>
-<line x1="486.9" x2="486.9" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="486.9" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="486.9" y="282.0" font-size="10.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">qui 24/12</text>
-<line x1="509.8" x2="509.8" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="509.8" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">18h</text>
-<line x1="532.7" x2="532.7" y1="32.0" y2="257.0" stroke="#c4cad1"/>
-<text x="532.7" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">0h</text>
-<line x1="555.6" x2="555.6" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="555.6" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">6h</text>
-<line x1="578.5" x2="578.5" y1="32.0" y2="255.0" stroke="#e4e7eb"/>
-<text x="578.5" y="266.5" font-size="10.5" fill="#3a3a3a" text-anchor="middle">12h</text>
-<text x="578.5" y="282.0" font-size="10.5" fill="#3a3a3a" text-anchor="middle" font-weight="700">sex 25/12</text>
-<polygon fill="#cfe0f3" fill-opacity="0.85" points="315.0,142.6 318.8,146.7 322.6,146.9 326.5,147.1 330.3,145.9 334.1,144.6 337.9,143.4 341.7,140.3 345.6,137.2 349.4,134.0 353.2,130.8 357.0,127.7 360.8,124.6 364.7,121.9 368.5,119.1 372.3,116.4 376.1,113.7 379.9,110.9 383.8,108.2 387.6,107.0 391.4,105.7 395.2,104.5 399.0,103.2 402.8,102.0 406.7,100.8 410.5,97.8 414.3,94.9 418.1,91.9 421.9,89.0 425.8,86.1 429.6,83.1 433.4,80.2 437.2,77.3 441.0,74.3 444.9,71.4 448.7,68.4 452.5,65.5 456.3,65.5 460.1,65.5 464.0,65.5 467.8,65.5 471.6,65.5 475.4,65.6 479.2,65.6 483.1,65.6 486.9,65.6 490.7,65.6 494.5,65.6 498.3,65.6 502.2,65.0 506.0,64.4 509.8,63.8 513.6,63.2 517.4,62.7 521.2,62.1 525.1,61.5 528.9,60.9 532.7,60.4 536.5,59.8 540.3,59.2 544.2,58.6 548.0,58.3 551.8,58.0 555.6,57.7 559.4,57.4 563.3,57.0 567.1,56.7 570.9,56.4 574.7,56.1 578.5,55.8 582.4,55.4 586.2,55.1 590.0,54.8 590.0,214.3 586.2,213.1 582.4,211.8 578.5,210.5 574.7,209.2 570.9,207.9 567.1,206.7 563.3,205.4 559.4,204.2 555.6,202.8 551.8,201.6 548.0,200.3 544.2,199.0 540.3,197.6 536.5,196.2 532.7,194.9 528.9,193.4 525.1,192.1 521.2,190.7 517.4,189.2 513.6,187.9 509.8,186.5 506.0,185.1 502.2,183.7 498.3,182.3 494.5,180.8 490.7,179.3 486.9,177.8 483.1,176.3 479.2,174.8 475.4,173.3 471.6,171.8 467.8,170.3 464.0,168.8 460.1,167.2 456.3,165.8 452.5,164.3 448.7,163.1 444.9,161.9 441.0,160.7 437.2,159.5 433.4,158.3 429.6,157.1 425.8,155.9 421.9,154.8 418.1,153.6 414.3,152.3 410.5,151.2 406.7,150.0 402.8,148.2 399.0,146.4 395.2,144.6 391.4,142.8 387.6,141.0 383.8,139.1 379.9,139.7 376.1,140.2 372.3,140.7 368.5,141.2 364.7,141.8 360.8,142.3 357.0,144.3 353.2,146.3 349.4,148.3 345.6,150.4 341.7,152.3 337.9,154.4 334.1,153.9 330.3,153.6 326.5,153.1 322.6,151.5 318.8,149.8 315.0,142.6"/>
-<polyline fill="none" stroke="#4a5663" stroke-width="2" stroke-linejoin="round" points="40.0,115.1 43.8,116.2 47.6,117.3 51.5,118.4 55.3,118.9 59.1,119.5 62.9,119.5 66.7,118.9 70.6,117.8 74.4,116.7 78.2,115.1 82.0,112.9 85.8,111.2 89.7,109.0 93.5,107.4 97.3,106.3 101.1,104.6 104.9,103.0 108.8,100.8 112.6,98.0 116.4,94.2 120.2,90.3 124.0,85.4 127.8,80.4 131.7,75.5 135.5,70.5 139.3,66.1 143.1,61.7 146.9,59.0 150.8,56.2 154.6,54.6 158.4,54.0 162.2,53.5 166.0,54.0 169.9,55.1 173.7,56.8 177.5,59.0 181.3,61.2 185.1,64.5 189.0,67.8 192.8,71.6 196.6,75.5 200.4,79.9 204.2,83.7 208.1,88.1 211.9,92.0 215.7,95.8 219.5,100.2 223.3,103.5 227.2,107.4 231.0,110.7 234.8,113.4 238.6,116.2 242.4,118.9 246.2,120.6 250.1,122.8 253.9,124.4 257.7,125.5 261.5,126.6 265.3,127.2 269.2,128.2 273.0,128.8 276.8,129.9 280.6,130.5 284.4,132.1 288.3,133.2 292.1,134.3 295.9,136.0 299.7,138.2 303.5,140.4 307.4,142.6 311.2,145.3 313.1,146.4"/>
-<polyline fill="none" stroke="#9a6b12" stroke-width="2" stroke-dasharray="6 4" points="452.5,117.9 456.3,118.6 460.1,119.3 464.0,120.1 467.8,120.8 471.6,121.5 475.4,122.3 479.2,123.0 483.1,123.7 486.9,124.5 490.7,125.2 494.5,125.9 498.3,126.7 502.2,127.3 506.0,128.0 509.8,128.6 513.6,129.3 517.4,130.0 521.2,130.7 525.1,131.3 528.9,132.0 532.7,132.7 536.5,133.4 540.3,134.0 544.2,134.7 548.0,135.7 551.8,136.8 555.6,137.9 559.4,139.0 563.3,140.0 567.1,141.1 570.9,142.2 574.7,143.2 578.5,144.3 582.4,145.4 586.2,146.4 590.0,147.5"/>
-<polyline fill="none" stroke="#1d4e89" stroke-width="2.4" stroke-linejoin="round" points="315.0,142.6 318.8,147.7 322.6,148.5 326.5,149.3 330.3,148.9 334.1,148.5 337.9,148.1 341.7,145.7 345.6,143.3 349.4,140.9 353.2,138.5 357.0,136.1 360.8,133.7 364.7,132.3 368.5,130.8 372.3,129.3 376.1,127.8 379.9,126.3 383.8,124.9 387.6,125.6 391.4,126.4 395.2,127.2 399.0,127.9 402.8,128.7 406.7,129.5 410.5,128.5 414.3,127.5 418.1,126.6 421.9,125.6 425.8,124.7 429.6,123.7 433.4,122.7 437.2,121.8 441.0,120.8 444.9,119.8 448.7,118.8 452.5,117.9 456.3,118.5 460.1,119.1 464.0,119.7 467.8,120.3 471.6,120.9 475.4,121.5 479.2,122.0 483.1,122.6 486.9,123.2 490.7,123.9 494.5,124.5 498.3,125.1 502.2,125.6 506.0,126.2 509.8,126.8 513.6,127.4 517.4,128.0 521.2,128.6 525.1,129.2 528.9,129.8 532.7,130.5 536.5,131.1 540.3,131.7 544.2,132.3 548.0,133.3 551.8,134.2 555.6,135.2 559.4,136.2 563.3,137.2 567.1,138.2 570.9,139.1 574.7,140.1 578.5,141.1 582.4,142.1 586.2,143.1 590.0,144.1"/>
-<line class="agora" x1="315.0" x2="315.0" y1="32.0" y2="252.0" stroke="#111" stroke-width="1.2" stroke-dasharray="2 2"/>
-<text class="agora-rotulo" x="315.0" y="44.0" font-size="10.5" fill="#111" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">agora</text>
-<circle cx="313.1" cy="146.4" r="4" fill="#4a5663" stroke="#fff" stroke-width="1.5"/>
-<text x="306.1" y="138.4" font-size="12" fill="#111" text-anchor="end" font-weight="700" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">392 cm</text>
-<text x="588.0" y="128.1" font-size="12" fill="#1d4e89" text-anchor="end" font-weight="700" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">com chuva prevista: 396 cm</text>
-<text x="588.0" y="163.5" font-size="12" fill="#9a6b12" text-anchor="end" font-weight="700" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">sem chuva: 390 cm</text>
-<line class="cursor" x1="0" x2="0" y1="32.0" y2="252.0" stroke="#111" stroke-width="1" style="display:none"/>
-<circle class="cursor-ponto" r="4.5" fill="#fff" stroke="#111" stroke-width="2" style="display:none"/>
-<rect x="40" y="32.0" width="550" height="220.0" fill="transparent"/>
-</svg>
-<div class="dica" hidden></div>
 </div>
-<script type="application/json" id="dados-grafico">{"estreito":[[32.0,97.0,"sáb 19/12, 15h","Observado: 449 cm"],[34.2,97.8,"sáb 19/12, 16h","Observado: 447 cm"],[36.4,98.8,"sáb 19/12, 17h","Observado: 445 cm"],[38.7,99.7,"sáb 19/12, 18h","Observado: 443 cm"],[40.9,100.1,"sáb 19/12, 19h","Observado: 442 cm"],[43.1,100.5,"sáb 19/12, 20h","Observado: 441 cm"],[45.3,100.5,"sáb 19/12, 21h","Observado: 441 cm"],[47.6,100.1,"sáb 19/12, 22h","Observado: 442 cm"],[49.8,99.2,"sáb 19/12, 23h","Observado: 444 cm"],[52.0,98.3,"dom 20/12, 0h","Observado: 446 cm"],[54.2,97.0,"dom 20/12, 1h","Observado: 449 cm"],[56.4,95.2,"dom 20/12, 2h","Observado: 453 cm"],[58.7,93.8,"dom 20/12, 3h","Observado: 456 cm"],[60.9,92.0,"dom 20/12, 4h","Observado: 460 cm"],[63.1,90.7,"dom 20/12, 5h","Observado: 463 cm"],[65.3,89.8,"dom 20/12, 6h","Observado: 465 cm"],[67.6,88.4,"dom 20/12, 7h","Observado: 468 cm"],[69.8,87.0,"dom 20/12, 8h","Observado: 471 cm"],[72.0,85.2,"dom 20/12, 9h","Observado: 475 cm"],[74.2,83.0,"dom 20/12, 10h","Observado: 480 cm"],[76.4,79.8,"dom 20/12, 11h","Observado: 487 cm"],[78.7,76.7,"dom 20/12, 12h","Observado: 494 cm"],[80.9,72.7,"dom 20/12, 13h","Observado: 503 cm"],[83.1,68.6,"dom 20/12, 14h","Observado: 512 cm"],[85.3,64.5,"dom 20/12, 15h","Observado: 521 cm"],[87.6,60.5,"dom 20/12, 16h","Observado: 530 cm"],[89.8,56.9,"dom 20/12, 17h","Observado: 538 cm"],[92.0,53.3,"dom 20/12, 18h","Observado: 546 cm"],[94.2,51.0,"dom 20/12, 19h","Observado: 551 cm"],[96.4,48.8,"dom 20/12, 20h","Observado: 556 cm"],[98.7,47.5,"dom 20/12, 21h","Observado: 559 cm"],[100.9,47.0,"dom 20/12, 22h","Observado: 560 cm"],[103.1,46.5,"dom 20/12, 23h","Observado: 561 cm"],[105.3,47.0,"seg 21/12, 0h","Observado: 560 cm"],[107.6,47.9,"seg 21/12, 1h","Observado: 558 cm"],[109.8,49.2,"seg 21/12, 2h","Observado: 555 cm"],[112.0,51.0,"seg 21/12, 3h","Observado: 551 cm"],[114.2,52.9,"seg 21/12, 4h","Observado: 547 cm"],[116.4,55.5,"seg 21/12, 5h","Observado: 541 cm"],[118.7,58.2,"seg 21/12, 6h","Observado: 535 cm"],[120.9,61.4,"seg 21/12, 7h","Observado: 528 cm"],[123.1,64.5,"seg 21/12, 8h","Observado: 521 cm"],[125.3,68.2,"seg 21/12, 9h","Observado: 513 cm"],[127.6,71.3,"seg 21/12, 10h","Observado: 506 cm"],[129.8,74.9,"seg 21/12, 11h","Observado: 498 cm"],[132.0,78.0,"seg 21/12, 12h","Observado: 491 cm"],[134.2,81.2,"seg 21/12, 13h","Observado: 484 cm"],[136.4,84.8,"seg 21/12, 14h","Observado: 476 cm"],[138.7,87.5,"seg 21/12, 15h","Observado: 470 cm"],[140.9,90.7,"seg 21/12, 16h","Observado: 463 cm"],[143.1,93.3,"seg 21/12, 17h","Observado: 457 cm"],[145.3,95.6,"seg 21/12, 18h","Observado: 452 cm"],[147.6,97.8,"seg 21/12, 19h","Observado: 447 cm"],[149.8,100.1,"seg 21/12, 20h","Observado: 442 cm"],[152.0,101.5,"seg 21/12, 21h","Observado: 439 cm"],[154.2,103.2,"seg 21/12, 22h","Observado: 435 cm"],[156.4,104.6,"seg 21/12, 23h","Observado: 432 cm"],[158.7,105.5,"ter 22/12, 0h","Observado: 430 cm"],[160.9,106.4,"ter 22/12, 1h","Observado: 428 cm"],[163.1,106.8,"ter 22/12, 2h","Observado: 427 cm"],[165.3,107.8,"ter 22/12, 3h","Observado: 425 cm"],[167.6,108.2,"ter 22/12, 4h","Observado: 424 cm"],[169.8,109.1,"ter 22/12, 5h","Observado: 422 cm"],[172.0,109.5,"ter 22/12, 6h","Observado: 421 cm"],[174.2,110.9,"ter 22/12, 7h","Observado: 418 cm"],[176.4,111.8,"ter 22/12, 8h","Observado: 416 cm"],[178.7,112.7,"ter 22/12, 9h","Observado: 414 cm"],[180.9,114.0,"ter 22/12, 10h","Observado: 411 cm"],[183.1,115.8,"ter 22/12, 11h","Observado: 407 cm"],[185.3,117.7,"ter 22/12, 12h","Observado: 403 cm"],[187.6,119.5,"ter 22/12, 13h","Observado: 399 cm"],[189.8,121.7,"ter 22/12, 14h","Observado: 394 cm"],[190.9,122.6,"ter 22/12, 14h30","Observado: 392 cm"],[192.0,119.5,"ter 22/12, 15h (+0 h)","Mediana: 399 cm","Faixa P10–P90: 399–399 cm","Chance de passar de 800 cm: abaixo de 1%"],[194.2,123.7,"ter 22/12, 16h (+1 h)","Mediana: 390 cm","Faixa P10–P90: 386–392 cm","Chance de passar de 800 cm: abaixo de 1%"],[196.4,124.3,"ter 22/12, 17h (+2 h)","Mediana: 388 cm","Faixa P10–P90: 383–391 cm","Chance de passar de 800 cm: abaixo de 1%"],[198.7,125.0,"ter 22/12, 18h (+3 h)","Mediana: 387 cm","Faixa P10–P90: 380–391 cm","Chance de passar de 800 cm: abaixo de 1%"],[200.9,124.7,"ter 22/12, 19h (+4 h)","Mediana: 387 cm","Faixa P10–P90: 379–393 cm","Chance de passar de 800 cm: abaixo de 1%"],[203.1,124.3,"ter 22/12, 20h (+5 h)","Mediana: 388 cm","Faixa P10–P90: 378–395 cm","Chance de passar de 800 cm: abaixo de 1%"],[205.3,124.0,"ter 22/12, 21h (+6 h)","Mediana: 389 cm","Faixa P10–P90: 378–397 cm","Chance de passar de 800 cm: abaixo de 1%"],[207.6,122.0,"ter 22/12, 22h (+7 h)","Mediana: 393 cm","Faixa P10–P90: 381–403 cm","Chance de passar de 800 cm: abaixo de 1%"],[209.8,120.0,"ter 22/12, 23h (+8 h)","Mediana: 398 cm","Faixa P10–P90: 385–409 cm","Chance de passar de 800 cm: abaixo de 1%"],[212.0,118.1,"qua 23/12, 0h (+9 h)","Mediana: 402 cm","Faixa P10–P90: 388–415 cm","Chance de passar de 800 cm: abaixo de 1%"],[214.2,116.1,"qua 23/12, 1h (+10 h)","Mediana: 406 cm","Faixa P10–P90: 392–420 cm","Chance de passar de 800 cm: abaixo de 1%"],[216.4,114.2,"qua 23/12, 2h (+11 h)","Mediana: 411 cm","Faixa P10–P90: 396–426 cm","Chance de passar de 800 cm: abaixo de 1%"],[218.7,112.2,"qua 23/12, 3h (+12 h)","Mediana: 415 cm","Faixa P10–P90: 400–432 cm","Chance de passar de 800 cm: abaixo de 1%"],[220.9,111.0,"qua 23/12, 4h (+13 h)","Mediana: 418 cm","Faixa P10–P90: 400–437 cm","Chance de passar de 800 cm: abaixo de 1%"],[223.1,109.8,"qua 23/12, 5h (+14 h)","Mediana: 420 cm","Faixa P10–P90: 401–442 cm","Chance de passar de 800 cm: abaixo de 1%"],[225.3,108.6,"qua 23/12, 6h (+15 h)","Mediana: 423 cm","Faixa P10–P90: 402–447 cm","Chance de passar de 800 cm: abaixo de 1%"],[227.6,107.4,"qua 23/12, 7h (+16 h)","Mediana: 426 cm","Faixa P10–P90: 403–452 cm","Chance de passar de 800 cm: abaixo de 1%"],[229.8,106.2,"qua 23/12, 8h (+17 h)","Mediana: 428 cm","Faixa P10–P90: 404–456 cm","Chance de passar de 800 cm: abaixo de 1%"],[232.0,105.0,"qua 23/12, 9h (+18 h)","Mediana: 431 cm","Faixa P10–P90: 405–461 cm","Chance de passar de 800 cm: abaixo de 1%"],[234.2,105.6,"qua 23/12, 10h (+19 h)","Mediana: 430 cm","Faixa P10–P90: 402–464 cm","Chance de passar de 800 cm: abaixo de 1%"],[236.4,106.2,"qua 23/12, 11h (+20 h)","Mediana: 428 cm","Faixa P10–P90: 399–466 cm","Chance de passar de 800 cm: abaixo de 1%"],[238.7,106.8,"qua 23/12, 12h (+21 h)","Mediana: 427 cm","Faixa P10–P90: 395–468 cm","Chance de passar de 800 cm: abaixo de 1%"],[240.9,107.5,"qua 23/12, 13h (+22 h)","Mediana: 426 cm","Faixa P10–P90: 392–470 cm","Chance de passar de 800 cm: abaixo de 1%"],[243.1,108.1,"qua 23/12, 14h (+23 h)","Mediana: 424 cm","Faixa P10–P90: 389–473 cm","Chance de passar de 800 cm: abaixo de 1%"],[245.3,108.7,"qua 23/12, 15h (+24 h)","Mediana: 423 cm","Faixa P10–P90: 386–475 cm","Chance de passar de 800 cm: abaixo de 1%"],[247.6,108.0,"qua 23/12, 16h (+25 h)","Mediana: 424 cm","Faixa P10–P90: 383–480 cm","Chance de passar de 800 cm: abaixo de 1%"],[249.8,107.2,"qua 23/12, 17h (+26 h)","Mediana: 426 cm","Faixa P10–P90: 381–486 cm","Chance de passar de 800 cm: abaixo de 1%"],[252.0,106.4,"qua 23/12, 18h (+27 h)","Mediana: 428 cm","Faixa P10–P90: 379–491 cm","Chance de passar de 800 cm: abaixo de 1%"],[254.2,105.6,"qua 23/12, 19h (+28 h)","Mediana: 430 cm","Faixa P10–P90: 377–496 cm","Chance de passar de 800 cm: abaixo de 1%"],[256.4,104.8,"qua 23/12, 20h (+29 h)","Mediana: 432 cm","Faixa P10–P90: 375–502 cm","Chance de passar de 800 cm: abaixo de 1%"],[258.7,104.0,"qua 23/12, 21h (+30 h)","Mediana: 433 cm","Faixa P10–P90: 372–507 cm","Chance de passar de 800 cm: abaixo de 1%"],[260.9,103.2,"qua 23/12, 22h (+31 h)","Mediana: 435 cm","Faixa P10–P90: 370–512 cm","Chance de passar de 800 cm: abaixo de 1%"],[263.1,102.4,"qua 23/12, 23h (+32 h)","Mediana: 437 cm","Faixa P10–P90: 368–518 cm","Chance de passar de 800 cm: abaixo de 1%"],[265.3,101.6,"qui 24/12, 0h (+33 h)","Mediana: 439 cm","Faixa P10–P90: 366–523 cm","Chance de passar de 800 cm: abaixo de 1%"],[267.6,100.9,"qui 24/12, 1h (+34 h)","Mediana: 440 cm","Faixa P10–P90: 364–528 cm","Chance de passar de 800 cm: abaixo de 1%"],[269.8,100.1,"qui 24/12, 2h (+35 h)","Mediana: 442 cm","Faixa P10–P90: 362–534 cm","Chance de passar de 800 cm: abaixo de 1%"],[272.0,99.3,"qui 24/12, 3h (+36 h)","Mediana: 444 cm","Faixa P10–P90: 360–539 cm","Chance de passar de 800 cm: abaixo de 1%"],[274.2,99.8,"qui 24/12, 4h (+37 h)","Mediana: 443 cm","Faixa P10–P90: 357–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 442 cm"],[276.4,100.2,"qui 24/12, 5h (+38 h)","Mediana: 442 cm","Faixa P10–P90: 354–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 441 cm"],[278.7,100.7,"qui 24/12, 6h (+39 h)","Mediana: 441 cm","Faixa P10–P90: 351–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 440 cm"],[280.9,101.2,"qui 24/12, 7h (+40 h)","Mediana: 440 cm","Faixa P10–P90: 349–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 438 cm"],[283.1,101.7,"qui 24/12, 8h (+41 h)","Mediana: 438 cm","Faixa P10–P90: 346–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 437 cm"],[285.3,102.2,"qui 24/12, 9h (+42 h)","Mediana: 437 cm","Faixa P10–P90: 343–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 436 cm"],[287.6,102.7,"qui 24/12, 10h (+43 h)","Mediana: 436 cm","Faixa P10–P90: 340–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 435 cm"],[289.8,103.2,"qui 24/12, 11h (+44 h)","Mediana: 435 cm","Faixa P10–P90: 338–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 433 cm"],[292.0,103.7,"qui 24/12, 12h (+45 h)","Mediana: 434 cm","Faixa P10–P90: 335–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 432 cm"],[294.2,104.2,"qui 24/12, 13h (+46 h)","Mediana: 433 cm","Faixa P10–P90: 332–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 431 cm"],[296.4,104.6,"qui 24/12, 14h (+47 h)","Mediana: 432 cm","Faixa P10–P90: 330–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 429 cm"],[298.7,105.1,"qui 24/12, 15h (+48 h)","Mediana: 431 cm","Faixa P10–P90: 327–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 428 cm"],[300.9,105.6,"qui 24/12, 16h (+49 h)","Mediana: 430 cm","Faixa P10–P90: 324–540 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 427 cm"],[303.1,106.1,"qui 24/12, 17h (+50 h)","Mediana: 429 cm","Faixa P10–P90: 322–541 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 426 cm"],[305.3,106.6,"qui 24/12, 18h (+51 h)","Mediana: 428 cm","Faixa P10–P90: 319–542 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 424 cm"],[307.6,107.1,"qui 24/12, 19h (+52 h)","Mediana: 426 cm","Faixa P10–P90: 317–543 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 423 cm"],[309.8,107.6,"qui 24/12, 20h (+53 h)","Mediana: 425 cm","Faixa P10–P90: 314–544 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 422 cm"],[312.0,108.1,"qui 24/12, 21h (+54 h)","Mediana: 424 cm","Faixa P10–P90: 312–545 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 421 cm"],[314.2,108.6,"qui 24/12, 22h (+55 h)","Mediana: 423 cm","Faixa P10–P90: 309–546 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 419 cm"],[316.4,109.1,"qui 24/12, 23h (+56 h)","Mediana: 422 cm","Faixa P10–P90: 306–547 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 418 cm"],[318.7,109.5,"sex 25/12, 0h (+57 h)","Mediana: 421 cm","Faixa P10–P90: 304–548 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 417 cm"],[320.9,110.0,"sex 25/12, 1h (+58 h)","Mediana: 420 cm","Faixa P10–P90: 301–550 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 416 cm"],[323.1,110.5,"sex 25/12, 2h (+59 h)","Mediana: 419 cm","Faixa P10–P90: 299–550 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 414 cm"],[325.3,111.0,"sex 25/12, 3h (+60 h)","Mediana: 418 cm","Faixa P10–P90: 296–552 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 413 cm"],[327.6,111.8,"sex 25/12, 4h (+61 h)","Mediana: 416 cm","Faixa P10–P90: 294–552 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 411 cm"],[329.8,112.7,"sex 25/12, 5h (+62 h)","Mediana: 414 cm","Faixa P10–P90: 292–553 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 409 cm"],[332.0,113.5,"sex 25/12, 6h (+63 h)","Mediana: 412 cm","Faixa P10–P90: 289–553 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 408 cm"],[334.2,114.3,"sex 25/12, 7h (+64 h)","Mediana: 410 cm","Faixa P10–P90: 287–554 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 406 cm"],[336.4,115.1,"sex 25/12, 8h (+65 h)","Mediana: 409 cm","Faixa P10–P90: 285–554 cm","Chance de passar de 800 cm: 0%","Sem chuva: 404 cm"],[338.7,115.9,"sex 25/12, 9h (+66 h)","Mediana: 407 cm","Faixa P10–P90: 282–555 cm","Chance de passar de 800 cm: 1%","Sem chuva: 402 cm"],[340.9,116.7,"sex 25/12, 10h (+67 h)","Mediana: 405 cm","Faixa P10–P90: 280–556 cm","Chance de passar de 800 cm: 1%","Sem chuva: 400 cm"],[343.1,117.5,"sex 25/12, 11h (+68 h)","Mediana: 403 cm","Faixa P10–P90: 278–556 cm","Chance de passar de 800 cm: 1%","Sem chuva: 398 cm"],[345.3,118.3,"sex 25/12, 12h (+69 h)","Mediana: 402 cm","Faixa P10–P90: 275–557 cm","Chance de passar de 800 cm: 1%","Sem chuva: 396 cm"],[347.6,119.1,"sex 25/12, 13h (+70 h)","Mediana: 400 cm","Faixa P10–P90: 273–557 cm","Chance de passar de 800 cm: 1%","Sem chuva: 394 cm"],[349.8,119.9,"sex 25/12, 14h (+71 h)","Mediana: 398 cm","Faixa P10–P90: 271–558 cm","Chance de passar de 800 cm: 1%","Sem chuva: 392 cm"],[352.0,120.7,"sex 25/12, 15h (+72 h)","Mediana: 396 cm","Faixa P10–P90: 268–559 cm","Chance de passar de 800 cm: 1%","Sem chuva: 390 cm"]],"largo":[[40.0,115.1,"sáb 19/12, 15h","Observado: 449 cm"],[43.8,116.2,"sáb 19/12, 16h","Observado: 447 cm"],[47.6,117.3,"sáb 19/12, 17h","Observado: 445 cm"],[51.5,118.4,"sáb 19/12, 18h","Observado: 443 cm"],[55.3,118.9,"sáb 19/12, 19h","Observado: 442 cm"],[59.1,119.5,"sáb 19/12, 20h","Observado: 441 cm"],[62.9,119.5,"sáb 19/12, 21h","Observado: 441 cm"],[66.7,118.9,"sáb 19/12, 22h","Observado: 442 cm"],[70.6,117.8,"sáb 19/12, 23h","Observado: 444 cm"],[74.4,116.7,"dom 20/12, 0h","Observado: 446 cm"],[78.2,115.1,"dom 20/12, 1h","Observado: 449 cm"],[82.0,112.9,"dom 20/12, 2h","Observado: 453 cm"],[85.8,111.2,"dom 20/12, 3h","Observado: 456 cm"],[89.7,109.0,"dom 20/12, 4h","Observado: 460 cm"],[93.5,107.4,"dom 20/12, 5h","Observado: 463 cm"],[97.3,106.3,"dom 20/12, 6h","Observado: 465 cm"],[101.1,104.6,"dom 20/12, 7h","Observado: 468 cm"],[104.9,103.0,"dom 20/12, 8h","Observado: 471 cm"],[108.8,100.8,"dom 20/12, 9h","Observado: 475 cm"],[112.6,98.0,"dom 20/12, 10h","Observado: 480 cm"],[116.4,94.2,"dom 20/12, 11h","Observado: 487 cm"],[120.2,90.3,"dom 20/12, 12h","Observado: 494 cm"],[124.0,85.4,"dom 20/12, 13h","Observado: 503 cm"],[127.8,80.4,"dom 20/12, 14h","Observado: 512 cm"],[131.7,75.5,"dom 20/12, 15h","Observado: 521 cm"],[135.5,70.5,"dom 20/12, 16h","Observado: 530 cm"],[139.3,66.1,"dom 20/12, 17h","Observado: 538 cm"],[143.1,61.7,"dom 20/12, 18h","Observado: 546 cm"],[146.9,59.0,"dom 20/12, 19h","Observado: 551 cm"],[150.8,56.2,"dom 20/12, 20h","Observado: 556 cm"],[154.6,54.6,"dom 20/12, 21h","Observado: 559 cm"],[158.4,54.0,"dom 20/12, 22h","Observado: 560 cm"],[162.2,53.5,"dom 20/12, 23h","Observado: 561 cm"],[166.0,54.0,"seg 21/12, 0h","Observado: 560 cm"],[169.9,55.1,"seg 21/12, 1h","Observado: 558 cm"],[173.7,56.8,"seg 21/12, 2h","Observado: 555 cm"],[177.5,59.0,"seg 21/12, 3h","Observado: 551 cm"],[181.3,61.2,"seg 21/12, 4h","Observado: 547 cm"],[185.1,64.5,"seg 21/12, 5h","Observado: 541 cm"],[189.0,67.8,"seg 21/12, 6h","Observado: 535 cm"],[192.8,71.6,"seg 21/12, 7h","Observado: 528 cm"],[196.6,75.5,"seg 21/12, 8h","Observado: 521 cm"],[200.4,79.9,"seg 21/12, 9h","Observado: 513 cm"],[204.2,83.7,"seg 21/12, 10h","Observado: 506 cm"],[208.1,88.1,"seg 21/12, 11h","Observado: 498 cm"],[211.9,92.0,"seg 21/12, 12h","Observado: 491 cm"],[215.7,95.8,"seg 21/12, 13h","Observado: 484 cm"],[219.5,100.2,"seg 21/12, 14h","Observado: 476 cm"],[223.3,103.5,"seg 21/12, 15h","Observado: 470 cm"],[227.2,107.4,"seg 21/12, 16h","Observado: 463 cm"],[231.0,110.7,"seg 21/12, 17h","Observado: 457 cm"],[234.8,113.4,"seg 21/12, 18h","Observado: 452 cm"],[238.6,116.2,"seg 21/12, 19h","Observado: 447 cm"],[242.4,118.9,"seg 21/12, 20h","Observado: 442 cm"],[246.2,120.6,"seg 21/12, 21h","Observado: 439 cm"],[250.1,122.8,"seg 21/12, 22h","Observado: 435 cm"],[253.9,124.4,"seg 21/12, 23h","Observado: 432 cm"],[257.7,125.5,"ter 22/12, 0h","Observado: 430 cm"],[261.5,126.6,"ter 22/12, 1h","Observado: 428 cm"],[265.3,127.2,"ter 22/12, 2h","Observado: 427 cm"],[269.2,128.2,"ter 22/12, 3h","Observado: 425 cm"],[273.0,128.8,"ter 22/12, 4h","Observado: 424 cm"],[276.8,129.9,"ter 22/12, 5h","Observado: 422 cm"],[280.6,130.5,"ter 22/12, 6h","Observado: 421 cm"],[284.4,132.1,"ter 22/12, 7h","Observado: 418 cm"],[288.3,133.2,"ter 22/12, 8h","Observado: 416 cm"],[292.1,134.3,"ter 22/12, 9h","Observado: 414 cm"],[295.9,136.0,"ter 22/12, 10h","Observado: 411 cm"],[299.7,138.2,"ter 22/12, 11h","Observado: 407 cm"],[303.5,140.4,"ter 22/12, 12h","Observado: 403 cm"],[307.4,142.6,"ter 22/12, 13h","Observado: 399 cm"],[311.2,145.3,"ter 22/12, 14h","Observado: 394 cm"],[313.1,146.4,"ter 22/12, 14h30","Observado: 392 cm"],[315.0,142.6,"ter 22/12, 15h (+0 h)","Mediana: 399 cm","Faixa P10–P90: 399–399 cm","Chance de passar de 800 cm: abaixo de 1%"],[318.8,147.7,"ter 22/12, 16h (+1 h)","Mediana: 390 cm","Faixa P10–P90: 386–392 cm","Chance de passar de 800 cm: abaixo de 1%"],[322.6,148.5,"ter 22/12, 17h (+2 h)","Mediana: 388 cm","Faixa P10–P90: 383–391 cm","Chance de passar de 800 cm: abaixo de 1%"],[326.5,149.3,"ter 22/12, 18h (+3 h)","Mediana: 387 cm","Faixa P10–P90: 380–391 cm","Chance de passar de 800 cm: abaixo de 1%"],[330.3,148.9,"ter 22/12, 19h (+4 h)","Mediana: 387 cm","Faixa P10–P90: 379–393 cm","Chance de passar de 800 cm: abaixo de 1%"],[334.1,148.5,"ter 22/12, 20h (+5 h)","Mediana: 388 cm","Faixa P10–P90: 378–395 cm","Chance de passar de 800 cm: abaixo de 1%"],[337.9,148.1,"ter 22/12, 21h (+6 h)","Mediana: 389 cm","Faixa P10–P90: 378–397 cm","Chance de passar de 800 cm: abaixo de 1%"],[341.7,145.7,"ter 22/12, 22h (+7 h)","Mediana: 393 cm","Faixa P10–P90: 381–403 cm","Chance de passar de 800 cm: abaixo de 1%"],[345.6,143.3,"ter 22/12, 23h (+8 h)","Mediana: 398 cm","Faixa P10–P90: 385–409 cm","Chance de passar de 800 cm: abaixo de 1%"],[349.4,140.9,"qua 23/12, 0h (+9 h)","Mediana: 402 cm","Faixa P10–P90: 388–415 cm","Chance de passar de 800 cm: abaixo de 1%"],[353.2,138.5,"qua 23/12, 1h (+10 h)","Mediana: 406 cm","Faixa P10–P90: 392–420 cm","Chance de passar de 800 cm: abaixo de 1%"],[357.0,136.1,"qua 23/12, 2h (+11 h)","Mediana: 411 cm","Faixa P10–P90: 396–426 cm","Chance de passar de 800 cm: abaixo de 1%"],[360.8,133.7,"qua 23/12, 3h (+12 h)","Mediana: 415 cm","Faixa P10–P90: 400–432 cm","Chance de passar de 800 cm: abaixo de 1%"],[364.7,132.3,"qua 23/12, 4h (+13 h)","Mediana: 418 cm","Faixa P10–P90: 400–437 cm","Chance de passar de 800 cm: abaixo de 1%"],[368.5,130.8,"qua 23/12, 5h (+14 h)","Mediana: 420 cm","Faixa P10–P90: 401–442 cm","Chance de passar de 800 cm: abaixo de 1%"],[372.3,129.3,"qua 23/12, 6h (+15 h)","Mediana: 423 cm","Faixa P10–P90: 402–447 cm","Chance de passar de 800 cm: abaixo de 1%"],[376.1,127.8,"qua 23/12, 7h (+16 h)","Mediana: 426 cm","Faixa P10–P90: 403–452 cm","Chance de passar de 800 cm: abaixo de 1%"],[379.9,126.3,"qua 23/12, 8h (+17 h)","Mediana: 428 cm","Faixa P10–P90: 404–456 cm","Chance de passar de 800 cm: abaixo de 1%"],[383.8,124.9,"qua 23/12, 9h (+18 h)","Mediana: 431 cm","Faixa P10–P90: 405–461 cm","Chance de passar de 800 cm: abaixo de 1%"],[387.6,125.6,"qua 23/12, 10h (+19 h)","Mediana: 430 cm","Faixa P10–P90: 402–464 cm","Chance de passar de 800 cm: abaixo de 1%"],[391.4,126.4,"qua 23/12, 11h (+20 h)","Mediana: 428 cm","Faixa P10–P90: 399–466 cm","Chance de passar de 800 cm: abaixo de 1%"],[395.2,127.2,"qua 23/12, 12h (+21 h)","Mediana: 427 cm","Faixa P10–P90: 395–468 cm","Chance de passar de 800 cm: abaixo de 1%"],[399.0,127.9,"qua 23/12, 13h (+22 h)","Mediana: 426 cm","Faixa P10–P90: 392–470 cm","Chance de passar de 800 cm: abaixo de 1%"],[402.8,128.7,"qua 23/12, 14h (+23 h)","Mediana: 424 cm","Faixa P10–P90: 389–473 cm","Chance de passar de 800 cm: abaixo de 1%"],[406.7,129.5,"qua 23/12, 15h (+24 h)","Mediana: 423 cm","Faixa P10–P90: 386–475 cm","Chance de passar de 800 cm: abaixo de 1%"],[410.5,128.5,"qua 23/12, 16h (+25 h)","Mediana: 424 cm","Faixa P10–P90: 383–480 cm","Chance de passar de 800 cm: abaixo de 1%"],[414.3,127.5,"qua 23/12, 17h (+26 h)","Mediana: 426 cm","Faixa P10–P90: 381–486 cm","Chance de passar de 800 cm: abaixo de 1%"],[418.1,126.6,"qua 23/12, 18h (+27 h)","Mediana: 428 cm","Faixa P10–P90: 379–491 cm","Chance de passar de 800 cm: abaixo de 1%"],[421.9,125.6,"qua 23/12, 19h (+28 h)","Mediana: 430 cm","Faixa P10–P90: 377–496 cm","Chance de passar de 800 cm: abaixo de 1%"],[425.8,124.7,"qua 23/12, 20h (+29 h)","Mediana: 432 cm","Faixa P10–P90: 375–502 cm","Chance de passar de 800 cm: abaixo de 1%"],[429.6,123.7,"qua 23/12, 21h (+30 h)","Mediana: 433 cm","Faixa P10–P90: 372–507 cm","Chance de passar de 800 cm: abaixo de 1%"],[433.4,122.7,"qua 23/12, 22h (+31 h)","Mediana: 435 cm","Faixa P10–P90: 370–512 cm","Chance de passar de 800 cm: abaixo de 1%"],[437.2,121.8,"qua 23/12, 23h (+32 h)","Mediana: 437 cm","Faixa P10–P90: 368–518 cm","Chance de passar de 800 cm: abaixo de 1%"],[441.0,120.8,"qui 24/12, 0h (+33 h)","Mediana: 439 cm","Faixa P10–P90: 366–523 cm","Chance de passar de 800 cm: abaixo de 1%"],[444.9,119.8,"qui 24/12, 1h (+34 h)","Mediana: 440 cm","Faixa P10–P90: 364–528 cm","Chance de passar de 800 cm: abaixo de 1%"],[448.7,118.8,"qui 24/12, 2h (+35 h)","Mediana: 442 cm","Faixa P10–P90: 362–534 cm","Chance de passar de 800 cm: abaixo de 1%"],[452.5,117.9,"qui 24/12, 3h (+36 h)","Mediana: 444 cm","Faixa P10–P90: 360–539 cm","Chance de passar de 800 cm: abaixo de 1%"],[456.3,118.5,"qui 24/12, 4h (+37 h)","Mediana: 443 cm","Faixa P10–P90: 357–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 442 cm"],[460.1,119.1,"qui 24/12, 5h (+38 h)","Mediana: 442 cm","Faixa P10–P90: 354–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 441 cm"],[464.0,119.7,"qui 24/12, 6h (+39 h)","Mediana: 441 cm","Faixa P10–P90: 351–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 440 cm"],[467.8,120.3,"qui 24/12, 7h (+40 h)","Mediana: 440 cm","Faixa P10–P90: 349–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 438 cm"],[471.6,120.9,"qui 24/12, 8h (+41 h)","Mediana: 438 cm","Faixa P10–P90: 346–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 437 cm"],[475.4,121.5,"qui 24/12, 9h (+42 h)","Mediana: 437 cm","Faixa P10–P90: 343–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 436 cm"],[479.2,122.0,"qui 24/12, 10h (+43 h)","Mediana: 436 cm","Faixa P10–P90: 340–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 435 cm"],[483.1,122.6,"qui 24/12, 11h (+44 h)","Mediana: 435 cm","Faixa P10–P90: 338–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 433 cm"],[486.9,123.2,"qui 24/12, 12h (+45 h)","Mediana: 434 cm","Faixa P10–P90: 335–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 432 cm"],[490.7,123.9,"qui 24/12, 13h (+46 h)","Mediana: 433 cm","Faixa P10–P90: 332–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 431 cm"],[494.5,124.5,"qui 24/12, 14h (+47 h)","Mediana: 432 cm","Faixa P10–P90: 330–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 429 cm"],[498.3,125.1,"qui 24/12, 15h (+48 h)","Mediana: 431 cm","Faixa P10–P90: 327–539 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 428 cm"],[502.2,125.6,"qui 24/12, 16h (+49 h)","Mediana: 430 cm","Faixa P10–P90: 324–540 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 427 cm"],[506.0,126.2,"qui 24/12, 17h (+50 h)","Mediana: 429 cm","Faixa P10–P90: 322–541 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 426 cm"],[509.8,126.8,"qui 24/12, 18h (+51 h)","Mediana: 428 cm","Faixa P10–P90: 319–542 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 424 cm"],[513.6,127.4,"qui 24/12, 19h (+52 h)","Mediana: 426 cm","Faixa P10–P90: 317–543 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 423 cm"],[517.4,128.0,"qui 24/12, 20h (+53 h)","Mediana: 425 cm","Faixa P10–P90: 314–544 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 422 cm"],[521.2,128.6,"qui 24/12, 21h (+54 h)","Mediana: 424 cm","Faixa P10–P90: 312–545 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 421 cm"],[525.1,129.2,"qui 24/12, 22h (+55 h)","Mediana: 423 cm","Faixa P10–P90: 309–546 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 419 cm"],[528.9,129.8,"qui 24/12, 23h (+56 h)","Mediana: 422 cm","Faixa P10–P90: 306–547 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 418 cm"],[532.7,130.5,"sex 25/12, 0h (+57 h)","Mediana: 421 cm","Faixa P10–P90: 304–548 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 417 cm"],[536.5,131.1,"sex 25/12, 1h (+58 h)","Mediana: 420 cm","Faixa P10–P90: 301–550 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 416 cm"],[540.3,131.7,"sex 25/12, 2h (+59 h)","Mediana: 419 cm","Faixa P10–P90: 299–550 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 414 cm"],[544.2,132.3,"sex 25/12, 3h (+60 h)","Mediana: 418 cm","Faixa P10–P90: 296–552 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 413 cm"],[548.0,133.3,"sex 25/12, 4h (+61 h)","Mediana: 416 cm","Faixa P10–P90: 294–552 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 411 cm"],[551.8,134.2,"sex 25/12, 5h (+62 h)","Mediana: 414 cm","Faixa P10–P90: 292–553 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 409 cm"],[555.6,135.2,"sex 25/12, 6h (+63 h)","Mediana: 412 cm","Faixa P10–P90: 289–553 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 408 cm"],[559.4,136.2,"sex 25/12, 7h (+64 h)","Mediana: 410 cm","Faixa P10–P90: 287–554 cm","Chance de passar de 800 cm: abaixo de 1%","Sem chuva: 406 cm"],[563.3,137.2,"sex 25/12, 8h (+65 h)","Mediana: 409 cm","Faixa P10–P90: 285–554 cm","Chance de passar de 800 cm: 0%","Sem chuva: 404 cm"],[567.1,138.2,"sex 25/12, 9h (+66 h)","Mediana: 407 cm","Faixa P10–P90: 282–555 cm","Chance de passar de 800 cm: 1%","Sem chuva: 402 cm"],[570.9,139.1,"sex 25/12, 10h (+67 h)","Mediana: 405 cm","Faixa P10–P90: 280–556 cm","Chance de passar de 800 cm: 1%","Sem chuva: 400 cm"],[574.7,140.1,"sex 25/12, 11h (+68 h)","Mediana: 403 cm","Faixa P10–P90: 278–556 cm","Chance de passar de 800 cm: 1%","Sem chuva: 398 cm"],[578.5,141.1,"sex 25/12, 12h (+69 h)","Mediana: 402 cm","Faixa P10–P90: 275–557 cm","Chance de passar de 800 cm: 1%","Sem chuva: 396 cm"],[582.4,142.1,"sex 25/12, 13h (+70 h)","Mediana: 400 cm","Faixa P10–P90: 273–557 cm","Chance de passar de 800 cm: 1%","Sem chuva: 394 cm"],[586.2,143.1,"sex 25/12, 14h (+71 h)","Mediana: 398 cm","Faixa P10–P90: 271–558 cm","Chance de passar de 800 cm: 1%","Sem chuva: 392 cm"],[590.0,144.1,"sex 25/12, 15h (+72 h)","Mediana: 396 cm","Faixa P10–P90: 268–559 cm","Chance de passar de 800 cm: 1%","Sem chuva: 390 cm"]]}</script>
-<p class="legend">Cinza: a régua até agora. Azul: o previsto. Toque para ver o valor. Tracejado: se não chover.</p>
-<p class="chance">Nas próximas 24 h, a chance de passar de 800 cm fica abaixo de 1%.</p>
-<table class="simples"><thead><tr><th>Quando</th><th>Cota</th><th>Passar de 800</th></tr></thead><tbody><tr><td>Em 6 h</td><td>389 cm</td><td>abaixo de 1%</td></tr>
-<tr><td>Em 12 h</td><td>415 cm</td><td>abaixo de 1%</td></tr>
-<tr><td>Em 24 h</td><td>423 cm</td><td>abaixo de 1%</td></tr>
-<tr><td>Em 48 h</td><td>431 cm</td><td>abaixo de 1%</td></tr>
-<tr><td>Em 72 h</td><td>396 cm</td><td>1%</td></tr></tbody></table>
-<details class="mais">
-<summary>Mais detalhes</summary>
-<p class="meta">Previsão emitida às 22/12 15:00 (horário de Brasília).</p>
-<p class="meta">Mesma régua: ClimaRS 392 cm às 22/12 14:30; ANA 394 cm às 22/12 14:00. Diferença -2 cm.</p>
+<svg class="regua" viewBox="0 0 150 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Régua com a cota atual e a cota de parada"><rect x="52" y="6" width="40" height="294" fill="#fff"/><rect x="52" y="294.1" width="13" height="5.9" fill="#17202a"/><rect x="52" y="282.4" width="13" height="5.9" fill="#17202a"/><rect x="52" y="270.6" width="13" height="5.9" fill="#17202a"/><rect x="52" y="258.8" width="13" height="5.9" fill="#17202a"/><rect x="52" y="247.1" width="13" height="5.9" fill="#17202a"/><rect x="52" y="235.3" width="13" height="5.9" fill="#17202a"/><rect x="52" y="223.6" width="13" height="5.9" fill="#17202a"/><rect x="52" y="211.8" width="13" height="5.9" fill="#17202a"/><rect x="52" y="200.0" width="13" height="5.9" fill="#17202a"/><rect x="52" y="188.3" width="13" height="5.9" fill="#17202a"/><rect x="52" y="176.5" width="13" height="5.9" fill="#17202a"/><rect x="52" y="164.8" width="13" height="5.9" fill="#17202a"/><rect x="52" y="153.0" width="13" height="5.9" fill="#17202a"/><rect x="52" y="141.2" width="13" height="5.9" fill="#17202a"/><rect x="52" y="129.5" width="13" height="5.9" fill="#17202a"/><rect x="52" y="117.7" width="13" height="5.9" fill="#17202a"/><rect x="52" y="106.0" width="13" height="5.9" fill="#17202a"/><rect x="52" y="94.2" width="13" height="5.9" fill="#17202a"/><rect x="52" y="82.4" width="13" height="5.9" fill="#17202a"/><rect x="52" y="70.7" width="13" height="5.9" fill="#17202a"/><rect x="52" y="58.9" width="13" height="5.9" fill="#17202a"/><rect x="52" y="47.2" width="13" height="5.9" fill="#17202a"/><rect x="52" y="35.4" width="13" height="5.9" fill="#17202a"/><rect x="52" y="23.6" width="13" height="5.9" fill="#17202a"/><rect x="52" y="11.9" width="13" height="5.9" fill="#17202a"/><text x="88" y="275.1" font-size="13" font-weight="700" fill="#17202a" text-anchor="end">1</text><text x="88" y="245.7" font-size="13" font-weight="700" fill="#17202a" text-anchor="end">2</text><text x="88" y="216.3" font-size="13" font-weight="700" fill="#17202a" text-anchor="end">3</text><text x="88" y="186.9" font-size="13" font-weight="700" fill="#17202a" text-anchor="end">4</text><text x="88" y="157.5" font-size="13" font-weight="700" fill="#17202a" text-anchor="end">5</text><text x="88" y="128.1" font-size="13" font-weight="700" fill="#17202a" text-anchor="end">6</text><text x="88" y="98.7" font-size="13" font-weight="700" fill="#17202a" text-anchor="end">7</text><text x="88" y="39.9" font-size="13" font-weight="700" fill="#17202a" text-anchor="end">9</text><path d="M-3000 184.8q17 -5 34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0t34 0V304H-3000Z" fill="#0b2c47" fill-opacity="0.5"/><path d="M46 64.8H98" stroke="#d6281e" stroke-width="4"/><text x="104" y="69.8" font-size="15" font-weight="700" fill="#fff">800</text><text x="104" y="204.8" font-size="15" font-weight="700" fill="#fff">392</text></svg>
+</div></section>
 
-<p class="meta">A faixa azul clara é o intervalo em que a cota cai na maior parte das vezes. A linha vermelha em 800 cm é a paralisação da balsa. A tracejada, quando aparece, é o previsto se não chover, a partir de 36 h.</p>
-<table><thead><tr><th>Hora</th><th>Mediana</th><th>P10–P90</th><th>P(≥ 800)</th></tr></thead><tbody><tr><td>+6 h</td><td>389</td><td>378–397</td><td>abaixo de 1%</td></tr>
-<tr><td>+12 h</td><td>415</td><td>400–432</td><td>abaixo de 1%</td></tr>
-<tr><td>+24 h</td><td>423</td><td>386–475</td><td>abaixo de 1%</td></tr>
-<tr><td>+48 h</td><td>431</td><td>327–539</td><td>abaixo de 1%</td></tr>
-<tr><td>+48 h sem chuva</td><td>428</td><td>325–532</td><td>abaixo de 1%</td></tr>
-<tr><td>+72 h</td><td>396</td><td>268–559</td><td>1%</td></tr>
-<tr><td>+72 h sem chuva</td><td>390</td><td>265–549</td><td>1%</td></tr></tbody></table>
-<p class="skill">No teste de dez/2025 a dez/2026, o erro típico em 24 h na faixa de decisão foi 43 cm, contra 153 cm se a cota ficasse igual. De 36 a 72 h a faixa cobre menos que o alvo.</p>
-<p class="meta"><a href="verificacao.html">Comparar com a cota que a régua mostrou depois</a></p>
-<h2>Alertas da Defesa Civil</h2>
-<p class="meta">Nenhum alerta oficial ativo da Defesa Civil para Porto Mauá.</p>
-<h2>Limitações</h2>
-<ul><li>Pico de cheia tende a sair alto.</li><li>Subida repentina por chuva forte pode chegar sem aviso.</li></ul>
-<h2>Fontes</h2>
+<div class="nota-oficial"><div class="miolo">Experimental, não oficial. Ferramenta complementar; a referência oficial é o SGB e a Defesa Civil. Previsão emitida em 22/12 15:00, horário de Brasília.</div></div>
+
+<section class="parte" id="previsao"><div class="miolo">
+<h2>Os próximos três dias</h2>
+<div class="dupla">
+<div>
+<ul class="legenda"><li><i></i>medido na régua</li><li><i class="l-prev"></i>previsto</li><li><i class="l-faixa"></i>faixa provável</li><li><i class="l-seco"></i>se não chover</li></ul>
+<div class="grafico" id="g-previsao" tabindex="0" role="group" aria-label="Cota medida nos últimos dias e prevista para os próximos três. Use as setas para ler hora a hora."><div class="tela"></div><div class="dica" role="status" hidden></div></div>
+<noscript><p>O gráfico precisa de JavaScript. Os valores estão na tabela.</p></noscript>
+</div>
+<div><table><thead><tr><th>Quando</th><th>Cota prevista</th><th>Faixa provável</th><th>Chance de estar acima de 800</th></tr></thead><tbody><tr><td>ter 22/12, 21h<small>em 6 h</small></td><td class="forte">389 cm</td><td>378 a 397</td><td>menos de 1%</td></tr>
+<tr><td>qua 23/12, 3h<small>em 12 h</small></td><td class="forte">415 cm</td><td>400 a 431</td><td>menos de 1%</td></tr>
+<tr><td>qua 23/12, 15h<small>em 24 h</small></td><td class="forte">422 cm</td><td>385 a 474</td><td>menos de 1%</td></tr>
+<tr><td>qui 24/12, 15h<small>em 48 h</small></td><td class="forte">430 cm</td><td>326 a 538</td><td>menos de 1%</td></tr>
+<tr><td>sex 25/12, 15h<small>em 72 h</small></td><td class="forte">395 cm</td><td>267 a 558</td><td>1%</td></tr></tbody></table></div>
+</div>
+</div></section>
+
+<section class="parte" id="acertos"><div class="miolo">
+<h2>O que foi previsto e o que o rio fez</h2>
+<p>Cada previsão publicada fica gravada e é comparada com a cota que a régua marcou depois. Nenhuma é refeita. “Sem modelo” é o erro de quem só repetisse a cota do dia. Escolha a antecedência (previsões desde 09/12):</p>
+<fieldset class="escolha"><legend>Antecedência da previsão</legend><label><input type="radio" name="antes" value="24" checked><b>24 h antes</b><span>erro médio 76&nbsp;cm</span><span>sem modelo, 120&nbsp;cm</span></label><label><input type="radio" name="antes" value="48"><b>48 h antes</b><span>erro médio 176&nbsp;cm</span><span>sem modelo, 203&nbsp;cm</span></label><label><input type="radio" name="antes" value="72"><b>72 h antes</b><span>erro médio 201&nbsp;cm</span><span>sem modelo, 257&nbsp;cm</span></label></fieldset>
+<ul class="legenda"><li><i></i>medido na régua</li><li><i class="l-prev"></i>previsto</li><li><i class="l-faixa"></i>faixa provável</li></ul>
+<div class="grafico" id="g-placar" tabindex="0" role="group" aria-label="Cota prevista e cota medida, na mesma hora. Use as setas para ler hora a hora."><div class="tela"></div><div class="dica" role="status" hidden></div></div>
+<p id="placar-frase">Quando o rio passou de 800 cm, seg 14/12, 22h, a previsão de 24 h antes dizia 443 cm. O pico foi de 1008 cm, e o maior valor previsto, 1184 cm. A cota ficou dentro da faixa provável em 53% das horas; o esperado é 80%.</p>
+<p><a href="verificacao.html">Ver os números da verificação</a></p>
+</div></section>
+
+<section class="parte" id="historico"><div class="miolo">
+<h2>O rio desde 2018</h2>
+<p>Pelo menos 25 vezes acima de 800 cm desde 2018, 9 delas em 2026.</p>
+<div class="controles">
+<div class="periodos" role="group" aria-label="Período">
+<button type="button" data-dias="30" aria-pressed="true">30 dias</button><button type="button" data-dias="365" aria-pressed="false">12 meses</button><button type="button" aria-pressed="false">Tudo</button>
+</div>
+<div class="andar"><button type="button" id="hist-antes" aria-label="Período anterior">‹</button><span id="hist-janela" aria-live="polite"></span><button type="button" id="hist-depois" aria-label="Período seguinte">›</button></div>
+</div>
+<div class="grafico" id="g-historico" tabindex="0" role="group" aria-label="Cota medida em Porto Mauá no período escolhido. Use as setas para percorrer."><div class="tela"></div><div class="dica" role="status" hidden></div></div>
+<p id="hist-erro" hidden>O histórico completo não carregou. Atualize a página para tentar de novo.</p>
+<h3 style="margin-top:34px">Vezes em que o rio passou de 800 cm</h3>
+<p>Toque na data para ver a cheia no gráfico. De 2019 a 2021 faltam 55% das leituras de hora em hora, então pode ter havido mais.</p>
+<table class="cheias" style="margin-top:10px"><thead><tr><th>Dia do pico</th><th>Pico</th><th class="barra"></th><th>Tempo acima de 800</th></tr></thead>
+<tbody><tr><td><button type="button" data-pico="1797354000000">15 dez 2026</button></td><td class="forte">1008 cm</td><td class="barra"><i style="width:23%"></i></td><td>37 h</td></tr>
+<tr><td><button type="button" data-pico="1795687200000">26 nov 2026</button></td><td class="forte">1031 cm</td><td class="barra"><i style="width:26%"></i></td><td>44 h</td></tr>
+<tr><td><button type="button" data-pico="1793984400000">6 nov 2026</button></td><td class="forte">1007 cm</td><td class="barra"><i style="width:23%"></i></td><td>111 h</td></tr>
+<tr><td><button type="button" data-pico="1792969200000">25 out 2026</button></td><td class="forte">1022 cm</td><td class="barra"><i style="width:25%"></i></td><td>50 h</td></tr>
+<tr><td><button type="button" data-pico="1790942400000">2 out 2026</button></td><td class="forte">944 cm</td><td class="barra"><i style="width:16%"></i></td><td>50 h</td></tr>
+<tr><td><button type="button" data-pico="1789293600000">13 set 2026</button></td><td class="forte">1058 cm</td><td class="barra"><i style="width:29%"></i></td><td>50 h</td></tr>
+<tr><td><button type="button" data-pico="1788354000000">2 set 2026</button></td><td class="forte">880 cm</td><td class="barra"><i style="width:9%"></i></td><td>23 h</td></tr>
+<tr><td><button type="button" data-pico="1784872800000">24 jul 2026</button></td><td class="forte">1270 cm</td><td class="barra"><i style="width:53%"></i></td><td>65 h</td></tr></tbody><tbody id="cheias-antigas" hidden><tr><td><button type="button" data-pico="1783116000000">3 jul 2026</button></td><td class="forte">930 cm</td><td class="barra"><i style="width:15%"></i></td><td>50 h</td></tr>
+<tr><td><button type="button" data-pico="1751331600000">30 jun 2025</button></td><td class="forte">1203 cm</td><td class="barra"><i style="width:45%"></i></td><td>61 h</td></tr>
+<tr><td><button type="button" data-pico="1750791600000">24 jun 2025</button></td><td class="forte">801 cm</td><td class="barra"><i style="width:1%"></i></td><td>3 h</td></tr>
+<tr><td><button type="button" data-pico="1733734800000">9 dez 2024</button></td><td class="forte">803 cm</td><td class="barra"><i style="width:1%"></i></td><td>4 h</td></tr>
+<tr><td><button type="button" data-pico="1728738000000">12 out 2024</button></td><td class="forte">809 cm</td><td class="barra"><i style="width:1%"></i></td><td>7 h</td></tr>
+<tr><td><button type="button" data-pico="1720548000000">9 jul 2024</button></td><td class="forte">894 cm</td><td class="barra"><i style="width:11%"></i></td><td>36 h</td></tr>
+<tr><td><button type="button" data-pico="1714849200000">4 mai 2024</button></td><td class="forte">1501 cm</td><td class="barra"><i style="width:78%"></i></td><td>108 h</td></tr>
+<tr><td><button type="button" data-pico="1700370000000">19 nov 2023</button></td><td class="forte">1695 cm</td><td class="barra"><i style="width:100%"></i></td><td>171 h</td></tr>
+<tr><td><button type="button" data-pico="1699146000000">4 nov 2023</button></td><td class="forte">1438 cm</td><td class="barra"><i style="width:71%"></i></td><td>188 h</td></tr>
+<tr><td><button type="button" data-pico="1698004800000">22 out 2023</button></td><td class="forte">822 cm</td><td class="barra"><i style="width:2%"></i></td><td>6 h</td></tr>
+<tr><td><button type="button" data-pico="1694329200000">10 set 2023</button></td><td class="forte">803 cm</td><td class="barra"><i style="width:1%"></i></td><td>9 h</td></tr>
+<tr><td><button type="button" data-pico="1689310800000">14 jul 2023</button></td><td class="forte">1116 cm</td><td class="barra"><i style="width:35%"></i></td><td>72 h</td></tr>
+<tr><td><button type="button" data-pico="1687665600000">25 jun 2023</button></td><td class="forte">803 cm</td><td class="barra"><i style="width:1%"></i></td><td>4 h</td></tr>
+<tr><td><button type="button" data-pico="1665655200000">13 out 2022</button></td><td class="forte">1189 cm</td><td class="barra"><i style="width:43%"></i></td><td>59 h</td></tr>
+<tr><td><button type="button" data-pico="1656111600000">24 jun 2022</button></td><td class="forte">1084 cm</td><td class="barra"><i style="width:32%"></i></td><td>79 h</td></tr>
+<tr><td><button type="button" data-pico="1653994800000">31 mai 2022</button></td><td class="forte">1226 cm</td><td class="barra"><i style="width:48%"></i></td><td>69 h</td></tr>
+<tr><td><button type="button" data-pico="1591981200000">12 jun 2020</button></td><td class="forte">814 cm</td><td class="barra"><i style="width:2%"></i></td><td>18 h</td></tr></tbody></table>
+<button type="button" class="botao" id="cheias-mais">Mostrar todas as 25</button>
+</div></section>
+
+<section class="parte" id="sobre"><div class="miolo">
+<h2>Como a previsão é feita</h2>
+<div class="sobre">
+<div>
+<p>A cada hora, o sistema lê as réguas de Porto Mauá, Alto Uruguai, Itapiranga, Iraí e Barra do Chapecó, a água que as usinas soltam e a chuva prevista. Com isso, calcula a cota das próximas 72 horas.</p>
+<p>No teste com um ano que o modelo não conhecia, de dez/2025 a dez/2026, com o rio entre 600 e 1000 cm, o erro médio em 24 h foi 43 cm. Repetir a cota do dia erraria 153 cm. Em 72 h, foram 137 contra 247 cm.</p>
+
+<p>Mesma régua: ClimaRS 392 cm às 22/12 14:30; ANA 394 cm às 22/12 14:00.</p>
+</div>
+<div>
+<h3>Onde ela falha</h3>
+<ul><li>Pico de cheia tende a sair alto.</li><li>Subida repentina por chuva forte pode chegar sem aviso.</li><li>Com mais de 24 h de antecedência, cheias fortes podem ser subestimadas.</li></ul>
+</div>
+<div>
+<h3>Alertas oficiais</h3>
+<p>Nenhum alerta oficial ativo da Defesa Civil para Porto Mauá.</p>
+<p>Para receber alertas da Defesa Civil por SMS, envie o CEP para 40199. Emergência: 199.</p>
+</div>
+<div>
+<h3>Fontes</h3>
 <ul>
+<li>ANA, telemetria das réguas</li>
 <li><a href="https://clima.rs.gov.br">ClimaRS</a>, portal oficial do RS</li>
-<li><a href="https://sace.sgb.gov.br/uruguai/">SGB SACE Uruguai</a></li>
-<li>Alertas por SMS da Defesa Civil: envie o CEP para 40199</li>
-<li><a href="verificacao.html">Verificação das previsões já emitidas</a></li>
+<li><a href="https://sace.sgb.gov.br/uruguai/">SGB, sistema de alerta do rio Uruguai</a></li>
+<li>ONS, vazão das usinas</li>
+<li>ECMWF, chuva prevista, via Open-Meteo</li>
 </ul>
-</details>
+</div>
+</div>
+</div></section>
+
 </main>
+<footer class="rodape"><div class="miolo">
+<p class="autor">Criado por Fausto Thomas Zamboni</p>
+<p>Projeto independente e gratuito, feito para quem depende da balsa. © 2026 Fausto Thomas Zamboni.</p>
+<p><a href="https://github.com/faustotzamboni/porto-maua-hydro">Código, dados e registro de todas as previsões no GitHub</a></p>
+</div></footer>
+
+<script type="application/json" id="dados">{"emitido":1797962400000,"para":800,"atencao":720,"obs":{"t0":1795370400000,"v":[443,451,462,472,483,493,503,512,520,528,534,540,546,552,558,564,572,578,585,592,599,606,612,619,625,631,637,643,650,656,663,670,676,682,689,693,698,702,705,708,710,712,713,714,715,715,715,713,711,707,704,700,698,695,693,694,695,698,703,709,717,726,735,747,758,770,783,796,810,825,839,854,869,884,899,913,927,940,952,965,977,988,997,1007,1015,1021,1026,1030,1031,1031,1030,1027,1022,1016,1007,998,988,975,964,951,938,926,911,899,885,873,861,848,836,826,815,805,797,787,779,771,764,757,752,746,740,735,729,724,718,712,707,701,null,692,688,685,682,679,678,676,675,674,673,673,672,673,673,674,675,677,678,680,682,683,685,687,688,689,689,689,689,688,687,686,685,682,680,677,674,670,665,660,654,648,642,635,629,622,614,608,null,594,587,580,574,568,562,555,549,544,538,532,528,523,518,514,511,507,504,501,499,496,493,490,487,483,480,475,471,467,463,459,455,452,448,445,443,441,440,438,437,436,436,436,439,440,440,440,440,441,440,439,438,436,434,432,429,426,423,420,416,414,412,411,410,411,412,413,415,417,419,null,421,422,422,422,422,421,420,418,415,412,409,406,402,399,397,395,394,394,395,396,399,402,405,407,409,411,413,414,414,414,413,412,410,407,404,402,398,395,391,387,384,381,378,377,376,377,379,381,384,388,391,395,398,401,403,405,406,406,406,405,403,402,401,399,399,398,398,399,401,403,405,407,409,410,411,411,410,409,407,405,403,400,398,395,393,391,389,388,386,386,386,387,387,388,389,391,391,393,393,394,395,395,396,396,396,396,397,397,396,396,395,395,394,393,392,391,389,388,387,386,384,383,381,379,377,375,372,369,367,364,360,357,353,349,345,341,337,333,330,327,324,323,323,null,327,335,338,342,346,351,355,358,360,362,362,362,361,359,357,354,351,348,346,343,341,340,339,339,340,341,343,345,347,349,351,352,353,353,353,352,351,350,348,345,343,340,338,336,334,334,334,335,337,339,342,344,346,348,349,349,349,349,348,347,345,342,340,337,334,331,328,325,323,322,322,323,325,328,332,336,340,344,347,350,351,352,351,350,349,347,345,342,339,337,334,332,329,327,326,325,324,324,324,324,324,324,325,325,325,326,326,330,337,342,349,357,364,370,375,379,383,386,390,394,399,405,412,429,451,471,491,519,547,572,596,616,632,646,657,668,682,696,712,730,749,771,792,815,836,856,874,892,908,923,935,947,959,970,979,987,994,1000,1005,1008,1008,1008,1004,1000,994,989,981,973,963,null,941,929,917,903,889,875,860,845,830,815,800,786,773,759,747,735,724,714,704,695,686,678,670,662,654,647,639,632,623,616,608,600,592,585,578,572,566,560,556,552,548,545,542,539,536,534,532,529,526,523,520,516,513,509,505,501,497,492,488,484,480,476,472,468,466,464,461,460,460,462,462,463,464,463,464,464,464,464,463,462,461,459,458,455,454,451,449,447,445,443,442,441,441,442,444,446,449,453,456,460,463,465,468,471,475,480,487,494,503,512,521,530,538,546,551,556,559,560,561,560,558,555,551,547,541,535,528,521,513,506,498,491,484,476,470,463,457,452,447,442,439,435,432,430,428,427,425,424,422,421,418,416,414,411,407,403,399,394]},"agora":[1797960600000,392.0],"prev":[[0,399,399,399,0.0,null],[1,386,390,391,0.0,null],[2,383,388,391,0.0,null],[3,380,387,391,0.0,null],[4,379,387,393,0.0,null],[5,378,388,395,0.0,null],[6,378,389,397,0.0,null],[7,381,393,403,0.0,null],[8,385,398,408,0.0,null],[9,388,402,414,0.0,null],[10,392,406,420,0.0,null],[11,396,411,426,0.0,null],[12,400,415,431,0.0,null],[13,400,418,436,0.0,null],[14,401,420,441,0.0,null],[15,402,423,446,0.0,null],[16,403,426,451,0.0,null],[17,404,428,456,0.0,null],[18,405,431,461,0.0,null],[19,402,430,463,0.0,null],[20,398,428,465,0.0,null],[21,395,427,467,0.0,null],[22,392,425,470,0.0,null],[23,388,424,472,0.0,null],[24,385,422,474,0.0,null],[25,383,424,479,0.0,null],[26,381,426,485,0.0,null],[27,379,428,490,0.0,null],[28,376,429,495,0.0,null],[29,374,431,500,0.0,null],[30,372,433,506,0.0,null],[31,370,434,511,0.0,null],[32,368,436,516,0.0,null],[33,366,438,522,0.0,null],[34,363,440,527,0.0,null],[35,361,441,532,0.0,null],[36,359,443,538,0.0,null],[37,356,442,538,0.0,442],[38,353,441,538,0.0,440],[39,351,440,538,0.0,439],[40,348,438,538,0.0,438],[41,345,437,538,0.001,436],[42,342,436,538,0.001,435],[43,340,435,538,0.001,434],[44,337,434,538,0.002,432],[45,334,433,538,0.002,431],[46,332,432,538,0.002,429],[47,329,431,538,0.003,428],[48,326,430,538,0.004,427],[49,323,428,539,0.003,426],[50,321,427,540,0.003,424],[51,318,426,541,0.003,423],[52,316,425,542,0.003,422],[53,313,424,543,0.003,421],[54,311,423,544,0.003,419],[55,308,422,545,0.003,418],[56,306,421,546,0.003,417],[57,303,420,547,0.003,416],[58,300,419,548,0.002,414],[59,298,418,550,0.002,413],[60,295,416,551,0.002,412],[61,293,415,551,0.003,410],[62,291,413,552,0.003,408],[63,288,411,552,0.004,406],[64,286,409,553,0.004,404],[65,284,407,554,0.005,402],[66,281,406,554,0.006,400],[67,279,404,555,0.006,398],[68,277,402,556,0.007,396],[69,274,400,556,0.008,394],[70,272,398,557,0.009,393],[71,270,397,557,0.01,391],[72,267,395,558,0.01,389]],"hist_ini":1795370400000,"placar_ini":1796832000000,"placar_fim":1797958800000,"placar":{"24":{"frase":"Quando o rio passou de 800 cm, seg 14/12, 22h, a previsão de 24 h antes dizia 443 cm. O pico foi de 1008 cm, e o maior valor previsto, 1184 cm. A cota ficou dentro da faixa provável em 53% das horas; o esperado é 80%.","pts":[[499120,357,331,374],[499122,356,331,372],[499128,328,307,345],[499139,342,321,374],[499142,348,327,370],[499147,340,317,360],[499148,338,319,359],[499149,336,318,354],[499150,334,314,358],[499151,329,308,353],[499152,325,304,351],[499154,324,301,355],[499156,326,297,351],[499157,326,296,353],[499159,319,290,345],[499160,319,291,344],[499161,323,296,344],[499162,338,314,363],[499163,348,323,372],[499164,354,324,374],[499165,348,324,368],[499166,346,320,367],[499167,342,315,362],[499168,344,318,366],[499169,347,322,370],[499170,354,323,375],[499171,331,310,352],[499172,332,313,350],[499173,329,311,348],[499174,332,311,355],[499175,326,305,350],[499176,323,300,347],[499177,326,304,352],[499178,323,300,346],[499179,330,305,353],[499180,335,310,357],[499181,334,310,356],[499183,321,298,344],[499184,326,307,350],[499185,332,313,355],[499186,340,311,373],[499187,342,318,358],[499188,351,326,366],[499189,354,328,368],[499190,357,330,371],[499191,357,330,372],[499192,350,325,365],[499193,358,330,378],[499194,357,331,376],[499196,347,322,369],[499197,341,316,364],[499198,337,313,361],[499199,332,308,354],[499200,332,308,356],[499201,332,306,358],[499203,325,299,352],[499205,328,301,353],[499208,330,309,356],[499209,330,309,356],[499210,332,312,358],[499211,335,315,359],[499212,330,311,351],[499213,325,301,344],[499214,325,304,344],[499215,321,302,333],[499216,319,300,331],[499217,320,301,334],[499218,322,301,339],[499219,319,299,336],[499220,323,304,342],[499221,323,304,348],[499222,323,301,348],[499223,322,300,347],[499224,314,292,338],[499225,310,289,334],[499226,312,291,333],[499227,317,280,344],[499228,309,286,328],[499229,316,292,334],[499231,307,284,324],[499232,309,286,325],[499233,316,293,331],[499234,325,300,340],[499235,331,306,345],[499236,335,309,350],[499237,339,311,360],[499239,355,323,386],[499240,365,335,411],[499241,376,341,433],[499242,430,382,497],[499243,419,377,492],[499244,438,392,518],[499245,450,403,530],[499246,394,368,431],[499247,446,397,527],[499248,446,397,521],[499249,443,395,512],[499250,443,394,508],[499251,431,386,483],[499252,421,383,465],[499253,428,394,472],[499255,474,430,547],[499256,513,451,644],[499257,581,494,758],[499258,626,520,811],[499259,680,567,878],[499260,742,619,961],[499261,642,592,708],[499262,883,737,1126],[499264,981,819,1242],[499265,1044,869,1306],[499267,1110,934,1356],[499268,1153,979,1383],[499269,1142,984,1339],[499270,1126,982,1285],[499271,1114,979,1251],[499272,1129,996,1251],[499273,1144,1012,1259],[499274,1154,1021,1268],[499276,1160,1040,1270],[499279,1184,1066,1294],[499280,1179,1067,1280],[499281,1164,1057,1264],[499282,1067,1012,1114],[499283,1102,1008,1199],[499284,1072,983,1172],[499285,1050,966,1148],[499286,1020,942,1119],[499287,899,854,1006],[499288,932,864,1038],[499289,893,828,1002],[499290,859,798,971],[499291,820,763,932],[499292,800,748,905],[499294,772,744,864],[499295,757,732,850],[499296,735,704,825],[499298,711,690,794],[499299,698,670,784],[499300,680,658,761],[499301,694,668,778],[499304,642,622,710],[499305,655,644,710],[499306,636,610,712],[499307,636,619,718],[499308,676,662,759],[499309,630,604,699],[499310,625,599,690],[499311,619,609,671],[499312,607,582,674],[499314,612,601,655],[499315,607,581,663],[499317,605,577,655],[499318,596,568,647],[499319,589,560,642],[499320,575,545,631],[499321,566,538,620],[499323,554,525,604],[499324,549,536,589],[499325,550,536,589],[499327,548,518,591],[499328,547,517,589],[499329,547,518,587],[499331,542,514,581],[499332,535,507,572],[499333,529,501,567],[499337,515,492,547],[499338,511,490,542],[499340,499,479,530],[499341,488,468,520],[499342,482,461,516],[499343,478,457,513],[499344,480,458,515],[499345,479,458,512],[499346,476,455,509],[499347,476,455,507],[499348,474,453,505],[499349,468,448,499],[499351,458,438,484],[499352,454,435,480],[499353,450,430,474],[499355,449,429,474],[499356,446,426,472],[499358,432,413,463],[499360,438,418,463],[499361,434,415,458],[499362,429,409,454],[499363,419,399,446],[499364,415,396,442],[499366,408,387,439],[499368,406,380,449],[499370,422,389,485],[499373,468,424,586],[499376,510,444,664],[499377,530,456,696],[499378,414,394,440],[499380,426,404,452],[499385,507,475,545],[499387,499,469,534],[499388,543,488,602],[499389,544,490,597],[499390,498,467,523],[499391,536,482,584],[499392,539,484,588],[499398,574,530,613],[499400,578,525,620],[499401,575,522,619],[499402,569,518,613],[499403,558,509,603],[499404,553,505,600],[499405,537,499,562],[499407,522,489,551],[499408,520,488,552],[499409,515,483,549],[499410,491,462,530],[499412,480,453,523],[499413,476,450,517],[499414,460,437,502],[499415,454,430,496],[499417,440,419,480],[499418,434,415,470],[499419,435,416,470],[499421,441,420,478],[499422,422,410,449],[499423,420,399,448],[499424,417,395,444],[499425,415,395,444],[499426,430,413,461],[499427,408,389,435],[499428,406,386,430],[499432,387,372,415]]},"48":{"frase":"Quando o rio passou de 800 cm, seg 14/12, 22h, a previsão de 48 h antes dizia 373 cm. O pico foi de 1008 cm, e o maior valor previsto, 1222 cm. A cota ficou dentro da faixa provável em 57% das horas; o esperado é 80%.","pts":[[499144,368,306,472],[499146,370,315,469],[499152,344,290,438],[499163,413,340,533],[499166,422,345,553],[499171,418,334,556],[499172,413,325,545],[499173,404,320,531],[499174,407,323,549],[499175,401,317,541],[499176,396,314,536],[499178,393,310,530],[499180,320,268,382],[499181,324,268,389],[499183,318,265,378],[499184,316,266,374],[499185,316,269,368],[499186,331,285,386],[499187,340,292,394],[499188,342,291,395],[499189,409,335,540],[499190,409,333,543],[499191,399,326,539],[499192,404,328,546],[499193,415,335,553],[499194,347,290,404],[499195,391,320,528],[499196,387,320,515],[499197,388,309,524],[499198,407,323,550],[499199,402,317,545],[499200,398,314,541],[499201,405,319,552],[499202,402,322,550],[499203,409,319,618],[499204,411,321,623],[499205,412,321,628],[499207,413,319,631],[499208,419,320,624],[499209,426,325,632],[499210,437,330,695],[499211,422,326,632],[499212,423,328,632],[499213,419,326,626],[499214,418,325,623],[499215,415,330,560],[499216,407,333,547],[499217,427,333,634],[499218,427,334,627],[499220,416,313,552],[499221,408,304,548],[499222,407,303,544],[499223,401,299,534],[499224,400,312,549],[499225,402,297,536],[499227,403,320,550],[499229,392,312,531],[499232,386,316,508],[499233,386,317,505],[499234,387,319,503],[499235,386,319,498],[499236,376,311,483],[499237,351,296,442],[499238,354,295,447],[499239,340,283,422],[499240,339,282,424],[499241,344,285,434],[499242,352,290,455],[499243,356,293,454],[499244,363,295,463],[499245,371,302,481],[499246,377,304,498],[499247,378,305,502],[499248,374,300,498],[499249,373,297,499],[499250,369,294,496],[499251,367,293,496],[499252,368,296,496],[499253,368,296,496],[499255,357,287,478],[499256,357,288,474],[499257,360,293,474],[499258,368,298,482],[499259,373,302,487],[499260,377,303,492],[499261,392,313,519],[499263,416,327,554],[499264,437,333,632],[499265,456,340,668],[499266,511,374,721],[499267,507,378,729],[499268,528,390,761],[499269,539,398,775],[499270,434,362,628],[499271,536,402,797],[499272,539,406,795],[499273,537,404,788],[499274,532,401,779],[499276,495,389,712],[499277,510,392,732],[499279,566,420,823],[499280,629,428,850],[499281,730,473,1008],[499282,785,507,1078],[499283,846,556,1147],[499284,916,604,1237],[499285,670,552,802],[499286,1050,673,1330],[499288,1140,749,1506],[499289,1185,783,1569],[499291,1211,818,1606],[499292,1222,849,1615],[499293,1169,844,1537],[499294,1117,824,1436],[499295,1067,802,1359],[499296,1049,800,1332],[499297,1044,802,1317],[499298,1045,803,1315],[499299,1066,814,1345],[499300,1034,808,1284],[499303,1015,807,1266],[499304,992,795,1244],[499305,973,784,1226],[499306,844,764,986],[499307,917,746,1156],[499308,896,727,1132],[499309,876,713,1118],[499310,856,697,1101],[499311,779,697,938],[499312,801,646,1041],[499313,779,628,1009],[499314,760,613,975],[499315,728,586,932],[499316,707,569,909],[499318,697,573,956],[499319,693,570,953],[499320,679,552,878],[499322,670,557,853],[499323,656,529,866],[499324,641,517,848],[499325,657,536,864],[499328,622,502,803],[499329,633,558,753],[499330,619,495,810],[499331,627,512,872],[499332,664,584,773],[499333,613,495,790],[499334,601,486,774],[499335,603,532,688],[499336,594,479,748],[499338,591,525,660],[499339,580,474,741],[499341,578,473,740],[499342,572,467,726],[499343,570,463,720],[499344,560,454,705],[499345,550,444,692],[499347,534,429,670],[499348,537,472,604],[499349,539,473,604],[499351,528,423,651],[499352,529,423,650],[499353,529,423,648],[499355,529,421,646],[499356,523,415,639],[499357,521,412,642],[499361,513,425,663],[499362,513,425,664],[499364,508,418,659],[499365,506,414,660],[499366,510,412,665],[499367,511,412,669],[499368,513,415,672],[499369,514,414,672],[499370,511,412,668],[499371,507,409,662],[499372,506,408,661],[499373,500,404,655],[499375,486,389,634],[499376,480,384,625],[499377,474,380,618],[499379,478,380,625],[499380,477,378,626],[499382,464,380,581],[499384,458,360,606],[499385,453,356,596],[499386,449,354,590],[499387,444,351,586],[499388,440,349,577],[499390,441,346,589],[499392,462,349,631],[499394,508,371,702],[499397,604,406,894],[499400,672,422,1007],[499401,696,426,1048],[499402,470,391,659],[499404,468,394,647],[499409,532,449,728],[499411,510,422,615],[499412,553,413,727],[499413,539,404,708],[499414,474,402,568],[499415,512,394,681],[499416,514,394,681],[499422,494,404,702],[499424,485,400,672],[499425,485,402,674],[499426,481,398,667],[499427,470,389,656],[499428,468,385,658],[499429,446,370,630],[499431,439,364,620],[499432,440,368,625],[499433,436,362,621]]},"72":{"frase":"Quando o rio passou de 800 cm, seg 14/12, 22h, a previsão de 72 h antes dizia 490 cm. O pico foi de 1008 cm, e o maior valor previsto, 1053 cm. A cota ficou dentro da faixa provável em 60% das horas; o esperado é 80%.","pts":[[499168,416,295,562],[499170,432,307,578],[499176,458,319,625],[499187,509,372,776],[499190,493,361,754],[499195,471,353,741],[499196,467,324,623],[499197,459,320,609],[499198,464,321,625],[499199,461,318,622],[499200,459,316,619],[499202,455,312,611],[499204,316,254,412],[499205,320,255,417],[499207,317,252,410],[499208,316,252,406],[499209,316,254,399],[499210,328,262,408],[499211,333,266,412],[499212,335,269,414],[499213,470,350,718],[499214,474,350,730],[499215,468,344,737],[499216,474,349,751],[499217,486,360,760],[499218,333,272,431],[499219,476,356,758],[499220,479,361,759],[499221,487,327,676],[499222,500,335,694],[499223,495,330,687],[499224,491,327,677],[499225,494,329,680],[499226,488,354,780],[499227,490,354,778],[499228,491,355,778],[499229,492,354,780],[499231,486,348,771],[499232,484,348,764],[499233,482,347,758],[499234,492,340,802],[499235,474,342,742],[499236,474,344,738],[499237,475,345,742],[499238,478,347,748],[499239,480,350,753],[499240,475,354,748],[499241,500,362,787],[499242,504,367,792],[499244,508,339,706],[499245,509,336,711],[499246,506,334,708],[499247,498,328,697],[499248,494,326,690],[499249,490,322,684],[499251,479,347,770],[499253,464,335,740],[499256,464,335,730],[499257,468,338,734],[499258,476,342,745],[499259,481,345,753],[499260,479,342,752],[499261,457,336,705],[499262,472,338,743],[499263,464,336,729],[499264,468,338,738],[499265,476,344,755],[499266,488,350,779],[499267,485,351,775],[499268,488,327,672],[499269,492,330,681],[499270,492,328,685],[499271,487,326,678],[499272,476,318,662],[499273,471,313,656],[499274,464,307,643],[499276,453,329,734],[499277,450,326,724],[499279,431,313,694],[499280,427,311,683],[499281,424,310,676],[499282,429,314,676],[499283,431,317,676],[499284,432,317,676],[499285,443,324,693],[499287,464,340,718],[499288,480,352,738],[499289,494,357,761],[499290,532,388,794],[499291,532,385,799],[499292,548,394,822],[499293,551,397,833],[499294,461,368,702],[499295,541,394,841],[499296,541,395,838],[499297,540,392,837],[499298,535,389,829],[499299,517,380,793],[499300,508,384,772],[499301,525,386,802],[499303,571,413,858],[499304,627,398,772],[499305,710,436,894],[499306,758,467,943],[499307,807,501,992],[499308,865,536,1062],[499309,656,496,710],[499310,965,609,1177],[499312,1026,639,1291],[499313,1052,663,1353],[499315,1053,688,1410],[499316,1053,708,1433],[499317,1006,700,1381],[499318,954,677,1288],[499319,914,655,1219],[499320,899,649,1197],[499321,900,650,1178],[499322,903,651,1173],[499323,924,656,1191],[499324,900,652,1132],[499327,887,643,1143],[499328,870,634,1137],[499329,854,624,1128],[499330,773,660,916],[499331,814,594,1078],[499332,800,581,1059],[499333,787,571,1056],[499334,773,559,1049],[499335,733,609,888],[499336,736,513,996],[499337,720,496,968],[499338,705,483,937],[499339,683,462,899],[499340,666,447,889],[499342,655,439,928],[499343,653,440,931],[499344,640,437,851],[499346,644,464,840],[499347,626,427,864],[499348,618,420,856],[499349,636,438,864],[499352,600,409,829],[499353,623,514,757],[499354,598,409,836],[499355,605,422,903],[499356,657,550,777],[499357,596,420,832],[499358,590,416,826],[499359,607,508,722],[499360,588,417,802],[499362,600,510,704],[499363,580,419,810],[499365,579,419,814],[499366,574,414,799],[499367,572,411,789],[499368,561,402,767],[499369,558,394,759],[499371,545,381,736],[499372,566,457,659],[499373,572,460,667],[499375,561,384,749],[499376,567,387,755],[499377,572,391,760],[499379,572,391,761],[499380,567,386,755],[499381,563,383,750],[499385,542,393,810],[499386,536,390,799],[499388,524,379,774],[499389,518,374,766],[499390,521,374,768],[499391,522,373,768],[499392,520,373,764],[499393,523,372,767],[499394,520,369,762],[499395,515,366,754],[499396,513,363,753],[499397,509,360,747],[499399,497,347,727],[499400,491,343,718],[499401,486,338,713],[499403,488,339,718],[499404,485,338,716],[499406,486,370,634],[499408,463,321,687],[499409,456,318,676],[499410,452,316,669],[499411,447,314,666],[499412,444,314,658],[499414,448,312,666],[499416,468,316,699],[499418,510,334,755],[499421,594,397,987],[499424,649,358,943],[499425,667,359,975],[499426,489,390,742],[499428,476,387,725],[499433,487,417,776]]}}}</script>
 <script>
 (function () {
-  var el = document.getElementById("idade");
-  var aviso = document.getElementById("aviso-atraso");
-  var iso = el.getAttribute("data-lido");
-  if (!iso) return;
-  var horas = (Date.now() - new Date(iso).getTime()) / 3600000;
-  var texto = (Math.round(horas * 10) / 10).toFixed(1).replace(".", ",");
-  el.textContent = el.textContent + " Há " + texto + " h.";
-  if (horas > 3) aviso.hidden = false;
-})();
-(function () {
-  var fonte = document.getElementById("dados-grafico");
-  if (!fonte) return;
-  var dados = JSON.parse(fonte.textContent);
-  document.querySelectorAll("svg.grafico").forEach(function (svg) {
-    var pontos = dados[svg.getAttribute("data-layout")] || [];
-    var caixa = svg.parentNode, dica = caixa.querySelector(".dica");
-    var cursor = svg.querySelector(".cursor"), ponto = svg.querySelector(".cursor-ponto");
-    var largura = svg.viewBox.baseVal.width;
-    var t0 = +svg.dataset.t0, t1 = +svg.dataset.t1, x0 = +svg.dataset.x0, x1 = +svg.dataset.x1;
-    var agora = Date.now();
-    if (agora > t0 && agora < t1) {
-      var xa = (x0 + (x1 - x0) * (agora - t0) / (t1 - t0)).toFixed(1);
-      svg.querySelectorAll(".agora").forEach(function (l) { l.setAttribute("x1", xa); l.setAttribute("x2", xa); });
-      svg.querySelectorAll(".agora-rotulo").forEach(function (t) { t.setAttribute("x", xa); });
-    }
-    function mostra(ev) {
-      if (!pontos.length) return;
-      var p = svg.createSVGPoint();
-      p.x = ev.clientX; p.y = ev.clientY;
-      var v = p.matrixTransform(svg.getScreenCTM().inverse());
-      var melhor = pontos[0];
-      pontos.forEach(function (q) { if (Math.abs(q[0] - v.x) < Math.abs(melhor[0] - v.x)) melhor = q; });
-      cursor.setAttribute("x1", melhor[0]); cursor.setAttribute("x2", melhor[0]);
-      ponto.setAttribute("cx", melhor[0]); ponto.setAttribute("cy", melhor[1]);
-      cursor.style.display = ""; ponto.style.display = "";
-      dica.textContent = "";
-      melhor.slice(2).forEach(function (linha, i) {
-        var el = document.createElement(i ? "span" : "b");
-        el.textContent = linha;
-        dica.appendChild(el);
-        if (i) dica.appendChild(document.createElement("br"));
+"use strict";
+var D = JSON.parse(document.getElementById("dados").textContent);
+var H = 3600000, DIA = 24 * H, FUSO = -3 * H;
+var SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+var COR = { obs: "#17202a", prev: "#1766b0", faixa: "#d3e3f3", seco: "#b06a00", parada: "#b3261e", zona: "#fcebea",
+  atencao: "#b07d1a", fio: "#e3e7ea", dia: "#c6cdd3", texto: "#55606c", vazio: "#eceeef" };
+
+// ---------- datas, sempre na hora de Brasília ----------
+function loc(t) { return new Date(t + FUSO); }
+function dois(n) { return (n < 10 ? "0" : "") + n; }
+function meiaNoite(t) { return Math.floor((t + FUSO) / DIA) * DIA - FUSO; }
+function ddmm(t) { var d = loc(t); return dois(d.getUTCDate()) + "/" + dois(d.getUTCMonth() + 1); }
+function semana(t) { return SEM[loc(t).getUTCDay()]; }
+function hora(t) { var d = loc(t), m = d.getUTCMinutes(); return d.getUTCHours() + "h" + (m ? dois(m) : ""); }
+function dataLonga(t) { var d = loc(t); return d.getUTCDate() + " " + MES[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
+function cm(v) { return Math.round(v) + " cm"; }
+function pct(p) { return p < 0.005 ? "menos de 1%" : Math.round(p * 100) + "%"; }
+
+// ---------- série de hora em hora ----------
+function Serie(t0, v) { this.t0 = t0; this.v = v; }
+Serie.prototype.fim = function () { return this.t0 + (this.v.length - 1) * H; };
+Serie.prototype.em = function (t) { var i = Math.round((t - this.t0) / H); return i >= 0 && i < this.v.length ? this.v[i] : null; };
+Serie.prototype.pontos = function (a, b) {
+  var out = [], i = Math.max(0, Math.ceil((a - this.t0) / H)), n = Math.min(this.v.length - 1, Math.floor((b - this.t0) / H));
+  for (; i <= n; i++) out.push([this.t0 + i * H, this.v[i]]);
+  return out;
+};
+Serie.prototype.maximo = function (a, b) {
+  var m = null;
+  this.pontos(a, b).forEach(function (p) { if (p[1] !== null && (!m || p[1] > m[1])) m = p; });
+  return m;
+};
+
+// ---------- desenho ----------
+function linha(x1, y1, x2, y2, cor, extra) {
+  return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) +
+    '" stroke="' + cor + '" ' + (extra || "") + "/>";
+}
+function texto(s, x, y, o) {
+  o = o || {};
+  return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + (o.tam || 13) + '" fill="' + (o.cor || COR.texto) +
+    '" text-anchor="' + (o.anc || "start") + '" font-weight="' + (o.peso || 400) + '"' +
+    (o.halo === false ? "" : ' stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"') + ">" + s + "</text>";
+}
+
+function eixoTempo(a, b, x, y0, y1, larg) {
+  var out = "", dias = (b - a) / DIA, ppd = larg / dias, t, d, passo;
+  function rot(s, px, y, o) { o = o || {}; o.anc = "middle"; o.halo = false; out += texto(s, px, y, o); }
+  if (dias <= 13 && ppd >= 40) {
+    for (t = meiaNoite(a); t < b; t += DIA) {
+      if (t > a) out += linha(x(t), y0, x(t), y1 + 6, COR.dia);
+      var ini = Math.max(a, t), fim = Math.min(b, t + DIA), w = x(fim) - x(ini), meio = (x(ini) + x(fim)) / 2;
+      var hoje = meiaNoite(Date.now()) === t, longo = semana(t) + " " + ddmm(t);
+      if (w >= 74) rot(hoje ? "hoje " + ddmm(t) : longo, meio, y1 + 38, { cor: COR.obs, peso: 650 });
+      else if (w >= 42) rot(hoje ? "hoje" : semana(t) + " " + dois(loc(t).getUTCDate()), meio, y1 + 38, { cor: COR.obs, peso: 650 });
+      (ppd >= 104 ? [6, 12, 18] : ppd >= 40 ? [12] : []).forEach(function (h) {
+        var th = t + h * H;
+        if (th <= a + 2 * H || th >= b - 2 * H) return;
+        out += linha(x(th), y1, x(th), y1 + 4, COR.dia);
+        rot(h + "h", x(th), y1 + 18);
       });
-      dica.hidden = false;
-      var frac = melhor[0] / largura;
-      if (frac > 0.5) { dica.style.left = ""; dica.style.right = (100 - frac * 100 + 2) + "%"; }
-      else { dica.style.right = ""; dica.style.left = (frac * 100 + 2) + "%"; }
     }
-    function esconde() { dica.hidden = true; cursor.style.display = "none"; ponto.style.display = "none"; }
-    svg.addEventListener("pointermove", mostra);
-    svg.addEventListener("pointerdown", mostra);
-    svg.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") esconde(); });
-    document.addEventListener("pointerdown", function (ev) { if (!svg.contains(ev.target)) esconde(); });
+  } else if (dias <= 100) {
+    passo = [1, 2, 3, 5, 7, 10, 15].filter(function (p) { return p * ppd >= 50; })[0] || 15;
+    for (t = meiaNoite(b); t > a; t -= passo * DIA) {
+      if (t - a < 0.4 * passo * DIA || b - t < 14 / ppd * DIA) continue;
+      out += linha(x(t), y0, x(t), y1 + 5, COR.fio); rot(ddmm(t), x(t), y1 + 20);
+    }
+  } else if (dias <= 900) {
+    passo = [1, 2, 3, 6].filter(function (p) { return p * 30 * ppd >= 38; })[0] || 6;
+    d = loc(a);
+    for (var m = 0; m < 40; m++) {
+      t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1) - FUSO;
+      var mm = loc(t).getUTCMonth();
+      if (t <= a || t >= b || mm % passo) continue;
+      out += linha(x(t), y0, x(t), y1 + 5, mm ? COR.fio : COR.dia);
+      rot(MES[mm], x(t), y1 + 20);
+      if (mm === 0) rot(String(loc(t).getUTCFullYear()), x(t), y1 + 38, { cor: COR.obs, peso: 650 });
+    }
+  } else {
+    for (var ano = loc(a).getUTCFullYear(); ano <= loc(b).getUTCFullYear(); ano++) {
+      t = Date.UTC(ano, 0, 1) - FUSO;
+      if (t > a) out += linha(x(t), y0, x(t), y1 + 5, COR.dia);
+      var i = Math.max(a, t), f = Math.min(b, Date.UTC(ano + 1, 0, 1) - FUSO);
+      if (x(f) - x(i) >= 30) rot(String(ano), (x(i) + x(f)) / 2, y1 + 20);
+    }
+  }
+  return out;
+}
+
+// Linha que quebra onde faltou leitura. Com mais pontos que pixels, guarda o mínimo e o máximo de cada pixel.
+function caminhos(pts, x, y, larg, folga) {
+  var partes = [], cur = [], ultimo = null, denso = pts.length > 1.5 * larg, balde = null;
+  function solta() {
+    if (!balde) return;
+    var p = balde.tmin <= balde.tmax ? [balde.min, balde.max] : [balde.max, balde.min];
+    cur.push(balde.x + "," + y(p[0]).toFixed(1));
+    if (balde.min !== balde.max) cur.push(balde.x + "," + y(p[1]).toFixed(1));
+    balde = null;
+  }
+  pts.forEach(function (p) {
+    if (p[1] === null) return;
+    if (ultimo !== null && p[0] - ultimo > folga) { solta(); partes.push(cur); cur = []; }
+    ultimo = p[0];
+    if (!denso) { cur.push(x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)); return; }
+    var px = Math.round(x(p[0]));
+    if (balde && balde.x !== px) solta();
+    if (!balde) balde = { x: px, min: p[1], max: p[1], tmin: p[0], tmax: p[0] };
+    if (p[1] < balde.min) { balde.min = p[1]; balde.tmin = p[0]; }
+    if (p[1] > balde.max) { balde.max = p[1]; balde.tmax = p[0]; }
   });
+  solta(); partes.push(cur);
+  return partes.filter(function (c) { return c.length; });
+}
+
+function Grafico(host, monta) {
+  var svgNS = host.querySelector(".tela"), dica = host.querySelector(".dica"), est = null, pos = null;
+  function desenha() {
+    var W = Math.floor(host.clientWidth);
+    if (!W) return;
+    var o = monta(W), alt = o.altura || (W < 560 ? 270 : 330), esq = 50, dir = 10, cima = 12, H0 = cima + alt;
+    var lo = Infinity, hi = -Infinity;
+    function conta(v) { if (v !== null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }
+    o.linhas.forEach(function (l) { l.pts.forEach(function (p) { conta(p[1]); }); });
+    (o.faixa || []).forEach(function (p) { conta(p[1]); conta(p[2]); });
+    if (!isFinite(lo)) { lo = 100; hi = 500; }
+    var teto = hi + Math.max(40, (hi - lo) * (o.marcas && o.marcas.length ? 0.13 : 0.05));
+    lo = Math.max(0, Math.floor((lo - 30) / 50) * 50); hi = Math.max(D.para + 80, Math.ceil(teto / 50) * 50);
+    // Falta de leitura menor que isso não quebra a linha: 6 h, ou um pixel e meio quando o período é longo.
+    var folga = Math.max(6 * H, 1.5 * (o.b - o.a) / (W - esq - dir));
+    function x(t) { return esq + (W - esq - dir) * (t - o.a) / (o.b - o.a); }
+    function y(v) { return cima + alt * (hi - v) / (hi - lo); }
+    var s = '<svg viewBox="0 0 ' + W + " " + (H0 + 46) + '" height="' + (H0 + 46) + '" aria-hidden="true">';
+    if (o.vazios) {
+      var ult = null;
+      var falta = function (t1, t2) {
+        if (t2 - t1 <= folga || x(t2) - x(t1) < 2) return;
+        s += '<rect x="' + x(t1).toFixed(1) + '" y="' + cima + '" width="' + (x(t2) - x(t1)).toFixed(1) + '" height="' + alt + '" fill="' + COR.vazio + '"/>';
+        if (x(t2) - x(t1) > 86) s += texto("sem leitura", (x(t1) + x(t2)) / 2, H0 - 10, { anc: "middle", halo: false });
+      };
+      o.linhas[0].pts.forEach(function (p) { if (p[1] === null) return; falta(ult === null ? o.a : ult, p[0]); ult = p[0]; });
+      falta(ult === null ? o.a : ult, Math.min(o.b, o.linhas[0].fim || o.b));
+    }
+    s += '<rect x="' + esq + '" y="' + cima + '" width="' + (W - esq - dir) + '" height="' + (y(D.para) - cima).toFixed(1) + '" fill="' + COR.zona + '"/>';
+    // Eixo como a régua do porto: blocos pretos e brancos, número a cada metro.
+    var passo = hi - lo > 1300 ? 200 : 100, bloco = [10, 20, 50, 100].filter(function (b) { return b * alt / (hi - lo) >= 6; })[0] || 100, v;
+    for (v = Math.ceil(lo / passo) * passo; v <= hi; v += passo) {
+      if (v !== D.para) s += linha(esq, y(v), W - dir, y(v), COR.fio);
+      s += texto(String(v), esq - 16, y(v) + 4.5, { anc: "end", halo: false, cor: v === D.para ? COR.parada : COR.texto, peso: v === D.para ? 700 : 400 });
+    }
+    for (v = lo; v < hi; v += bloco) {
+      if (Math.round(v / bloco) % 2) continue;
+      var topo = y(Math.min(hi, v + bloco));
+      s += '<rect x="' + (esq - 11) + '" y="' + topo.toFixed(1) + '" width="8" height="' + (y(v) - topo).toFixed(1) + '" fill="' + COR.obs + '"/>';
+    }
+    s += '<rect x="' + (esq - 11) + '" y="' + cima + '" width="8" height="' + alt + '" fill="none" stroke="' + COR.obs + '"/>';
+    s += eixoTempo(o.a, o.b, x, cima, H0, W - esq - dir);
+    if (o.faixa && o.faixa.length) {
+      var blocos = [[]];
+      o.faixa.forEach(function (p, i) { if (i && p[0] - o.faixa[i - 1][0] > 6 * H) blocos.push([]); blocos[blocos.length - 1].push(p); });
+      blocos.forEach(function (bl) {
+        var cimaP = bl.map(function (p) { return x(p[0]).toFixed(1) + "," + y(p[2]).toFixed(1); });
+        var baixoP = bl.slice().reverse().map(function (p) { return x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1); });
+        s += '<polygon fill="' + COR.faixa + '" fill-opacity="0.8" points="' + cimaP.concat(baixoP).join(" ") + '"/>';
+      });
+    }
+    // Rótulo da linha de referência no lugar por onde menos curva passa, começando pela esquerda.
+    function referencia(v, s1, larg, dy, op) {
+      var yy = y(v) + dy, melhor = null, passos = 8, sobra = W - dir - 6 - larg - esq - 6;
+      for (var i = 0; i <= passos; i++) {
+        var x0 = esq + 6 + sobra * i / passos, n = 0, dentro = o.agora && x(o.agora) > x0 - 4 && x(o.agora) < x0 + larg + 4 ? 1 : 0;
+        o.linhas.forEach(function (c) { c.pts.forEach(function (p, k) {
+          if (p[1] === null || x(p[0]) < x0 - 4 || x(p[0]) > x0 + larg + 4) return;
+          var ant = k && c.pts[k - 1][1] !== null ? c.pts[k - 1][1] : p[1];
+          if (Math.min(y(p[1]), y(ant)) < yy + 6 && Math.max(y(p[1]), y(ant)) > yy - 16) n++;
+        }); });
+        if (!melhor || n + dentro < melhor.n) melhor = { n: n + dentro, x: x0 };
+      }
+      return texto(s1, melhor.x, yy, op);
+    }
+    var curto = W < 560;
+    if (o.atencao) {
+      s += linha(esq, y(D.atencao), W - dir, y(D.atencao), COR.atencao, 'stroke-dasharray="6 4"');
+      s += referencia(D.atencao, curto ? "atenção" : D.atencao + " cm, atenção", curto ? 48 : 98, 16, {});
+    }
+    s += linha(esq, y(D.para), W - dir, y(D.para), COR.parada, 'stroke-width="1.8"');
+    s += referencia(D.para, curto ? "balsa parada" : D.para + " cm, balsa parada", curto ? 82 : 134, -7, { cor: COR.parada, peso: 650, halo: false });
+    if (o.agora) {
+      s += linha(x(o.agora), cima, x(o.agora), H0, COR.obs, 'stroke-width="1.2"');
+      s += texto("medido", x(o.agora) - 7, H0 - 9, { anc: "end" }) + texto("previsto", x(o.agora) + 7, H0 - 9);
+    }
+    o.linhas.forEach(function (l) {
+      caminhos(l.pts, x, y, W - esq - dir, folga).forEach(function (c) {
+        if (c.length === 1) c.push(c[0]);
+        s += '<polyline fill="none" stroke="' + l.cor + '" stroke-width="' + (l.larg || 2.4) + '" stroke-linejoin="round" stroke-linecap="round"' +
+          (l.traco ? ' stroke-dasharray="' + l.traco + '"' : "") + ' points="' + c.join(" ") + '"/>';
+      });
+    });
+    (o.marcas || []).forEach(function (m) {
+      var mx = x(m.t), my = y(m.v), w = m.txt.length * 7.6, anc = "middle", tx = mx;
+      if (m.lado === "esq") { anc = "end"; tx = mx - 9; } else if (mx + w / 2 > W - dir) { anc = "end"; tx = W - dir; }
+      else if (mx - w / 2 < esq) { anc = "start"; tx = esq + 3; }
+      s += '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="5" fill="' + m.cor + '" stroke="#fff" stroke-width="2"/>';
+      s += texto(m.txt, tx, m.baixo ? my + 22 : my - 12, { anc: anc, cor: COR.obs, peso: 700, tam: 14 });
+    });
+    s += '<g class="cursor" style="display:none"><line y1="' + cima + '" y2="' + H0 + '" stroke="' + COR.obs + '"/><circle r="5" fill="#fff" stroke="' + COR.obs + '" stroke-width="2.4"/></g></svg>';
+    svgNS.innerHTML = s;
+    est = { o: o, x: x, y: y, W: W, esq: esq, dir: dir };
+    esconde();
+  }
+  function mostra(t) {
+    if (!est) return;
+    var r = est.o.ler(Math.min(est.o.b, Math.max(est.o.a, t)));
+    if (!r) { esconde(); return; }
+    pos = r.t;
+    var g = svgNS.querySelector(".cursor"), px = est.x(r.t), l = g.querySelector("line"), c = g.querySelector("circle");
+    g.style.display = ""; l.setAttribute("x1", px); l.setAttribute("x2", px);
+    c.style.display = r.v === null ? "none" : ""; c.setAttribute("cx", px); if (r.v !== null) c.setAttribute("cy", est.y(r.v));
+    dica.textContent = "";
+    r.linhas.forEach(function (it, i) {
+      var el = document.createElement(i ? "span" : "div");
+      if (it.length === 1) el.textContent = it[0];
+      else { var b = document.createElement("b"); b.textContent = it[0]; el.appendChild(b); el.appendChild(document.createTextNode(" " + it[1])); }
+      dica.appendChild(el);
+    });
+    dica.hidden = false;
+    var w = dica.offsetWidth, left = px + 14;
+    if (left + w > est.W) left = px - 14 - w;
+    dica.style.left = Math.max(0, Math.min(est.W - w, left)) + "px";
+  }
+  function esconde() { dica.hidden = true; pos = null; var g = svgNS.querySelector(".cursor"); if (g) g.style.display = "none"; }
+  function tempo(ev) { var c = host.getBoundingClientRect(); return est.o.a + (est.o.b - est.o.a) * (ev.clientX - c.left - est.esq) / (est.W - est.esq - est.dir); }
+  host.addEventListener("pointermove", function (ev) { if (est) mostra(tempo(ev)); });
+  host.addEventListener("pointerdown", function (ev) { if (est) mostra(tempo(ev)); });
+  host.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") esconde(); });
+  host.addEventListener("click", function (ev) { if (est && est.o.clique) est.o.clique(tempo(ev)); });
+  host.addEventListener("blur", esconde);
+  host.addEventListener("keydown", function (ev) {
+    if (est && ev.key === "Enter" && est.o.clique && pos !== null) { est.o.clique(pos); return; }
+    if (!est || (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight" && ev.key !== "Escape")) return;
+    ev.preventDefault();
+    if (ev.key === "Escape") { esconde(); return; }
+    var p = Math.max(H, Math.round((est.o.b - est.o.a) / 72 / H) * H);
+    mostra((pos === null ? est.o.agora || est.o.b : pos) + (ev.key === "ArrowLeft" ? -p : p));
+  });
+  document.addEventListener("pointerdown", function (ev) { if (!host.contains(ev.target)) esconde(); });
+  new ResizeObserver(desenha).observe(host);
+  desenha();
+  return { desenha: desenha };
+}
+
+// ---------- idade da leitura ----------
+(function () {
+  var el = document.getElementById("idade"), iso = el && el.getAttribute("data-lido");
+  if (!iso) return;
+  var min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  el.textContent += min < 90 ? " Há " + min + " min." : min < 2880 ? " Há " + Math.round(min / 60) + " h." : " Há " + Math.round(min / 1440) + " dias.";
+  if (min > 180) document.getElementById("aviso-atraso").hidden = false;
+})();
+
+var obs = D.obs ? new Serie(D.obs.t0, D.obs.v) : new Serie(D.emitido, []);
+
+// ---------- próximos três dias ----------
+(function () {
+  var host = document.getElementById("g-previsao");
+  if (!host) return;
+  var prev = D.prev.map(function (p) { return { t: D.emitido + p[0] * H, lo: p[1], m: p[2], hi: p[3], c: p[4], s: p[5] }; });
+  Grafico(host, function (W) {
+    var a = D.emitido - (W < 560 ? 36 : 72) * H, b = prev.length ? prev[prev.length - 1].t : D.emitido + 6 * H;
+    var med = obs.pontos(a, D.emitido + H);
+    if (D.agora && (!med.length || D.agora[0] > med[med.length - 1][0])) med.push(D.agora);
+    var linhas = [{ pts: med, cor: COR.obs }], marcas = [], seco = prev.filter(function (p) { return p.s !== null; });
+    if (seco.length) {
+      var antes = prev.filter(function (p) { return p.t < seco[0].t; }).slice(-1).map(function (p) { return [p.t, p.m]; });
+      linhas.push({ pts: antes.concat(seco.map(function (p) { return [p.t, p.s]; })), cor: COR.seco, traco: "7 5" });
+    }
+    linhas.push({ pts: prev.map(function (p) { return [p.t, p.m]; }), cor: COR.prev, larg: 3 });
+    if (D.agora) marcas.push({ t: D.agora[0], v: D.agora[1], txt: cm(D.agora[1]), cor: COR.obs, lado: "esq", baixo: med.some(function (p) { return p[1] !== null && p[0] >= D.agora[0] - 12 * H && p[1] > D.agora[1] + 4; }) });
+    if (prev.length) {
+      var topo = prev.reduce(function (m, p) { return p.m > m.m ? p : m; }), fim = prev[prev.length - 1];
+      if (topo.t - D.emitido > 8 * H) marcas.push({ t: topo.t, v: topo.m, txt: "até " + cm(topo.m), cor: COR.prev });
+      else marcas.push({ t: fim.t, v: fim.m, txt: cm(fim.m), cor: COR.prev });
+    }
+    return { a: a, b: b, agora: prev.length ? D.emitido : 0, linhas: linhas, marcas: marcas, atencao: true,
+      faixa: prev.map(function (p) { return [p.t, p.lo, p.hi]; }),
+      ler: function (t) {
+        if (t <= D.emitido || !prev.length) {
+          var perto = med.filter(function (p) { return p[1] !== null; }).reduce(function (m, p) { return !m || Math.abs(p[0] - t) < Math.abs(m[0] - t) ? p : m; }, null);
+          return perto && { t: perto[0], v: perto[1], linhas: [[semana(perto[0]) + " " + ddmm(perto[0]) + ", " + hora(perto[0])], [cm(perto[1]), "na régua"]] };
+        }
+        var p = prev.reduce(function (m, q) { return Math.abs(q.t - t) < Math.abs(m.t - t) ? q : m; });
+        var l = [[semana(p.t) + " " + ddmm(p.t) + ", " + hora(p.t)], [cm(p.m), "previsto"], [Math.round(p.lo) + " a " + cm(p.hi), "faixa provável"], [pct(p.c), "de estar acima de 800"]];
+        if (p.s !== null) l.push([cm(p.s), "se não chover"]);
+        return { t: p.t, v: p.m, linhas: l };
+      } };
+  });
+})();
+
+// ---------- previsto e real ----------
+(function () {
+  var host = document.getElementById("g-placar");
+  if (!host || !D.placar) return;
+  var campos = document.querySelectorAll('input[name="antes"]'), frase = document.getElementById("placar-frase");
+  function escolhido() { var c = "24"; campos.forEach(function (i) { if (i.checked) c = i.value; }); return c; }
+  var g = Grafico(host, function () {
+    var k = escolhido(), pts = D.placar[k].pts.map(function (p) { return [p[0] * H, p[1], p[2], p[3]]; });
+    var a = D.placar_ini, b = D.placar_fim, real = obs.pontos(a, b);
+    return { a: a, b: b, faixa: pts.map(function (p) { return [p[0], p[2], p[3]]; }),
+      linhas: [{ pts: pts, cor: COR.prev, larg: 2.4 }, { pts: real, cor: COR.obs, larg: 2.6 }],
+      ler: function (t) {
+        t = Math.round(t / H) * H;
+        var v = obs.em(t), p = pts.reduce(function (m, q) { return Math.abs(q[0] - t) < Math.abs(m[0] - t) ? q : m; });
+        var l = [[semana(t) + " " + ddmm(t) + ", " + hora(t)]];
+        if (v !== null) l.push([cm(v), "na régua"]);
+        if (Math.abs(p[0] - t) <= H) { l.push([cm(p[1]), "previsto " + k + " h antes"]); if (v !== null) l.push([(p[1] >= v ? "+" : "−") + Math.abs(Math.round(p[1] - v)) + " cm", "de erro"]); }
+        return l.length > 1 ? { t: t, v: v, linhas: l } : null;
+      } };
+  });
+  campos.forEach(function (i) { i.addEventListener("change", function () { frase.textContent = D.placar[escolhido()].frase; g.desenha(); }); });
+  frase.textContent = D.placar[escolhido()].frase;
+})();
+
+// ---------- histórico ----------
+(function () {
+  var host = document.getElementById("g-historico");
+  if (!host) return;
+  var serie = obs, completa = false, pedido = null, rotulo = document.getElementById("hist-janela");
+  var antes = document.getElementById("hist-antes"), depois = document.getElementById("hist-depois");
+  var botoes = document.querySelectorAll(".periodos button");
+  var est = { dur: 30 * DIA, fim: obs.fim() };
+  function inicio() { return completa ? serie.t0 : D.hist_ini; }
+  function ajusta() {
+    var ult = obs.fim();
+    if (est.dur === null || est.dur >= ult - inicio()) { est.a = inicio(); est.b = ult; return; }
+    est.fim = Math.min(ult, Math.max(inicio() + est.dur, est.fim)); est.b = est.fim; est.a = est.fim - est.dur;
+  }
+  var g = Grafico(host, function () {
+    ajusta();
+    var pts = serie.pontos(est.a, est.b), m = serie.maximo(est.a, est.b), dias = (est.b - est.a) / DIA;
+    rotulo.textContent = dataLonga(est.a) + " a " + dataLonga(est.b);
+    antes.disabled = est.a <= inicio(); depois.disabled = est.b >= obs.fim();
+    return { a: est.a, b: est.b, vazios: completa, linhas: [{ pts: pts, cor: COR.obs, larg: dias > 100 ? 1.3 : 2.2 }],
+      marcas: m ? [{ t: m[0], v: m[1], txt: cm(m[1]) + " em " + ddmm(m[0]) + (dias > 300 ? "/" + loc(m[0]).getUTCFullYear() : ""), cor: COR.obs }] : [],
+      clique: dias > 100 ? function (t) { vai(30 * DIA, t + 15 * DIA); } : null,
+      ler: function (t) {
+        if (dias > 100) {
+          var d0 = meiaNoite(t), mx = serie.maximo(d0, d0 + DIA - H);
+          return { t: mx ? mx[0] : t, v: mx ? mx[1] : null, linhas: [[dataLonga(t)], mx ? [cm(mx[1]), "máxima do dia"] : ["sem leitura"], ["toque para abrir o mês"]] };
+        }
+        t = Math.round(t / H) * H; var v = serie.em(t);
+        return { t: t, v: v, linhas: [[semana(t) + " " + ddmm(t) + "/" + loc(t).getUTCFullYear() + ", " + hora(t)], v === null ? ["sem leitura"] : [cm(v), "na régua"]] };
+      } };
+  });
+  function marca() { botoes.forEach(function (b) { var d = b.dataset.dias; b.setAttribute("aria-pressed", String(d ? est.dur === d * DIA : est.dur === null)); }); }
+  function carrega() {
+    if (completa) return Promise.resolve();
+    if (pedido) return pedido;
+    host.classList.add("espera");
+    pedido = fetch("historico.json?d=" + Math.floor(D.emitido / DIA)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      var t0 = new Date(j.inicio).getTime(), v = j.cm.slice(), i0 = Math.round((obs.t0 - t0) / H);
+      while (v.length < i0) v.push(null);
+      obs.v.forEach(function (c, i) { if (c !== null || i0 + i >= v.length) v[i0 + i] = c; });
+      serie = new Serie(t0, v); completa = true; host.classList.remove("espera");
+    }).catch(function () { pedido = null; host.classList.remove("espera"); document.getElementById("hist-erro").hidden = false; throw new Error("historico"); });
+    return pedido;
+  }
+  function vai(dur, fim) { carrega().then(function () { est.dur = dur; est.fim = fim || obs.fim(); marca(); g.desenha(); }, function () {}); }
+  botoes.forEach(function (b) { b.addEventListener("click", function () { vai(b.dataset.dias ? b.dataset.dias * DIA : null, est.dur === null ? null : est.fim); }); });
+  antes.addEventListener("click", function () { vai(est.dur, est.a); });
+  depois.addEventListener("click", function () { vai(est.dur, est.b + est.dur); });
+  document.querySelectorAll("[data-pico]").forEach(function (b) {
+    b.addEventListener("click", function () { vai(12 * DIA, +b.dataset.pico + 6 * DIA); document.getElementById("historico").scrollIntoView(); });
+  });
+  var mais = document.getElementById("cheias-mais");
+  if (mais) mais.addEventListener("click", function () { document.getElementById("cheias-antigas").hidden = false; mais.hidden = true; });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es, io) {
+    if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); carrega().then(g.desenha, function () {}); }
+  }, { rootMargin: "600px" }).observe(host);
+})();
 })();
 </script>
 </body>
