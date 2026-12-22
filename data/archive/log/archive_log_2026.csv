@@ -890,3 +890,10 @@ fetched_at_utc,source,item,reference_time,available_at_utc,status,rows,bytes,det
 2026-12-22T10:46:32Z,ana:legado,74500000,2026-12-22 06:30:00,,ok,123,40094,"reference_time como a fonte devolve, sem fuso"
 2026-12-22T10:46:32Z,ana:legado,74329000,2026-12-22 07:15:00,,ok,127,41352,"reference_time como a fonte devolve, sem fuso"
 2026-12-22T10:46:32Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-22 07:00:00,,ok,0,15377128,"reference_time como a fonte devolve, sem fuso"
+2026-12-22T12:01:23Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-22T00:00:00Z,2026-12-22T10:53:31Z,gravado,251328,129908,ecmwf_ifs025_20261222T00Z.parquet
+2026-12-22T12:01:23Z,open-meteo:ncep_gefs025,ensemble,2026-12-22T06:00:00Z,2026-12-22T11:49:11Z,gravado,152768,79471,ncep_gefs025_20261222T06Z.parquet
+2026-12-22T12:01:23Z,open-meteo:ncep_gefs025,rodada_anterior,2026-12-22T00:00:00Z,,perdida,0,0,"fonte recusou run=: FetchError('HTTP 400 em https://ensemble-api.open-meteo.com/v1/ensemble?latitude=-28.25,-28.25,-28.25,-28,-28,-28,-28,-28,-28,-27.75,-27.75,-27.75,-27.75,-27.75,-27.75,-27.75,-27.5,-27.5,-27.5,-27.5,-"
+2026-12-22T12:01:23Z,ana:74720000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74720000&dataInicio=21%2F12%2F2026&dataFim=22%2F12%2F2026: URLError(OSError(101, 'Network is unreachable'))"")"
+2026-12-22T12:01:23Z,ana:74500000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74500000&dataInicio=21%2F12%2F2026&dataFim=22%2F12%2F2026: URLError(OSError(101, 'Network is unreachable'))"")"
+2026-12-22T12:01:23Z,ana:74329000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74329000&dataInicio=21%2F12%2F2026&dataFim=22%2F12%2F2026: URLError(OSError(101, 'Network is unreachable'))"")"
+2026-12-22T12:01:23Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-22 08:00:00,,ok,0,15413860,"reference_time como a fonte devolve, sem fuso"
