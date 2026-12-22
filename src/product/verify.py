@@ -31,6 +31,11 @@ def _read(path: Path) -> list[dict]:
     return out
 
 
+def read_records(path: Path = LEDGER) -> list[dict]:
+    """O livro inteiro, na ordem das emissões."""
+    return _read(path)
+
+
 def append(doc: dict, path: Path = LEDGER) -> bool:
     """Acrescenta a emissão. Se a mesma hora já teve veredito, fica como foi emitida."""
     path.parent.mkdir(parents=True, exist_ok=True)

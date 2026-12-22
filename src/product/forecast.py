@@ -31,6 +31,10 @@ FORECAST_JSON = model.DIR / "forecast.json"
 LAST_LIVE: dict = {}
 
 
+# Idade máxima da previsão que a página mantém quando a ANA não responde (a mesma de table.MAX_AGE_H).
+KEEP_LAST_H = 6
+
+
 def _finite(value) -> float:
     try:
         out = float(value)
@@ -394,11 +398,34 @@ def build(when: pd.Timestamp | None = None, bundle: model.Bundle | None = None, 
                          float(display_age) if np.isfinite(display_age) else np.nan, trend, rows, motivo, extra, skipped)
 
 
+def keep_last(doc: dict, records: list[dict], max_h: int = KEEP_LAST_H) -> dict:
+    """Documento da página quando esta emissão saiu sem previsão: a última previsão, com a hora dela.
+
+    Vale só para a página. O livro guarda a emissão como ela foi, sem horas, e a verificação não
+    conta a mesma previsão duas vezes. De 08 a 22/12/2026, 53 de 300 emissões saíram sem previsão
+    porque a ANA não respondeu, e em todas havia uma boa de 1 a 5 h antes.
+    """
+    if doc.get("horas"):
+        return doc
+    when = pd.Timestamp(doc["emitido_em"])
+    good = [r for r in records if r.get("horas") and r.get("veredito")
+            and pd.Timedelta(0) < when - pd.Timestamp(r["emitido_em"]) <= pd.Timedelta(hours=max_h)]
+    if not good:
+        return doc
+    last = max(good, key=lambda r: pd.Timestamp(r["emitido_em"]))
+    passed = int((when - pd.Timestamp(last["emitido_em"])) / pd.Timedelta(hours=1))
+    hours = [{**item, "h": item["h"] - passed} for item in last["horas"] if item["h"] >= passed]
+    seen = {item["t"]: item for item in (last.get("observado") or []) + (doc.get("observado") or [])}
+    return {**doc, "horas": hours, "travessia": travessia(hours), "previsao_de": last["emitido_em"],
+            "observado": [seen[t] for t in sorted(seen)], "tendencia": last.get("tendencia", doc.get("tendencia")),
+            "chuva_prevista": last.get("chuva_prevista", False), "reserva": last.get("reserva", "")}
+
+
 def write_outputs(doc: dict) -> None:
     model.DIR.mkdir(parents=True, exist_ok=True)
     FORECAST_JSON.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     verify.append(doc)
-    panel.write(doc)
+    panel.write(keep_last(doc, verify.read_records()))
     verify.write_page()
 
 

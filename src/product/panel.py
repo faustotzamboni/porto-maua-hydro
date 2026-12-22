@@ -388,6 +388,11 @@ def html_page(doc: dict) -> str:
             "A cota abaixo é a última leitura disponível. A previsão volta sozinha quando a ANA responder; "
             "o painel tenta de novo a cada hora.</p>"
         )
+    if doc.get("previsao_de"):
+        sem_previsao_html = (
+            f'<p class="meta">Previsão feita em {_br(doc["previsao_de"])}. A ANA não respondeu desde então, '
+            "e o painel tenta de novo a cada hora.</p>"
+        )
     reserva = ""
     if doc.get("reserva"):
         reserva = f"<p class=\"meta\">Modelo em uso: {html.escape(doc['reserva'])}.</p>"

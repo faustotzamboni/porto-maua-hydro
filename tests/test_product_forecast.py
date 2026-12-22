@@ -165,3 +165,24 @@ def test_live_features_match_the_frozen_table_on_a_past_hour():
         if col in skip:
             continue
         assert rows[24][col] == pytest.approx(float(expected[col]), abs=0.05, nan_ok=True)
+
+
+def _hours(n=73):
+    return [{"h": h, "p10": 400.0, "p50": 410.0 + h, "p90": 500.0, "p800": 0.0, "p720": 0.0, "sem_chuva": None}
+            for h in range(n)]
+
+
+def test_page_keeps_the_last_forecast_for_a_few_hours_and_says_from_when():
+    good = {"emitido_em": "2026-12-21T12:00:00Z", "veredito": True, "horas": _hours(),
+            "observado": [{"t": "2026-12-21T11:00:00Z", "cm": 409.0}]}
+    empty = {"emitido_em": "2026-12-21T15:00:00Z", "veredito": False, "horas": [], "travessia": "", "cota_cm": 414.0,
+             "observado": [{"t": "2026-12-21T14:30:00Z", "cm": 414.0}]}
+    page = forecast.keep_last(empty, [good, empty])
+    assert page["previsao_de"] == good["emitido_em"]
+    assert page["horas"][0] == {**good["horas"][3], "h": 0} and page["horas"][-1]["h"] == 69
+    assert [item["cm"] for item in page["observado"]] == [409.0, 414.0]
+    assert "provável" in page["travessia"]
+    assert empty["horas"] == [] and "previsao_de" not in empty
+    late = {**empty, "emitido_em": "2026-12-21T19:00:00Z"}
+    assert forecast.keep_last(late, [good]) is late
+    assert forecast.keep_last(good, [good]) is good

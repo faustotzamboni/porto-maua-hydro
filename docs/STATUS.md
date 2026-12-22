@@ -4,6 +4,12 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 22/12/2026: a página mantém a última previsão quando a ANA não responde (feito pelo Claude)
+
+A rota 2 salvou 6 emissões de 20 a 22/12, mas 12 de 53 ainda saíram sem previsão. Nelas o runner não chegou à ANA pelas duas rotas, que ficam no mesmo host: na maioria a conexão falhou em 0,2 s (`Network is unreachable`), nas outras o login deu 504. Desde 08/12, 53 de 300 emissões ficaram sem previsão, todas com uma boa de 1 a 5 h antes.
+
+`forecast.keep_last` monta a página com a última previsão de até 6 h, desloca as horas e mostra de quando ela é. Aplicado ao livro até 22/12 13:00 UTC, cobre as 53. O livro continua gravando a emissão vazia como vazia, então a verificação não conta a mesma previsão duas vezes.
+
 ## 19/12/2026: reserva da ANA pelo HidroWebService (feito pelo Claude)
 
 O usuário viu o painel com "Travessia incerta" e o gráfico vazio. A rota legada da ANA (`telemetria1ws`) falhou em 28 das 72 emissões de 17/12 06:00 a 19/12 17:00 UTC, sempre para as cinco estações juntas. No Actions, o único bruto da ANA no disco é o do git (parcial de 16/12). Por isso a falha tirava a previsão: a página saía só com a leitura do ClimaRS, e o texto padrão "incerta" parecia uma previsão.
