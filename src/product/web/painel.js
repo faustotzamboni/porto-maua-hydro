@@ -54,7 +54,8 @@ function eixoTempo(a, b, x, y0, y1, larg) {
       var ini = Math.max(a, t), fim = Math.min(b, t + DIA), w = x(fim) - x(ini), meio = (x(ini) + x(fim)) / 2;
       var hoje = meiaNoite(Date.now()) === t, longo = semana(t) + " " + ddmm(t);
       if (w >= 74) rot(hoje ? "hoje " + ddmm(t) : longo, meio, y1 + 38, { cor: COR.obs, peso: 650 });
-      else if (w >= 42) rot(hoje ? "hoje" : semana(t) + " " + dois(loc(t).getUTCDate()), meio, y1 + 38, { cor: COR.obs, peso: 650 });
+      // Dia cortado na ponta do gráfico: cabe se o centro do vizinho ficar a 44 px.
+      else if (w >= Math.min(42, Math.max(30, 88 - ppd))) rot(hoje ? "hoje" : semana(t) + " " + dois(loc(t).getUTCDate()), meio, y1 + 38, { cor: COR.obs, peso: 650 });
       (ppd >= 104 ? [6, 12, 18] : ppd >= 40 ? [12] : []).forEach(function (h) {
         var th = t + h * H;
         if (th <= a + 2 * H || th >= b - 2 * H) return;
