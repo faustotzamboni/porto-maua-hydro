@@ -101,7 +101,7 @@ def test_panel_shows_the_level_the_chance_and_the_limitations():
     assert "500 cm" in page
     assert "Travessia provável nas próximas 24 h" in page
     assert "data-lido=" in page
-    assert "+6 h" in page and "+12 h" in page and "+24 h" in page and "+48 h" in page and "+72 h" in page
+    assert all(f"<small>em {hour} h</small>" in page for hour in (6, 12, 24, 48, 72))
     assert "40199" in page
     assert "https://clima.rs.gov.br" in page
     assert "https://sace.sgb.gov.br/uruguai/" in page
@@ -109,7 +109,7 @@ def test_panel_shows_the_level_the_chance_and_the_limitations():
     assert "Pico de cheia tende a sair alto." in page
     assert "Subida repentina por chuva forte pode chegar sem aviso." in page
     assert ">800</text>" in page
-    assert "sem chuva" in page
+    assert "se não chover" in page
 
 
 def test_climars_time_is_brasilia_and_empty_alerts_stay_empty():
@@ -142,8 +142,12 @@ def test_ledger_keeps_the_first_verdict_and_scores_it(tmp_path):
     assert summary["janelas"]["30"]["24"]["mae_persistencia_cm"] == 20.0
     assert summary["janelas"]["30"]["24"]["cobertura_p10_p90"] == 1.0
     assert summary["janelas"]["30"]["48"]["n"] == 0
+    board = verify.placar(saved, obs, target)
+    assert set(board) == {"24"}
+    assert board["24"]["erro_cm"] == 10.0 and board["24"]["na_faixa"] == 1.0 and board["24"]["passou"] is None
+    assert board["24"]["pontos"] == [(target, 110.0, 90.0, 130.0)]
     page = verify.html_page(summary)
-    assert "10.0" in page and "20.0" in page
+    assert '<td class="forte">10</td><td>20</td><td>100%</td>' in page
     assert "Experimental, não oficial." in page
     assert summary["primeira_emissao"] == "31/05/2026"
     assert summary["livro_curto"] is True

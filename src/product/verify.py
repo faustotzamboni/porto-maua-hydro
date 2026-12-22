@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from src.backtest import data
-from src.product import model
+from src.product import model, panel
 
 LEDGER = model.DIR / "ledger.jsonl"
 PAGE = model.ROOT / "site" / "verificacao.html"
@@ -85,6 +85,43 @@ def _pairs(records: list[dict], obs: pd.Series, as_of: pd.Timestamp, lead: int, 
     return out
 
 
+PLACAR_LEADS = (24, 48, 72)
+PLACAR_DAYS = 30
+STOP_CM = panel.STOP_CM
+
+
+def placar(records: list[dict], obs: pd.Series, as_of: pd.Timestamp | None = None) -> dict:
+    """Previsto contra o que a régua mostrou, para 24, 48 e 72 h antes. Só emissões publicadas, sem refazer nenhuma."""
+    obs = obs.dropna()
+    if obs.empty:
+        return {}
+    as_of = obs.index.max() if as_of is None else pd.Timestamp(as_of)
+    out = {}
+    for lead in PLACAR_LEADS:
+        by_target = {}
+        for row in _pairs(records, obs, as_of, lead, PLACAR_DAYS):
+            by_target[pd.Timestamp(row["emitido_em"]) + pd.Timedelta(hours=lead)] = row
+        if not by_target:
+            continue
+        rows = [by_target[t] for t in sorted(by_target)]
+        times = sorted(by_target)
+        peak_at = max(times, key=lambda t: by_target[t]["obs"])
+        # Última vez em que o rio passou da cota de parada: é o que decide a travessia.
+        crossings = [b for a, b in zip(times, times[1:]) if by_target[a]["obs"] < STOP_CM <= by_target[b]["obs"]]
+        cross_at = crossings[-1] if crossings else None
+        out[str(lead)] = {
+            "n": len(rows),
+            "erro_cm": _mae(rows, "erro"),
+            "erro_igual_cm": _mae(rows, "erro_persistencia"),
+            "na_faixa": sum(row["cobre"] for row in rows) / len(rows),
+            "pico": {"t": peak_at, "obs": by_target[peak_at]["obs"], "p50": by_target[peak_at]["p50"]},
+            "maior_previsto": max(row["p50"] for row in rows),
+            "passou": None if cross_at is None else {"t": cross_at, "p50": by_target[cross_at]["p50"]},
+            "pontos": [(t, by_target[t]["p50"], by_target[t]["p10"], by_target[t]["p90"]) for t in sorted(by_target)],
+        }
+    return out
+
+
 def _mae(pairs: list[dict], key: str) -> float | None:
     if not pairs:
         return None
@@ -128,16 +165,18 @@ def score(records: list[dict], obs: pd.Series, as_of: pd.Timestamp | None = None
 def html_page(summary: dict) -> str:
     def cell(window: str, lead: str, key: str) -> str:
         value = summary["janelas"][window][lead][key]
-        return "—" if value is None else str(value)
+        if value is None:
+            return "—"
+        return f"{100 * value:.0f}%" if key == "cobertura_p10_p90" else f"{value:.0f}"
 
     rows = []
     for days in ("30", "90"):
         for lead in ("24", "48"):
             rows.append(
                 "<tr>"
-                f"<td>{days} dias, +{lead} h</td>"
+                f"<td>Últimos {days} dias<small>{lead} h antes</small></td>"
                 f"<td>{cell(days, lead, 'n')}</td>"
-                f"<td>{cell(days, lead, 'mae_cm')}</td>"
+                f"<td class=\"forte\">{cell(days, lead, 'mae_cm')}</td>"
                 f"<td>{cell(days, lead, 'mae_persistencia_cm')}</td>"
                 f"<td>{cell(days, lead, 'cobertura_p10_p90')}</td>"
                 "</tr>"
@@ -153,66 +192,50 @@ def html_page(summary: dict) -> str:
         )
     recent = "\n".join(recent_rows) or "<tr><td colspan=\"5\">Ainda não há previsão com a hora alvo já observada.</td></tr>"
     published = model.PUBLISHED
+    ate = pd.Timestamp(summary["ate_utc"], tz="UTC").tz_convert("America/Sao_Paulo").strftime("%d/%m/%Y, %Hh")
     inicio = ""
     if summary.get("primeira_emissao"):
         inicio = f" A primeira emissão gravada é de {html.escape(summary['primeira_emissao'])}."
     curto = " 30 e 90 dias ainda são o mesmo período." if summary.get("livro_curto") else ""
-    contexto = (
-        f"<p>Estas contas reúnem todas as cotas já comparadas.{inicio}{curto} "
-        f"Na faixa de 600 a 1000 cm, o teste de dez/2025 a dez/2026 deu "
-        f"{published['mae_faixa_cm']['24']} cm em 24 h, contra "
-        f"{published['mae_faixa_persistencia_cm']['24']} cm se a cota ficasse igual.</p>"
-    )
-    return f"""<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verificação — Balsa Porto Mauá</title>
-<style>
-body {{ font: 16px/1.4 system-ui, sans-serif; margin: 0; color: #1a1a1a; }}
-.banner {{ background: #1d4e89; color: #fff; padding: 0.7rem; border-radius: 8px; font-weight: 700; }}
-main {{ max-width: 40rem; margin: 0 auto; padding: 1rem; }}
-table {{ width: 100%; border-collapse: collapse; font-size: 0.9rem; }}
-th, td {{ text-align: right; padding: 0.3rem; border-bottom: 1px solid #ddd; }}
-th:first-child, td:first-child {{ text-align: left; }}
-@media (max-width: 559px) {{
-  table {{ font-size: 0.82rem; }}
-  th, td {{ padding: 0.28rem 0.1rem; }}
-  td:nth-child(n+2) {{ white-space: nowrap; }}
-}}
-a {{ color: #1d4e89; }}
-</style>
-</head>
-<body>
+    return panel.head(
+        "Verificação das previsões, balsa Porto Mauá",
+        "Quanto cada previsão da cota em Porto Mauá errou, comparada com o que a régua marcou depois.",
+    ) + f"""<body>
+<header class="topo"><div class="miolo">
+<h1>Balsa Porto Mauá–Alba Posse</h1>
+<nav><a href="index.html">Voltar ao painel</a></nav>
+</div></header>
+<div class="nota-oficial"><div class="miolo">{panel.OFFICIAL}</div></div>
 <main>
-<p class="banner">Experimental, não oficial. Ferramenta complementar; a referência oficial é o SGB e a Defesa Civil.</p>
-<h1>Verificação</h1>
-<p>Cada previsão emitida fica gravada e é comparada com a cota que a régua mostrou depois.
-O erro é o da mediana. A persistência é “a cota fica igual”. Até {html.escape(summary["ate_utc"])} UTC.</p>
-{contexto}
-<table>
-<thead><tr><th>Janela</th><th>n</th><th>Erro (cm)</th><th>Persistência (cm)</th><th>Cobertura P10–P90</th></tr></thead>
+<section class="parte"><div class="miolo">
+<h2>Verificação das previsões</h2>
+<p>Cada previsão emitida fica gravada e é comparada com a cota que a régua mostrou depois. O erro é a distância média entre as duas, em cm. A coluna “cota igual” mostra quanto erraria quem só repetisse a cota do dia. Contas até {ate}.</p>
+<p>Estas contas reúnem todas as cotas já comparadas.{inicio}{curto} Na faixa de 600 a 1000 cm, o teste de dez/2025 a dez/2026 deu {published['mae_faixa_cm']['24']} cm em 24 h, contra {published['mae_faixa_persistencia_cm']['24']} cm se a cota ficasse igual.</p>
+<table style="margin-top:20px">
+<thead><tr><th>Período</th><th>Previsões</th><th>Erro (cm)</th><th>Cota igual (cm)</th><th>Dentro da faixa provável</th></tr></thead>
 <tbody>
 {"".join(rows)}
 </tbody>
 </table>
-<h2>Últimas com 24 h já observadas</h2>
-<table>
-<thead><tr><th>Emissão</th><th>Cota</th><th>Previsto</th><th>Observado</th><th>Erro</th></tr></thead>
+</div></section>
+<section class="parte"><div class="miolo">
+<h2>As últimas, feitas 24 h antes</h2>
+<table style="margin-top:14px">
+<thead><tr><th>Feita em</th><th>Cota na hora</th><th>Previsto</th><th>Régua marcou</th><th>Erro</th></tr></thead>
 <tbody>
 {recent}
 </tbody>
 </table>
-<p><a href="index.html">Voltar ao painel</a></p>
+</div></section>
 </main>
-</body>
+{panel.footer()}</body>
 </html>
 """
 
 
-def write_page(path: Path = PAGE, ledger: Path = LEDGER) -> Path:
-    obs = data.ana_observed("74720000")
+def write_page(path: Path = PAGE, ledger: Path = LEDGER, obs: pd.Series | None = None) -> Path:
+    """``obs``: o histórico guardado. Sem ele vale o disco, que no Actions não tem os meses fechados depois do último envio."""
+    obs = data.ana_observed("74720000") if obs is None else obs
     summary = score(_read(ledger), obs)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html_page(summary), encoding="utf-8")

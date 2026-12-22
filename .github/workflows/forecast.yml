@@ -105,6 +105,8 @@ jobs:
           git fetch origin previsao || true
           if git rev-parse --verify origin/previsao >/dev/null 2>&1; then
             git checkout origin/previsao -- data/product/ledger.jsonl || true
+            # Série histórica da página. Na primeira rodada ainda não existe no branch.
+            git checkout origin/previsao -- site/historico.json || true
           fi
       # Só a rodada do ECMWF que o arquivamento já gravou. Não baixa o ensemble de novo.
       - name: Ensemble ECMWF arquivado

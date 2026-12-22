@@ -22,7 +22,7 @@ import pandas as pd
 from src.backtest import config, data, emissions
 from src.features import table
 from src.models import baselines, calibration
-from src.product import model, panel, verify
+from src.product import history, model, panel, verify
 from src.product.model import RAIN_LEADS
 
 FORECAST_JSON = model.DIR / "forecast.json"
@@ -425,8 +425,17 @@ def write_outputs(doc: dict) -> None:
     model.DIR.mkdir(parents=True, exist_ok=True)
     FORECAST_JSON.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     verify.append(doc)
-    panel.write(keep_last(doc, verify.read_records()))
-    verify.write_page()
+    records = verify.read_records()
+    page = keep_last(doc, records)
+    series = placar = full = None
+    try:
+        series = history.update()
+        full = history.with_observed(series, page.get("observado") or [])
+        placar = verify.placar(records, full)
+    except Exception as error:  # noqa: BLE001 - o histórico não pode derrubar a previsão
+        print(f"histórico erro: {error!r}"[:200], flush=True)
+    panel.write(page, series=series, placar=placar)
+    verify.write_page(obs=full)
 
 
 def main() -> int:

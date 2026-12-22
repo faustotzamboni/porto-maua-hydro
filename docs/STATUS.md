@@ -4,6 +4,22 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 22/12/2026: página redesenhada, com histórico, previsto × real e autoria (feito pelo Claude)
+
+Aprovada pelo usuário e enviada ao `main` em 22/12/2026. `python scratch/previa.py` gera uma prévia local em `scratch/previa/`.
+
+- Ordem nova: a resposta com a régua, os próximos três dias (gráfico e uma tabela só, com hora de relógio), previsto × real, histórico e cheias, como funciona, autor.
+- `src/product/web/painel.css` e `painel.js`: estilo e gráficos, embutidos no HTML por `panel.py`. Os gráficos são desenhados no navegador, na largura da tela. Sem JavaScript, ficam o topo e as tabelas.
+- `src/product/history.py`: `site/historico.json`, cota de hora em hora desde 21/12/2018 (cerca de 300 KB, 52 KB comprimido). É regravado quando entra um dia novo e volta do branch `previsao` a cada rodada (`forecast.yml`). Ele passa a alimentar também a verificação, que depois de 8/1 perderia as leituras de 17 a 31/12.
+- `verify.placar`: previsto × real em 24, 48 e 72 h, só com emissões publicadas, últimos 30 dias.
+- Autoria: rodapé "Criado por Fausto Thomas Zamboni", `<meta name="author">` e link do repositório.
+
+Livro até 22/12 13:00 UTC, erro médio do p50 contra repetir a cota do dia: 24 h, 76 contra 120 cm (230 emissões); 48 h, 179 contra 205 (210); 72 h, 202 contra 258 (197). A cota ficou na faixa P10–P90 em 53%, 57% e 60% das horas; o esperado é 80%. O período é curto e tem uma cheia. Quando o rio passou de 800 cm (14/12 22h de Brasília), a previsão de 24 h antes dizia 443 cm.
+
+O histórico tem 25 passagens de 800 cm (separadas por mais de 72 h), 9 em 2026. Faltam 55% das leituras horárias de 2019 a 2021, então pode ter havido mais.
+
+`python -m pytest -q`: 179 passed. Uma rodada completa em cópia limpa, só com o que está no git, gerou a página, a verificação e o histórico.
+
 ## 22/12/2026: a página mantém a última previsão quando a ANA não responde (feito pelo Claude)
 
 A rota 2 salvou 6 emissões de 20 a 22/12, mas 12 de 53 ainda saíram sem previsão. Nelas o runner não chegou à ANA pelas duas rotas, que ficam no mesmo host: na maioria a conexão falhou em 0,2 s (`Network is unreachable`), nas outras o login deu 504. Desde 08/12, 53 de 300 emissões ficaram sem previsão, todas com uma boa de 1 a 5 h antes.

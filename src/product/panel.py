@@ -1,4 +1,10 @@
-"""Painel estático, legível no celular, a partir do JSON da previsão."""
+"""Página pública, a partir do JSON da previsão.
+
+Ordem da página: a resposta (dá para atravessar?), os próximos três dias, o quanto a previsão
+acertou, o histórico e as cheias, como funciona, e o autor. O estilo e os gráficos ficam em
+``web/painel.css`` e ``web/painel.js`` e entram inteiros no HTML: a página é um arquivo só, e o
+celular nunca pega um script velho com dados novos. Só ``historico.json`` é buscado à parte.
+"""
 
 from __future__ import annotations
 
@@ -9,537 +15,473 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.product import model
+from src.product import history, model
 
 PAGE = model.ROOT / "site" / "index.html"
-
-
-def _br(iso: str | None) -> str:
-    if not iso:
-        return "—"
-    return pd.Timestamp(iso).tz_convert("America/Sao_Paulo").strftime("%d/%m %H:%M")
-
-
-def _pct(value: float) -> str:
-    if value < 0.005:
-        return "abaixo de 1%"
-    return f"{value * 100:.0f}%"
-
-
-def _one_chance(value: float, hour: int, level: int) -> str:
-    if value < 0.005:
-        return f"a chance de passar de {level} cm fica abaixo de 1%"
-    return f"a maior chance de passar de {level} cm é {_pct(value)}, por volta de +{hour} h"
-
-
-def _chance(hours: list[dict]) -> str:
-    window = [item for item in hours if 1 <= item["h"] <= 24]
-    if not window:
-        return ""
-    top = max(window, key=lambda item: item["p800"])
-    attention = max(window, key=lambda item: item["p720"])
-    return (
-        f"Nas próximas 24 h, {_one_chance(top['p800'], top['h'], 800)}. "
-        f"{_one_chance(attention['p720'], attention['h'], 720).capitalize()}."
-    )
-
-
-TABLE_HOURS = (6, 12, 24, 48, 72)
+WEB = Path(__file__).resolve().parent / "web"
+URL = "https://faustotzamboni.github.io/porto-maua-hydro/"
+REPO = "https://github.com/faustotzamboni/porto-maua-hydro"
+AUTHOR = "Fausto Thomas Zamboni"
 TZ = "America/Sao_Paulo"
 DAYS = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
-PAST_H, AHEAD_H = 72, 72
+MONTHS = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+TABLE_HOURS = (6, 12, 24, 48, 72)
 STOP_CM, ATTENTION_CM = 800, 720
-# Abaixo disso a escala não vai até 800 cm e o rio observado não fica achatado no fundo.
-SHOW_STOP_FROM_CM = 600
-MIN_SPAN_CM = 200
-
-# Um SVG por largura de tela: num viewBox só, o texto sai minúsculo no celular ou enorme no PC.
-LAYOUTS = {
-    "estreito": {"width": 360, "left": 32, "right": 8, "top": 12, "bottom": 34, "unit_per_cm": 0.42,
-                 "min_h": 180, "max_h": 300, "font": 11, "tick_font": 9.5, "hour_step": 12, "day": "%a %d"},
-    "largo": {"width": 600, "left": 40, "right": 10, "top": 14, "bottom": 38, "unit_per_cm": 0.55,
-              "min_h": 220, "max_h": 380, "font": 12, "tick_font": 10.5, "hour_step": 6, "day": "%a %d/%m"},
-}
-COLORS = {"obs": "#4a5663", "median": "#1d4e89", "band": "#cfe0f3", "dry": "#9a6b12", "stop": "#9b1c1c",
-          "stop_zone": "#fbe5e5", "attention": "#b07d1a", "grid": "#e4e7eb", "day": "#c4cad1", "text": "#3a3a3a"}
+RECENT_DAYS = 30
+FLOODS_SHOWN = 8
+OFFICIAL = "Experimental, não oficial. Ferramenta complementar; a referência oficial é o SGB e a Defesa Civil."
+ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2317202a'/%3E"
+        "%3Cpath fill='%23fff' d='M5 1h6v14H5z'/%3E%3Cpath fill='%2317202a' d='M5 3h3v2H5zM5 7h3v2H5zM5 11h3v2H5z'/%3E"
+        "%3Cpath fill='%23b3261e' d='M3 5.4h10v1.2H3z'/%3E%3C/svg%3E")
 
 
-def _local(ts: pd.Timestamp) -> pd.Timestamp:
+def _local(ts) -> pd.Timestamp:
     return pd.Timestamp(ts).tz_convert(TZ)
 
 
-def _day_label(ts: pd.Timestamp, fmt: str) -> str:
+def _br(iso: str | None) -> str:
+    return "—" if not iso else _local(iso).strftime("%d/%m %H:%M")
+
+
+def _hour(ts) -> str:
     local = _local(ts)
-    return fmt.replace("%a", DAYS[local.weekday()]).replace("%d", f"{local.day:02d}").replace("%m", f"{local.month:02d}")
+    return f"{local.hour}h" + (f"{local.minute:02d}" if local.minute else "")
 
 
-def _when_label(ts: pd.Timestamp) -> str:
+def _when(ts) -> str:
     local = _local(ts)
-    return f"{DAYS[local.weekday()]} {local:%d/%m}, {local.hour}h" + (f"{local.minute:02d}" if local.minute else "")
+    return f"{DAYS[local.weekday()]} {local:%d/%m}, {_hour(ts)}"
 
 
-def _series(doc: dict) -> dict:
-    """Pontos do gráfico em horas desde a emissão: observado, faixa, mediana e sem chuva."""
-    issued = pd.Timestamp(doc["emitido_em"])
-    obs = []
-    for item in doc.get("observado") or []:
-        t = pd.Timestamp(item["t"])
-        hour = (t - issued) / pd.Timedelta(hours=1)
-        if -PAST_H <= hour <= 0.5:
-            obs.append((hour, float(item["cm"]), t))
-    future = [item for item in doc.get("horas") or [] if 0 <= item["h"] <= AHEAD_H]
-    dry = [(item["h"], item["sem_chuva"]) for item in future if item.get("sem_chuva")]
-    if dry:
-        start = next((item for item in future if item["h"] == dry[0][0] - 1), None)
-        if start is not None:
-            dry.insert(0, (start["h"], start))
-    now = None
-    if doc.get("cota_cm") is not None and doc.get("cota_lida_em"):
-        t = pd.Timestamp(doc["cota_lida_em"])
-        now = ((t - issued) / pd.Timedelta(hours=1), float(doc["cota_cm"]), t)
-    return {"issued": issued, "obs": obs, "future": future, "dry": dry, "now": now}
+def _date(ts) -> str:
+    local = _local(ts)
+    return f"{local.day} {MONTHS[local.month - 1]} {local.year}"
 
 
-def _scale(series: dict) -> tuple[float, float, bool]:
-    levels = [level for _h, level, _t in series["obs"]]
-    levels += [item["p10"] for item in series["future"]] + [item["p90"] for item in series["future"]]
-    levels += [item["p50"] for _h, item in series["dry"]]
-    if series["now"]:
-        levels.append(series["now"][1])
-    lo = max(0.0, np.floor((min(levels) - 25) / 50) * 50)
-    hi = max(levels)
-    show_stop = hi >= SHOW_STOP_FROM_CM
-    top = np.ceil((hi + 25) / 50) * 50
-    if show_stop:
-        top = max(top, STOP_CM + 50)
-    if top - lo < MIN_SPAN_CM:
-        lo = max(0.0, top - MIN_SPAN_CM)
-        top = max(top, lo + MIN_SPAN_CM)
-    return float(lo), float(top), show_stop
+def _pct(value: float) -> str:
+    return "menos de 1%" if value < 0.005 else f"{value * 100:.0f}%"
 
 
-def _halo(text: str, x: float, y: float, size: float, color: str, anchor: str = "start", weight: str = "400",
-          css: str = "") -> str:
-    cls = f' class="{css}"' if css else ""
-    return (f'<text{cls} x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{color}" text-anchor="{anchor}" '
-            f'font-weight="{weight}" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">'
-            f'{html.escape(text)}</text>')
+def _ms(ts) -> int:
+    return int(pd.Timestamp(ts).timestamp() * 1000)
 
 
-def _svg(doc: dict, series: dict, name: str, lay: dict) -> tuple[str, list]:
-    lo, top, show_stop = _scale(series)
-    font, tick = lay["font"], lay["tick_font"]
-    extra_top = 0 if show_stop else font + 6
-    inner_h = float(np.clip((top - lo) * lay["unit_per_cm"], lay["min_h"], lay["max_h"]))
-    y_top = lay["top"] + extra_top
-    width = lay["width"]
-    height = y_top + inner_h + lay["bottom"]
-    x_left, x_right = lay["left"], width - lay["right"]
-    issued = series["issued"]
-
-    def x(hour: float) -> float:
-        return x_left + (x_right - x_left) * (hour + PAST_H) / (PAST_H + AHEAD_H)
-
-    def y(level: float) -> float:
-        return y_top + inner_h * (top - level) / (top - lo)
-
-    def pts(pairs) -> str:
-        return " ".join(f"{x(h):.1f},{y(v):.1f}" for h, v in pairs)
-
-    out = [f'<svg class="grafico" data-layout="{name}" viewBox="0 0 {width} {height:.0f}" role="img" '
-           f'aria-label="Cota observada nos últimos 3 dias e prevista nas próximas 72 horas" '
-           f'data-t0="{int((issued - pd.Timedelta(hours=PAST_H)).timestamp() * 1000)}" '
-           f'data-t1="{int((issued + pd.Timedelta(hours=AHEAD_H)).timestamp() * 1000)}" '
-           f'data-x0="{x_left}" data-x1="{x_right}">']
-    if show_stop:
-        out.append(f'<rect x="{x_left}" y="{y_top:.1f}" width="{x_right - x_left}" height="{y(STOP_CM) - y_top:.1f}" '
-                   f'fill="{COLORS["stop_zone"]}"/>')
-    level = np.ceil(lo / 100) * 100
-    while level <= top:
-        color = COLORS["stop"] if level == STOP_CM else COLORS["text"]
-        weight = "700" if level == STOP_CM else "400"
-        if level != STOP_CM:
-            out.append(f'<line x1="{x_left}" x2="{x_right}" y1="{y(level):.1f}" y2="{y(level):.1f}" stroke="{COLORS["grid"]}"/>')
-        out.append(f'<text x="{x_left - 4}" y="{y(level) + tick * 0.35:.1f}" font-size="{tick}" fill="{color}" '
-                   f'text-anchor="end" font-weight="{weight}">{int(level)}</text>')
-        level += 100
-    out.append(f'<text x="{x_left - 4}" y="{y_top - 3:.1f}" font-size="{tick}" fill="{COLORS["text"]}" text-anchor="end">cm</text>')
-    if not show_stop:
-        out.append(f'<text x="{x_left - 4}" y="{lay["top"] + font * 0.4:.1f}" font-size="{tick}" fill="{COLORS["stop"]}" '
-                   f'text-anchor="end" font-weight="700">800</text>')
-        out.append(_halo("↑ paralisação, acima da escala", x_left + 4, lay["top"] + font * 0.4, tick, COLORS["stop"]))
-    # Eixo do tempo, na hora de Brasília: marca a cada hour_step e o dia embaixo, no meio-dia.
-    t0 = issued - pd.Timedelta(hours=PAST_H)
-    t1 = issued + pd.Timedelta(hours=AHEAD_H)
-    tick_t = _local(t0).ceil("h")
-    while tick_t.hour % lay["hour_step"]:
-        tick_t += pd.Timedelta(hours=1)
-    base_y = y_top + inner_h
-    while tick_t <= _local(t1):
-        hour = (tick_t - issued) / pd.Timedelta(hours=1)
-        xx = x(hour)
-        midnight = tick_t.hour == 0
-        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="{y_top:.1f}" y2="{base_y + (5 if midnight else 3):.1f}" '
-                   f'stroke="{COLORS["day"] if midnight else COLORS["grid"]}"/>')
-        out.append(f'<text x="{xx:.1f}" y="{base_y + tick + 4:.1f}" font-size="{tick}" fill="{COLORS["text"]}" '
-                   f'text-anchor="middle">{tick_t.hour}h</text>')
-        if tick_t.hour == 12:
-            out.append(f'<text x="{xx:.1f}" y="{base_y + 2 * tick + 9:.1f}" font-size="{tick}" fill="{COLORS["text"]}" '
-                       f'text-anchor="middle" font-weight="700">{_day_label(tick_t, lay["day"])}</text>')
-        tick_t += pd.Timedelta(hours=lay["hour_step"])
-    if show_stop:
-        out.append(f'<line x1="{x_left}" x2="{x_right}" y1="{y(STOP_CM):.1f}" y2="{y(STOP_CM):.1f}" '
-                   f'stroke="{COLORS["stop"]}" stroke-width="1.2"/>')
-        out.append(_halo("paralisação", x_left + 4, y(STOP_CM) - 4, tick, COLORS["stop"]))
-    if lo < ATTENTION_CM < top:
-        out.append(f'<line x1="{x_left}" x2="{x_right}" y1="{y(ATTENTION_CM):.1f}" y2="{y(ATTENTION_CM):.1f}" '
-                   f'stroke="{COLORS["attention"]}" stroke-dasharray="4 3"/>')
-        out.append(_halo("atenção 720", x_left + 4, y(ATTENTION_CM) - 4, tick, COLORS["attention"]))
-    future = series["future"]
-    if future:
-        upper = [(item["h"], item["p90"]) for item in future]
-        lower = [(item["h"], item["p10"]) for item in reversed(future)]
-        out.append(f'<polygon fill="{COLORS["band"]}" fill-opacity="0.85" points="{pts(upper + lower)}"/>')
-    obs_pairs = [(h, v) for h, v, _t in series["obs"]]
-    if series["now"] and (not obs_pairs or series["now"][0] > obs_pairs[-1][0]):
-        obs_pairs.append(series["now"][:2])
-    if obs_pairs:
-        out.append(f'<polyline fill="none" stroke="{COLORS["obs"]}" stroke-width="2" stroke-linejoin="round" '
-                   f'points="{pts(obs_pairs)}"/>')
-    if series["dry"]:
-        out.append(f'<polyline fill="none" stroke="{COLORS["dry"]}" stroke-width="2" stroke-dasharray="6 4" '
-                   f'points="{pts([(h, item["p50"]) for h, item in series["dry"]])}"/>')
-    if future:
-        out.append(f'<polyline fill="none" stroke="{COLORS["median"]}" stroke-width="2.4" stroke-linejoin="round" '
-                   f'points="{pts([(item["h"], item["p50"]) for item in future])}"/>')
-    out.append(f'<line class="agora" x1="{x(0):.1f}" x2="{x(0):.1f}" y1="{y_top:.1f}" y2="{base_y:.1f}" '
-               f'stroke="#111" stroke-width="1.2" stroke-dasharray="2 2"/>')
-    out.append(_halo("agora", x(0), y_top + font, tick, "#111", "middle", "700", "agora-rotulo"))
-    if series["now"]:
-        hour, level, _t = series["now"]
-        out.append(f'<circle cx="{x(hour):.1f}" cy="{y(level):.1f}" r="4" fill="{COLORS["obs"]}" stroke="#fff" stroke-width="1.5"/>')
-        out.append(_halo(f"{level:.0f} cm", x(hour) - 7, y(level) - 8, font, "#111", "end", "700"))
-    if future:
-        last = future[-1]
-        rain_name = "chuva" if name == "estreito" else "com chuva prevista"
-        ends = [(rain_name if doc.get("chuva_prevista") else "mediana", last["p50"], COLORS["median"])]
-        if series["dry"]:
-            ends.append(("sem chuva", series["dry"][-1][1]["p50"], COLORS["dry"]))
-        ends.sort(key=lambda item: -item[1])
-        gap = font + 3
-        y_end = [y(level) for _label, level, _c in ends]
-        if len(ends) == 1:
-            ys = [y_end[0] - (font + 2)]
-        else:
-            ys = [y_end[0] - (font + 4), y_end[1] + font + 4]
-            if ys[1] - ys[0] < gap:
-                mid = (ys[0] + ys[1]) / 2
-                ys = [mid - gap / 2, mid + gap / 2]
-        for (label, level, color), yy in zip(ends, ys):
-            yy = float(np.clip(yy, y_top + font, base_y - 3))
-            out.append(_halo(f"{label}: {level:.0f} cm", x_right - 2, yy, font, color, "end", "700"))
-    out.append(f'<line class="cursor" x1="0" x2="0" y1="{y_top:.1f}" y2="{base_y:.1f}" stroke="#111" '
-               f'stroke-width="1" style="display:none"/>')
-    out.append('<circle class="cursor-ponto" r="4.5" fill="#fff" stroke="#111" stroke-width="2" style="display:none"/>')
-    out.append(f'<rect x="{x_left}" y="{y_top:.1f}" width="{x_right - x_left}" height="{inner_h:.1f}" fill="transparent"/>')
-    out.append("</svg>")
-    points = []
-    for hour, level, t in series["obs"]:
-        points.append([round(x(hour), 1), round(y(level), 1), _when_label(t), f"Observado: {level:.0f} cm"])
-    for item in future:
-        t = issued + pd.Timedelta(hours=item["h"])
-        lines = [f"{_when_label(t)} (+{item['h']} h)", f"Mediana: {item['p50']:.0f} cm",
-                 f"Faixa P10–P90: {item['p10']:.0f}–{item['p90']:.0f} cm",
-                 f"Chance de passar de 800 cm: {_pct(item['p800'])}"]
-        if item.get("sem_chuva"):
-            lines.append(f"Sem chuva: {item['sem_chuva']['p50']:.0f} cm")
-        points.append([round(x(item["h"]), 1), round(y(item["p50"]), 1), *lines])
-    return "\n".join(out), points
+def _css() -> str:
+    return (WEB / "painel.css").read_text(encoding="utf-8")
 
 
-def _chart(doc: dict) -> str:
-    """Dois SVG escritos aqui (celular e PC) e os pontos da dica, lidos pelo script da página."""
-    series = _series(doc)
-    if not series["future"] and not series["obs"]:
-        return ""
-    blocks, data = [], {}
-    for name, lay in LAYOUTS.items():
-        svg, points = _svg(doc, series, name, lay)
-        data[name] = points
-        blocks.append(f'<div class="grafico-caixa {name}">\n{svg}\n<div class="dica" hidden></div>\n</div>')
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    legend = "Cinza: a régua até agora. Azul: o previsto. Toque para ver o valor."
-    if series["dry"]:
-        legend += " Tracejado: se não chover."
-    return ("\n".join(blocks) + f'\n<script type="application/json" id="dados-grafico">{payload}</script>'
-            + f'\n<p class="legend">{html.escape(legend)}</p>')
-
-
-def _row(label: str, item: dict) -> str:
-    return (
-        "<tr>"
-        f"<td>{html.escape(label)}</td>"
-        f"<td>{item['p50']:.0f}</td>"
-        f"<td>{item['p10']:.0f}–{item['p90']:.0f}</td>"
-        f"<td>{_pct(item['p800'])}</td>"
-        "</tr>"
-    )
-
-
-def _plain_chance(hours: list[dict]) -> str:
-    window = [item for item in hours if 1 <= item["h"] <= 24]
-    if not window:
-        return ""
-    top = max(window, key=lambda item: item["p800"])
-    if top["p800"] < 0.005:
-        return "Nas próximas 24 h, a chance de passar de 800 cm fica abaixo de 1%."
-    return (
-        f"Nas próximas 24 h, a chance de passar de 800 cm chega a {_pct(top['p800'])}, "
-        f"por volta de +{top['h']} h."
-    )
-
-
-def _plain_table(hours: list[dict]) -> str:
-    by_h = {item["h"]: item for item in hours}
-    rows = []
-    for hour in TABLE_HOURS:
-        item = by_h.get(hour)
-        if item is None:
-            continue
-        rows.append(
-            "<tr>"
-            f"<td>Em {hour} h</td>"
-            f"<td>{item['p50']:.0f} cm</td>"
-            f"<td>{_pct(item['p800'])}</td>"
-            "</tr>"
-        )
-    if not rows:
-        return ""
-    return (
-        "<table class=\"simples\"><thead><tr><th>Quando</th><th>Cota</th><th>Passar de 800</th></tr></thead><tbody>"
-        + "\n".join(rows) + "</tbody></table>"
-    )
-
-
-def _table(hours: list[dict]) -> str:
-    by_h = {item["h"]: item for item in hours}
-    rows = []
-    for hour in TABLE_HOURS:
-        item = by_h.get(hour)
-        if item is None:
-            continue
-        rows.append(_row(f"+{hour} h", item))
-        if item.get("sem_chuva"):
-            rows.append(_row(f"+{hour} h sem chuva", item["sem_chuva"]))
-    if not rows:
-        return ""
-    return (
-        "<table><thead><tr><th>Hora</th><th>Mediana</th><th>P10–P90</th><th>P(≥ 800)</th></tr></thead><tbody>"
-        + "\n".join(rows) + "</tbody></table>"
-    )
-
-
-def _alerts(doc: dict) -> str:
-    items = doc.get("alertas") or []
-    if not items:
-        return "<p class=\"meta\">Nenhum alerta oficial ativo da Defesa Civil para Porto Mauá.</p>"
-    rows = []
-    for item in items:
-        text = item.get("titulo") or "Alerta"
-        if item.get("detalhe"):
-            text += " — " + item["detalhe"]
-        if item.get("quando"):
-            text += " (" + item["quando"] + ")"
-        rows.append(f"<li>{html.escape(text)}</li>")
-    return "<ul>" + "".join(rows) + "</ul>"
-
-
-def _conference(doc: dict) -> str:
-    conf = doc.get("conferencia") or {}
-    if conf.get("ana_cm") is None and conf.get("climars_cm") is None:
-        return ""
-    parts = []
-    if conf.get("climars_cm") is not None:
-        parts.append(f"ClimaRS {conf['climars_cm']:.0f} cm às {_br(conf.get('climars_lida_em'))}")
-    if conf.get("ana_cm") is not None:
-        parts.append(f"ANA {conf['ana_cm']:.0f} cm às {_br(conf.get('ana_lida_em'))}")
-    diff = conf.get("diferenca_cm")
-    extra = f" Diferença {diff:+.0f} cm." if diff is not None else ""
-    return f"<p class=\"meta\">Mesma régua: {html.escape('; '.join(parts))}.{html.escape(extra)}</p>"
-
-
-def html_page(doc: dict) -> str:
-    cota = "—" if doc.get("cota_cm") is None else f"{doc['cota_cm']:.0f} cm"
-    fonte = html.escape(doc.get("cota_fonte") or "ANA")
-    sem_previsao = not doc.get("horas")
-    travessia = html.escape(doc.get("travessia") or "Travessia incerta nas próximas 24 h")
-    word = "incerta"
-    for name in ("provável", "improvável", "incerta"):
-        if name in (doc.get("travessia") or ""):
-            word = name
-            break
-    css_word = {"provável": "provavel", "improvável": "improvavel", "incerta": "incerta"}[word]
-    sem_previsao_html = ""
-    if sem_previsao:
-        # Em 19/12/2026 a página saiu sem horas e dizia "incerta", como se fosse uma previsão.
-        travessia, css_word = "Sem previsão nesta hora", "sem"
-        sem_previsao_html = (
-            '<p class="meta">As réguas da ANA que a previsão usa não responderam nesta hora. '
-            "A cota abaixo é a última leitura disponível. A previsão volta sozinha quando a ANA responder; "
-            "o painel tenta de novo a cada hora.</p>"
-        )
-    if doc.get("previsao_de"):
-        sem_previsao_html = (
-            f'<p class="meta">Previsão feita em {_br(doc["previsao_de"])}. A ANA não respondeu desde então, '
-            "e o painel tenta de novo a cada hora.</p>"
-        )
-    reserva = ""
-    if doc.get("reserva"):
-        reserva = f"<p class=\"meta\">Modelo em uso: {html.escape(doc['reserva'])}.</p>"
-    skill = doc.get("desempenho_publicado") or {"mae_faixa_cm": {"24": "—"}, "mae_faixa_persistencia_cm": {"24": "—"}}
-    limits = "".join(f"<li>{html.escape(text)}</li>" for text in doc.get("limitacoes") or [])
-    chance = _plain_chance(doc.get("horas") or [])
-    chance_html = f'<p class="chance">{html.escape(chance)}</p>' if chance else ""
+def head(title: str, description: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Balsa Porto Mauá</title>
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(description)}">
+<meta name="author" content="{AUTHOR}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(description)}">
+<meta property="og:url" content="{URL}">
+<link rel="icon" href="{ICON}">
 <style>
-body {{ font: 16px/1.4 system-ui, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }}
-main {{ max-width: 40rem; margin: 0 auto; padding: 1rem; }}
-h1 {{ font-size: 1.15rem; margin: 0 0 0.4rem; }}
-h2 {{ font-size: 1.05rem; margin: 1rem 0 0.3rem; }}
-.banner {{ background: #1d4e89; color: #fff; padding: 0.7rem; border-radius: 8px; font-weight: 700; }}
-.cota {{ font-size: 2.4rem; font-weight: 700; margin: 0.2rem 0; }}
-.alert {{ background: #9b1c1c; color: #fff; padding: 0.8rem; border-radius: 8px; font-weight: 700; }}
-.travessia {{ font-size: 1.25rem; font-weight: 700; margin: 0.4rem 0; }}
-.provavel {{ color: #1b7f3a; }}
-.incerta {{ color: #8a5a00; }}
-.sem {{ color: #555; }}
-.improvavel {{ color: #9b1c1c; }}
-svg {{ width: 100%; height: auto; display: block; font-family: inherit; }}
-.grafico-caixa {{ position: relative; margin: 0.6rem 0 0.2rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }}
-.grafico-caixa.largo {{ display: none; }}
-@media (min-width: 560px) {{ .grafico-caixa.estreito {{ display: none; }} .grafico-caixa.largo {{ display: block; }} }}
-.dica {{ position: absolute; top: 0.4rem; background: rgba(255,255,255,0.96); border: 1px solid #9aa5b1; border-radius: 6px;
-  padding: 0.35rem 0.5rem; font-size: 0.85rem; line-height: 1.3; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.15); max-width: 62%; }}
-.dica b {{ display: block; }}
-.legend, .meta, .skill {{ color: #333; font-size: 0.95rem; }}
-.chance {{ font-size: 1.05rem; margin: 0.8rem 0 0.4rem; }}
-details.mais {{ margin-top: 1.4rem; border-top: 1px solid #ddd; }}
-details.mais > summary {{ font-weight: 700; font-size: 1.05rem; cursor: pointer; padding: 0.7rem 0; }}
-table {{ width: 100%; border-collapse: collapse; font-size: 0.95rem; }}
-th, td {{ text-align: right; padding: 0.35rem 0.3rem; border-bottom: 1px solid #ddd; }}
-th:first-child, td:first-child {{ text-align: left; }}
-@media (max-width: 559px) {{
-  table {{ font-size: 0.82rem; }}
-  th, td {{ padding: 0.3rem 0.12rem; }}
-  td:nth-child(n+2) {{ white-space: nowrap; }}
-}}
-ul {{ padding-left: 1.1rem; }}
-a {{ color: #1d4e89; }}
-</style>
+{_css()}</style>
 </head>
-<body>
-<main>
-<p class="banner">Experimental, não oficial. Ferramenta complementar; a referência oficial é o SGB e a Defesa Civil.</p>
-<h1>Balsa Porto Mauá–Alba Posse</h1>
-<p class="travessia {css_word}">{travessia}</p>
-{sem_previsao_html}
-<p id="aviso-atraso" class="alert" role="alert" hidden>Dados atrasados. A previsão abaixo continua visível.</p>
-<p class="cota">{html.escape(cota)}</p>
-<p id="idade" class="meta" data-lido="{html.escape(doc.get("cota_lida_em") or "")}">Leitura de {_br(doc.get("cota_lida_em"))}, {fonte}.</p>
-{_chart(doc)}
+"""
+
+
+def footer() -> str:
+    year = pd.Timestamp.now(tz=TZ).year
+    return f"""<footer class="rodape"><div class="miolo">
+<p class="autor">Criado por {AUTHOR}</p>
+<p>Projeto independente e gratuito, feito para quem depende da balsa. © {year} {AUTHOR}.</p>
+<p><a href="{REPO}">Código, dados e registro de todas as previsões no GitHub</a></p>
+</div></footer>
+"""
+
+
+# ---------- topo: a resposta ----------
+
+def _chance(hours: list[dict], level: float | None) -> str:
+    """Maior chance de passar de 800 cm em 24 h e no resto do prazo. Com o rio já acima, a de continuar acima."""
+    day = [item for item in hours if 1 <= item["h"] <= 24]
+    if not day:
+        return ""
+    if level is not None and level >= STOP_CM:
+        text = f"Chance de o rio ainda estar acima de {STOP_CM} cm: {_pct(day[-1]['p800'])} em {day[-1]['h']} h"
+        return text + (f", {_pct(hours[-1]['p800'])} em {hours[-1]['h']} h." if hours[-1]["h"] > 24 else ".")
+    first = max(day, key=lambda item: item["p800"])["p800"]
+    last_h = max(item["h"] for item in hours)
+    whole = max(item["p800"] for item in hours if item["h"] >= 1)
+    if last_h <= 24 or _pct(first) == _pct(whole):
+        return f"Chance de o rio passar de {STOP_CM} cm nas próximas {last_h} h: {_pct(whole)}."
+    return f"Chance de o rio passar de {STOP_CM} cm: {_pct(first)} em 24 h, {_pct(whole)} em {last_h} h."
+
+
+def _facts(doc: dict) -> str:
+    level = doc.get("cota_cm")
+    if level is None:
+        return ""
+    gap = STOP_CM - level
+    if gap > 0:
+        parts = [f"Faltam {gap:.0f} cm para os {STOP_CM} cm em que a balsa para."]
+    else:
+        parts = [f"Está {-gap:.0f} cm acima dos {STOP_CM} cm em que a balsa para."]
+    read_at = pd.Timestamp(doc["cota_lida_em"]) if doc.get("cota_lida_em") else None
+    if read_at is not None:
+        target = read_at - pd.Timedelta(hours=24)
+        near = [(abs(pd.Timestamp(i["t"]) - target), i["cm"]) for i in doc.get("observado") or []]
+        near = [item for item in near if item[0] <= pd.Timedelta(hours=1)]
+        if near:
+            change = level - min(near, key=lambda item: item[0])[1]
+            if abs(change) < 3:
+                parts.insert(0, "O rio está parado em relação a ontem.")
+            else:
+                parts.insert(0, f"O rio {'subiu' if change > 0 else 'desceu'} {abs(change):.0f} cm em 24 h.")
+    return " ".join(parts)
+
+
+def _gauge(level: float | None) -> str:
+    """A régua do porto: placa branca com blocos de 20 cm, água até a cota de agora e a marca dos 800 cm."""
+    top = max(1000, int(np.ceil(((level or 0) + 60) / 100)) * 100)
+    height, y0 = 300, 6
+
+    def y(value: float) -> float:
+        return y0 + (height - y0) * (top - value) / top
+
+    out = [f'<svg class="regua" viewBox="0 0 150 {height}" preserveAspectRatio="xMidYMax meet" role="img" '
+           f'aria-label="Régua com a cota atual e a cota de parada">',
+           f'<rect x="52" y="{y0}" width="40" height="{height - y0}" fill="#fff"/>']
+    for value in range(0, top, 40):
+        out.append(f'<rect x="52" y="{y(value + 20):.1f}" width="13" height="{y(value) - y(value + 20):.1f}" fill="#17202a"/>')
+    for value in range(100, top, 200 if top > 1300 else 100):
+        if value != STOP_CM:
+            out.append(f'<text x="88" y="{y(value) + 4.5:.1f}" font-size="13" font-weight="700" fill="#17202a" text-anchor="end">{value // 100}</text>')
+    if level is not None:
+        yy = y(level)
+        # A água passa dos lados do desenho e atravessa a faixa inteira, por trás do texto.
+        out.append(f'<path d="M-3000 {yy:.1f}q17 -5 34 0' + "t34 0" * 176 + f'V{height + 4}H-3000Z" fill="#0b2c47" fill-opacity="0.5"/>')
+    out.append(f'<path d="M46 {y(STOP_CM):.1f}H98" stroke="#d6281e" stroke-width="4"/>')
+    out.append(f'<text x="104" y="{y(STOP_CM) + 5:.1f}" font-size="15" font-weight="700" fill="#fff">{STOP_CM}</text>')
+    if level is not None and abs(level - STOP_CM) > 45:
+        yy = min(max(y(level), 20), height - 8)
+        out.append(f'<text x="104" y="{yy + 20 if yy < height - 24 else yy - 8:.1f}" font-size="15" font-weight="700" fill="#fff">{level:.0f}</text>')
+    return "".join(out) + "</svg>"
+
+
+def _hero(doc: dict) -> str:
+    hours = doc.get("horas") or []
+    title = doc.get("travessia") or "Travessia incerta nas próximas 24 h"
+    css = next((c for name, c in (("improvável", "improvavel"), ("provável", "provavel")) if name in title), "incerta")
+    note = ""
+    if not hours:
+        title, css = "Sem previsão nesta hora", "sem"
+        note = ("As réguas da ANA que a previsão usa não responderam nesta hora. A cota mostrada é a última leitura "
+                "disponível. O painel tenta de novo a cada hora.")
+    elif doc.get("previsao_de"):
+        note = f"Previsão feita em {_br(doc['previsao_de'])}. A ANA não respondeu desde então, e o painel tenta de novo a cada hora."
+    note_html = f'<p class="meta">{html.escape(note)}</p>' if note else ""
+    chance = _chance(hours, doc.get("cota_cm"))
+    chance_html = f'<p class="chance">{html.escape(chance)}</p>' if chance else ""
+    level = doc.get("cota_cm")
+    source = html.escape(doc.get("cota_fonte") or "ANA")
+    return f"""<section class="placa {css}"><div class="miolo">
+<div class="placa-texto">
+<div>
+<p class="travessia">{html.escape(title)}</p>
 {chance_html}
-{_plain_table(doc.get("horas") or [])}
-<details class="mais">
-<summary>Mais detalhes</summary>
-<p class="meta">Previsão emitida às {_br(doc.get("emitido_em"))} (horário de Brasília).</p>
+{note_html}
+<p id="aviso-atraso" class="alert" role="alert" hidden>Dados atrasados. A última leitura da régua tem mais de 3 horas.</p>
+</div>
+<div>
+<p class="cota">{"—" if level is None else f"{level:.0f} cm"}</p>
+<p id="idade" class="meta" data-lido="{html.escape(doc.get("cota_lida_em") or "")}">Leitura de {_br(doc.get("cota_lida_em"))}, {source}.</p>
+<p class="fatos">{html.escape(_facts(doc))}</p>
+</div>
+</div>
+{_gauge(level)}
+</div></section>
+"""
+
+
+# ---------- próximos três dias ----------
+
+def _table(doc: dict) -> str:
+    issued = pd.Timestamp(doc["emitido_em"])
+    by_h = {item["h"]: item for item in doc.get("horas") or []}
+    wanted = [h for h in TABLE_HOURS if h in by_h]
+    if not wanted:
+        return ""
+    if max(by_h) not in wanted and max(by_h) > 48:
+        wanted.append(max(by_h))
+    rows = []
+    for hour in wanted:
+        item = by_h[hour]
+        rows.append(
+            f"<tr><td>{_when(issued + pd.Timedelta(hours=hour))}<small>em {hour} h</small></td>"
+            f"<td class=\"forte\">{item['p50']:.0f} cm</td><td>{item['p10']:.0f} a {item['p90']:.0f}</td><td>{_pct(item['p800'])}</td></tr>"
+        )
+    return ("<table><thead><tr><th>Quando</th><th>Cota prevista</th><th>Faixa provável</th><th>Chance de estar acima de 800</th></tr></thead><tbody>"
+            + "\n".join(rows) + "</tbody></table>")
+
+
+def _chart_box(name: str, label: str) -> str:
+    return (f'<div class="grafico" id="{name}" tabindex="0" role="group" aria-label="{html.escape(label)}">'
+            '<div class="tela"></div><div class="dica" role="status" hidden></div></div>')
+
+
+def _forecast_section(doc: dict) -> str:
+    hours = doc.get("horas") or []
+    if not hours and not doc.get("observado"):
+        return ""
+    legend = ["<li><i></i>medido na régua</li>"]
+    if hours:
+        legend += ['<li><i class="l-prev"></i>previsto</li>', '<li><i class="l-faixa"></i>faixa provável</li>']
+    if any(item.get("sem_chuva") for item in hours):
+        legend.append('<li><i class="l-seco"></i>se não chover</li>')
+    return f"""<section class="parte" id="previsao"><div class="miolo">
+<h2>{'Os próximos três dias' if hours else 'Os últimos dias'}</h2>
+<div class="dupla">
+<div>
+<ul class="legenda">{"".join(legend)}</ul>
+{_chart_box("g-previsao", "Cota medida nos últimos dias e prevista para os próximos três. Use as setas para ler hora a hora.")}
+<noscript><p>O gráfico precisa de JavaScript. Os valores estão na tabela.</p></noscript>
+</div>
+<div>{_table(doc)}</div>
+</div>
+</div></section>
+"""
+
+
+# ---------- previsto e real ----------
+
+def _placar_sentence(lead: str, block: dict) -> str:
+    """Se o rio passou de 800 cm no período, conta isso primeiro: é o que decide a travessia."""
+    peak, cross = block["pico"], block.get("passou")
+    if cross:
+        text = (f"Quando o rio passou de {STOP_CM} cm, {_when(cross['t'])}, a previsão de {lead} h antes dizia {cross['p50']:.0f} cm. "
+                f"O pico foi de {peak['obs']:.0f} cm, e o maior valor previsto, {block['maior_previsto']:.0f} cm. ")
+    else:
+        text = (f"No ponto mais alto do período, {_when(peak['t'])}, a régua marcou {peak['obs']:.0f} cm. "
+                f"A previsão de {lead} h antes dizia {peak['p50']:.0f} cm. ")
+    return text + f"A cota ficou dentro da faixa provável em {100 * block['na_faixa']:.0f}% das horas; o esperado é 80%."
+
+
+def _placar_section(placar: dict | None) -> str:
+    if not placar:
+        return ""
+    first = min(block["pontos"][0][0] for block in placar.values())
+    options = []
+    for i, (lead, block) in enumerate(placar.items()):
+        options.append(
+            f'<label><input type="radio" name="antes" value="{lead}"{" checked" if i == 0 else ""}>'
+            f"<b>{lead} h antes</b><span>erro médio {block['erro_cm']:.0f}&nbsp;cm</span>"
+            f"<span>sem modelo, {block['erro_igual_cm']:.0f}&nbsp;cm</span></label>"
+        )
+    return f"""<section class="parte" id="acertos"><div class="miolo">
+<h2>O que foi previsto e o que o rio fez</h2>
+<p>Cada previsão publicada fica gravada e é comparada com a cota que a régua marcou depois. Nenhuma é refeita. “Sem modelo” é o erro de quem só repetisse a cota do dia. Escolha a antecedência (previsões desde {_local(first):%d/%m}):</p>
+<fieldset class="escolha"><legend>Antecedência da previsão</legend>{"".join(options)}</fieldset>
+<ul class="legenda"><li><i></i>medido na régua</li><li><i class="l-prev"></i>previsto</li><li><i class="l-faixa"></i>faixa provável</li></ul>
+{_chart_box("g-placar", "Cota prevista e cota medida, na mesma hora. Use as setas para ler hora a hora.")}
+<p id="placar-frase">{html.escape(_placar_sentence(next(iter(placar)), next(iter(placar.values()))))}</p>
+<p><a href="verificacao.html">Ver os números da verificação</a></p>
+</div></section>
+"""
+
+
+# ---------- histórico ----------
+
+def _flood_rows(floods: list[dict], highest: float) -> str:
+    rows = []
+    for item in floods:
+        width = 100 * (item["pico_cm"] - STOP_CM) / max(1.0, highest - STOP_CM)
+        rows.append(
+            f'<tr><td><button type="button" data-pico="{_ms(item["pico_em"])}">{_date(item["pico_em"])}</button></td>'
+            f"<td class=\"forte\">{item['pico_cm']:.0f} cm</td><td class=\"barra\"><i style=\"width:{max(1.0, width):.0f}%\"></i></td>"
+            f"<td>{item['horas']} h</td></tr>"
+        )
+    return "\n".join(rows)
+
+
+def _missing_note(series: pd.Series) -> str:
+    old = series[(series.index >= "2019-01-01") & (series.index < "2022-01-01")]
+    if old.empty:
+        return ""
+    share = 100 * float(old.isna().mean())
+    if share < 10:
+        return ""
+    return f" De 2019 a 2021 faltam {share:.0f}% das leituras de hora em hora, então pode ter havido mais."
+
+
+def _history_section(series: pd.Series | None) -> str:
+    if series is None or series.dropna().empty:
+        return ""
+    floods = history.floods(series)
+    since = _local(series.index[0]).year
+    this_year = _local(series.index[-1]).year
+    now = sum(_local(item["pico_em"]).year == this_year for item in floods)
+    highest = max((item["pico_cm"] for item in floods), default=float(STOP_CM))
+    table = ""
+    if floods:
+        older = floods[FLOODS_SHOWN:]
+        extra = ""
+        if older:
+            extra = f'<tbody id="cheias-antigas" hidden>{_flood_rows(older, highest)}</tbody>'
+        more = f'<button type="button" class="botao" id="cheias-mais">Mostrar todas as {len(floods)}</button>' if older else ""
+        table = f"""<h3 style="margin-top:34px">Vezes em que o rio passou de {STOP_CM} cm</h3>
+<p>Toque na data para ver a cheia no gráfico.{_missing_note(series)}</p>
+<table class="cheias" style="margin-top:10px"><thead><tr><th>Dia do pico</th><th>Pico</th><th class="barra"></th><th>Tempo acima de {STOP_CM}</th></tr></thead>
+<tbody>{_flood_rows(floods[:FLOODS_SHOWN], highest)}</tbody>{extra}</table>
+{more}"""
+    count = f"Pelo menos {len(floods)} vezes acima de {STOP_CM} cm desde {since}" + (f", {now} delas em {this_year}" if now else "") + "."
+    return f"""<section class="parte" id="historico"><div class="miolo">
+<h2>O rio desde {since}</h2>
+<p>{html.escape(count) if floods else ""}</p>
+<div class="controles">
+<div class="periodos" role="group" aria-label="Período">
+<button type="button" data-dias="30" aria-pressed="true">30 dias</button><button type="button" data-dias="365" aria-pressed="false">12 meses</button><button type="button" aria-pressed="false">Tudo</button>
+</div>
+<div class="andar"><button type="button" id="hist-antes" aria-label="Período anterior">‹</button><span id="hist-janela" aria-live="polite"></span><button type="button" id="hist-depois" aria-label="Período seguinte">›</button></div>
+</div>
+{_chart_box("g-historico", "Cota medida em Porto Mauá no período escolhido. Use as setas para percorrer.")}
+<p id="hist-erro" hidden>O histórico completo não carregou. Atualize a página para tentar de novo.</p>
+{table}
+</div></section>
+"""
+
+
+# ---------- como funciona ----------
+
+def _alert_items(doc: dict) -> str:
+    rows = []
+    for item in doc.get("alertas") or []:
+        text = item.get("titulo") or "Alerta"
+        if item.get("detalhe"):
+            text += ": " + item["detalhe"]
+        if item.get("quando"):
+            text += " (" + item["quando"] + ")"
+        rows.append(f"<li>{html.escape(text)}</li>")
+    return "<ul>" + "".join(rows) + "</ul>" if rows else ""
+
+
+def _conference(doc: dict) -> str:
+    conf = doc.get("conferencia") or {}
+    parts = []
+    if conf.get("climars_cm") is not None:
+        parts.append(f"ClimaRS {conf['climars_cm']:.0f} cm às {_br(conf.get('climars_lida_em'))}")
+    if conf.get("ana_cm") is not None:
+        parts.append(f"ANA {conf['ana_cm']:.0f} cm às {_br(conf.get('ana_lida_em'))}")
+    return f"<p>Mesma régua: {html.escape('; '.join(parts))}.</p>" if parts else ""
+
+
+def _about_section(doc: dict) -> str:
+    skill = doc.get("desempenho_publicado") or model.PUBLISHED
+    mae, same = skill["mae_faixa_cm"], skill["mae_faixa_persistencia_cm"]
+    limits = "".join(f"<li>{html.escape(text)}</li>" for text in doc.get("limitacoes") or [])
+    model_in_use = f"<p>Modelo em uso: {html.escape(doc['reserva'])}.</p>" if doc.get("reserva") else ""
+    no_alert = "" if doc.get("alertas") else "<p>Nenhum alerta oficial ativo da Defesa Civil para Porto Mauá.</p>"
+    return f"""<section class="parte" id="sobre"><div class="miolo">
+<h2>Como a previsão é feita</h2>
+<div class="sobre">
+<div>
+<p>A cada hora, o sistema lê as réguas de Porto Mauá, Alto Uruguai, Itapiranga, Iraí e Barra do Chapecó, a água que as usinas soltam e a chuva prevista. Com isso, calcula a cota das próximas 72 horas.</p>
+<p>No teste com um ano que o modelo não conhecia, de dez/2025 a dez/2026, com o rio entre 600 e 1000 cm, o erro médio em 24 h foi {mae["24"]} cm. Repetir a cota do dia erraria {same["24"]} cm. Em 72 h, foram {mae["72"]} contra {same["72"]} cm.</p>
+{model_in_use}
 {_conference(doc)}
-{reserva}
-<p class="meta">A faixa azul clara é o intervalo em que a cota cai na maior parte das vezes. A linha vermelha em 800 cm é a paralisação da balsa. A tracejada, quando aparece, é o previsto se não chover, a partir de 36 h.</p>
-{_table(doc.get("horas") or [])}
-<p class="skill">No teste de dez/2025 a dez/2026, o erro típico em 24 h na faixa de decisão foi {skill["mae_faixa_cm"]["24"]} cm, contra {skill["mae_faixa_persistencia_cm"]["24"]} cm se a cota ficasse igual. De 36 a 72 h a faixa cobre menos que o alvo.</p>
-<p class="meta"><a href="verificacao.html">Comparar com a cota que a régua mostrou depois</a></p>
-<h2>Alertas da Defesa Civil</h2>
-{_alerts(doc)}
-<h2>Limitações</h2>
-<ul>{limits}</ul>
-<h2>Fontes</h2>
+</div>
+<div>
+<h3>Onde ela falha</h3>
+<ul>{limits}<li>Com mais de 24 h de antecedência, cheias fortes podem ser subestimadas.</li></ul>
+</div>
+<div>
+<h3>Alertas oficiais</h3>
+{no_alert}
+<p>Para receber alertas da Defesa Civil por SMS, envie o CEP para 40199. Emergência: 199.</p>
+</div>
+<div>
+<h3>Fontes</h3>
 <ul>
+<li>ANA, telemetria das réguas</li>
 <li><a href="https://clima.rs.gov.br">ClimaRS</a>, portal oficial do RS</li>
-<li><a href="https://sace.sgb.gov.br/uruguai/">SGB SACE Uruguai</a></li>
-<li>Alertas por SMS da Defesa Civil: envie o CEP para 40199</li>
-<li><a href="verificacao.html">Verificação das previsões já emitidas</a></li>
+<li><a href="https://sace.sgb.gov.br/uruguai/">SGB, sistema de alerta do rio Uruguai</a></li>
+<li>ONS, vazão das usinas</li>
+<li>ECMWF, chuva prevista, via Open-Meteo</li>
 </ul>
-</details>
+</div>
+</div>
+</div></section>
+"""
+
+
+# ---------- dados dos gráficos ----------
+
+def _payload(doc: dict, series: pd.Series, placar: dict | None) -> dict:
+    issued = pd.Timestamp(doc["emitido_em"])
+    data: dict = {"emitido": _ms(issued), "para": STOP_CM, "atencao": ATTENTION_CM, "obs": None, "agora": None, "prev": []}
+    recent = series[series.index >= issued - pd.Timedelta(days=RECENT_DAYS)] if len(series) else series
+    if len(recent.dropna()):
+        recent = recent.loc[recent.first_valid_index():recent.last_valid_index()]
+        data["obs"] = {"t0": _ms(recent.index[0]), "v": [None if not np.isfinite(v) else int(round(v)) for v in recent]}
+        data["hist_ini"] = data["obs"]["t0"]
+    if doc.get("cota_cm") is not None and doc.get("cota_lida_em"):
+        data["agora"] = [_ms(doc["cota_lida_em"]), doc["cota_cm"]]
+    for item in doc.get("horas") or []:
+        dry = item.get("sem_chuva")
+        data["prev"].append([item["h"], round(item["p10"]), round(item["p50"]), round(item["p90"]), item["p800"],
+                             None if not dry else round(dry["p50"])])
+    if placar:
+        points = [p[0] for block in placar.values() for p in block["pontos"]]
+        data["placar_ini"], data["placar_fim"] = _ms(min(points)), _ms(max(points))
+        data["placar"] = {
+            lead: {"frase": _placar_sentence(lead, block),
+                   "pts": [[_ms(t) // 3600000, round(m), round(lo), round(hi)] for t, m, lo, hi in block["pontos"]]}
+            for lead, block in placar.items()
+        }
+    return data
+
+
+def html_page(doc: dict, series: pd.Series | None = None, placar: dict | None = None) -> str:
+    """``series`` (histórico) e ``placar`` (``verify.placar``) são opcionais: sem eles a parte some, e o resto fica."""
+    hist = history.with_observed(series if series is not None else history._empty(), doc.get("observado") or [])
+    payload = json.dumps(_payload(doc, hist, placar), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    alerts = _alert_items(doc)
+    alerts_html = f'<div class="miolo"><div class="alertas-ativos"><h3>Alerta da Defesa Civil</h3>{alerts}</div></div>' if alerts else ""
+    links = ['<a href="#previsao">Previsão</a>']
+    if placar:
+        links.append('<a href="#acertos">Acertos</a>')
+    if series is not None:
+        links.append('<a href="#historico">Histórico</a>')
+    links.append('<a href="#sobre">Como funciona</a>')
+    script = (WEB / "painel.js").read_text(encoding="utf-8")
+    return head(
+        "Balsa Porto Mauá–Alba Posse",
+        "Cota do rio Uruguai em Porto Mauá agora e nos próximos três dias, e a chance de a balsa parar. Atualizado a cada hora.",
+    ) + f"""<body>
+<header class="topo"><div class="miolo">
+<h1>Balsa Porto Mauá–Alba Posse</h1>
+<nav aria-label="Partes da página">{"".join(links)}</nav>
+</div></header>
+<main>
+{_hero(doc)}
+<div class="nota-oficial"><div class="miolo">{OFFICIAL} Previsão emitida em {_br(doc.get("emitido_em"))}, horário de Brasília.</div></div>
+{alerts_html}
+{_forecast_section(doc)}
+{_placar_section(placar)}
+{_history_section(hist if series is not None else None)}
+{_about_section(doc)}
 </main>
+{footer()}
+<script type="application/json" id="dados">{payload}</script>
 <script>
-(function () {{
-  var el = document.getElementById("idade");
-  var aviso = document.getElementById("aviso-atraso");
-  var iso = el.getAttribute("data-lido");
-  if (!iso) return;
-  var horas = (Date.now() - new Date(iso).getTime()) / 3600000;
-  var texto = (Math.round(horas * 10) / 10).toFixed(1).replace(".", ",");
-  el.textContent = el.textContent + " Há " + texto + " h.";
-  if (horas > 3) aviso.hidden = false;
-}})();
-(function () {{
-  var fonte = document.getElementById("dados-grafico");
-  if (!fonte) return;
-  var dados = JSON.parse(fonte.textContent);
-  document.querySelectorAll("svg.grafico").forEach(function (svg) {{
-    var pontos = dados[svg.getAttribute("data-layout")] || [];
-    var caixa = svg.parentNode, dica = caixa.querySelector(".dica");
-    var cursor = svg.querySelector(".cursor"), ponto = svg.querySelector(".cursor-ponto");
-    var largura = svg.viewBox.baseVal.width;
-    var t0 = +svg.dataset.t0, t1 = +svg.dataset.t1, x0 = +svg.dataset.x0, x1 = +svg.dataset.x1;
-    var agora = Date.now();
-    if (agora > t0 && agora < t1) {{
-      var xa = (x0 + (x1 - x0) * (agora - t0) / (t1 - t0)).toFixed(1);
-      svg.querySelectorAll(".agora").forEach(function (l) {{ l.setAttribute("x1", xa); l.setAttribute("x2", xa); }});
-      svg.querySelectorAll(".agora-rotulo").forEach(function (t) {{ t.setAttribute("x", xa); }});
-    }}
-    function mostra(ev) {{
-      if (!pontos.length) return;
-      var p = svg.createSVGPoint();
-      p.x = ev.clientX; p.y = ev.clientY;
-      var v = p.matrixTransform(svg.getScreenCTM().inverse());
-      var melhor = pontos[0];
-      pontos.forEach(function (q) {{ if (Math.abs(q[0] - v.x) < Math.abs(melhor[0] - v.x)) melhor = q; }});
-      cursor.setAttribute("x1", melhor[0]); cursor.setAttribute("x2", melhor[0]);
-      ponto.setAttribute("cx", melhor[0]); ponto.setAttribute("cy", melhor[1]);
-      cursor.style.display = ""; ponto.style.display = "";
-      dica.textContent = "";
-      melhor.slice(2).forEach(function (linha, i) {{
-        var el = document.createElement(i ? "span" : "b");
-        el.textContent = linha;
-        dica.appendChild(el);
-        if (i) dica.appendChild(document.createElement("br"));
-      }});
-      dica.hidden = false;
-      var frac = melhor[0] / largura;
-      if (frac > 0.5) {{ dica.style.left = ""; dica.style.right = (100 - frac * 100 + 2) + "%"; }}
-      else {{ dica.style.right = ""; dica.style.left = (frac * 100 + 2) + "%"; }}
-    }}
-    function esconde() {{ dica.hidden = true; cursor.style.display = "none"; ponto.style.display = "none"; }}
-    svg.addEventListener("pointermove", mostra);
-    svg.addEventListener("pointerdown", mostra);
-    svg.addEventListener("pointerleave", function (ev) {{ if (ev.pointerType === "mouse") esconde(); }});
-    document.addEventListener("pointerdown", function (ev) {{ if (!svg.contains(ev.target)) esconde(); }});
-  }});
-}})();
-</script>
+{script}</script>
 </body>
 </html>
 """
 
 
-def write(doc: dict, path: Path = PAGE) -> Path:
+def write(doc: dict, path: Path = PAGE, series: pd.Series | None = None, placar: dict | None = None) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(html_page(doc), encoding="utf-8")
+    path.write_text(html_page(doc, series, placar), encoding="utf-8")
     return path
-

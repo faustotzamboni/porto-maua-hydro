@@ -4,7 +4,7 @@ import re
 import pandas as pd
 import pytest
 
-from src.product import forecast, panel
+from src.product import forecast, history, panel
 from tests.test_product_forecast import _bundle
 
 WHEN = pd.Timestamp("2026-12-08 15:00", tz="UTC")
@@ -33,77 +33,104 @@ def test_both_lines_mix_linearly_from_36_to_48_h():
 
 
 def _data(page: str) -> dict:
-    raw = re.search(r'<script type="application/json" id="dados-grafico">(.*?)</script>', page, re.S).group(1)
+    raw = re.search(r'<script type="application/json" id="dados">(.*?)</script>', page, re.S).group(1)
     return json.loads(raw.replace("<\\/", "</"))
 
 
-def test_chart_has_axis_now_line_end_labels_and_hover_points():
+def _placar(p50_at_crossing=440.0):
+    t0 = pd.Timestamp("2026-12-14T00:00:00Z")
+    peak = {"t": t0 + pd.Timedelta(hours=9), "obs": 1008.0, "p50": 990.0}
+    return {"24": {"n": 2, "erro_cm": 76.4, "erro_igual_cm": 120.3, "na_faixa": 0.53, "pico": peak, "maior_previsto": 1184.0,
+                   "passou": {"t": t0, "p50": p50_at_crossing},
+                   "pontos": [(t0, 440.0, 400.0, 500.0), (peak["t"], 990.0, 900.0, 1100.0)]}}
+
+
+def test_page_carries_every_forecast_hour_for_the_chart():
+    doc = _doc()
+    data = _data(panel.html_page(doc))
+    assert len(data["prev"]) == len(doc["horas"]) == 73
+    last, sent = doc["horas"][-1], data["prev"][-1]
+    assert sent[:4] == [72, round(last["p10"]), round(last["p50"]), round(last["p90"])]
+    assert sent[4] == last["p800"] and sent[5] == round(last["sem_chuva"]["p50"])
+    assert data["prev"][1][5] is None or doc["horas"][1].get("sem_chuva")
+    assert data["para"] == 800 and data["agora"][1] == doc["cota_cm"]
+    seen = {data["obs"]["t0"] + i * 3600000: v for i, v in enumerate(data["obs"]["v"])}
+    for item in doc["observado"]:
+        t = pd.Timestamp(item["t"])
+        if t.minute == 0:
+            assert seen[int(t.timestamp() * 1000)] == round(item["cm"])
+
+
+def test_answer_comes_first_and_the_method_last():
+    page = panel.html_page(_doc(), series=_history(), placar=_placar())
+    order = ['class="travessia"', 'id="previsao"', "Faixa provável", 'id="acertos"', 'id="historico"', 'id="sobre"', "Criado por"]
+    places = [page.index(mark) for mark in order]
+    assert places == sorted(places)
+
+
+def test_table_uses_clock_time_in_brasilia():
     doc = _doc()
     page = panel.html_page(doc)
-    assert page.count('<svg class="grafico"') == 2
-    assert 'class="agora"' in page and ">agora</text>" in page
-    assert ">cm</text>" in page
-    for label in (">400</text>", ">500</text>", ">600</text>"):
-        assert label in page
-    last = doc["horas"][-1]
-    assert f"com chuva prevista: {last['p50']:.0f} cm" in page
-    assert f"sem chuva: {last['sem_chuva']['p50']:.0f} cm" in page
-    data = _data(page)
-    assert set(data) == {"estreito", "largo"}
-    future = [p for p in data["largo"] if p[2].endswith(" h)")]
-    assert len(future) == 73
-    p72 = future[-1]
-    assert p72[3] == f"Mediana: {last['p50']:.0f} cm"
-    assert p72[4] == f"Faixa P10–P90: {last['p10']:.0f}–{last['p90']:.0f} cm"
-    assert p72[5].startswith("Chance de passar de 800 cm: ")
-    assert "ter 08/12" in page
+    target = (pd.Timestamp(doc["emitido_em"]) + pd.Timedelta(hours=24)).tz_convert("America/Sao_Paulo")
+    assert f"{target:%d/%m}, {target.hour}h" in page and "<small>em 24 h</small>" in page
+    assert "Chance de estar acima de 800" in page
 
 
-def test_low_river_keeps_the_scale_on_the_data_and_flags_800_off_scale():
-    doc = _doc(h0=250.0, observed=[240.0 + i * 0.1 for i in range(72)])
-    for item in doc["horas"]:
-        for key in ("p10", "p50", "p90"):
-            item[key] = 250.0 + (item[key] - 500.0) * 0.2
-        if item.get("sem_chuva"):
-            item["sem_chuva"] = dict(item["sem_chuva"], p50=245.0)
+def test_page_names_the_author_and_asks_nothing_from_outside():
+    page = panel.html_page(_doc())
+    assert '<meta name="author" content="Fausto Thomas Zamboni">' in page
+    assert "Criado por Fausto Thomas Zamboni" in page
+    assert "@" not in page.split("</style>")[1].split("<script")[0]
+    assert "<script src" not in page and "@import" not in page and "url(" not in page
+
+
+def test_level_above_800_talks_about_staying_above():
+    doc = _doc(h0=860.0, observed=[700.0 + i for i in range(72)])
     page = panel.html_page(doc)
-    assert "acima da escala" in page
-    assert ">800</text>" in page
-    assert ">700</text>" not in page
+    assert "Está 60 cm acima dos 800 cm em que a balsa para." in page
+    assert "Chance de o rio ainda estar acima de 800 cm" in page
+    assert "Faltam" not in page
 
 
-def test_page_drops_the_internal_note_and_shortens_the_narrow_label():
-    doc = _doc()
-    doc["conferencia"] = {
-        "ana_cm": 322.0,
-        "ana_lida_em": "2026-12-11T23:00:00Z",
-        "climars_cm": 322.0,
-        "climars_lida_em": "2026-12-11T23:30:00Z",
-        "diferenca_cm": 0.0,
-    }
-    page = panel.html_page(doc)
-    assert "arquivo já gravado" not in page
-    assert "74720000" not in page
-    assert "contadas ao abrir" not in page
-    assert "Mesma régua:" in page
-    assert "Comparar com a cota que a régua mostrou depois" in page
-    assert page.index("<svg") < page.index("Passar de 800") < page.index("<summary>Mais detalhes</summary>")
-    assert page.index("<summary>Mais detalhes</summary>") < page.index(">Mediana</th>")
-    assert page.index("<summary>Mais detalhes</summary>") < page.index("Mesma régua:")
-    narrow = page.split('data-layout="estreito"', 1)[1].split("</svg>", 1)[0]
-    wide = page.split('data-layout="largo"', 1)[1].split("</svg>", 1)[0]
-    assert "com chuva prevista:" in wide
-    assert "com chuva prevista:" not in narrow
-    assert ">chuva:" in narrow
+def test_scoreboard_tells_what_was_said_when_the_ferry_stopped():
+    page = panel.html_page(_doc(), series=_history(), placar=_placar())
+    assert "a previsão de 24 h antes dizia 440 cm" in page
+    assert "O pico foi de 1008 cm, e o maior valor previsto, 1184 cm." in page
+    assert "em 53% das horas; o esperado é 80%" in page
+    assert _data(page)["placar"]["24"]["pts"][0][1:] == [440, 400, 500]
 
 
-def test_high_river_paints_the_zone_above_800():
-    doc = _doc(h0=760.0, observed=[700.0 + i for i in range(72)])
-    page = panel.html_page(doc)
-    assert 'fill="#fbe5e5"' in page
-    assert "acima da escala" not in page
-    assert "sombra" not in page
-    assert ">paralisação</text>" in page
+def _history():
+    index = pd.date_range("2024-01-01", periods=24 * 40, freq="1h", tz="UTC")
+    series = pd.Series(300.0, index=index)
+    series.iloc[100:110] = 900.0
+    series.iloc[150:160] = 950.0
+    series.iloc[500:504] = 805.0
+    return series
+
+
+def test_floods_close_together_count_once():
+    found = history.floods(_history())
+    assert [(f["pico_cm"], f["horas"]) for f in found] == [(805.0, 4), (950.0, 20)]
+
+
+def test_history_file_round_trip_and_daily_rewrite(tmp_path, monkeypatch):
+    path = tmp_path / "historico.json"
+    old = _history()
+    old.iloc[5] = float("nan")
+    history.dump(old, path)
+    pd.testing.assert_series_equal(history.load(path), old, check_freq=False)
+    disk = pd.Series([310.0, 311.0], index=[old.index[3], old.index[-1] + pd.Timedelta(hours=2)])
+    monkeypatch.setattr(history.data, "ana_observed", lambda code: disk)
+    before = path.read_bytes()
+    joined = history.update(path)
+    assert joined.iloc[3] == 310.0 and joined.iloc[-1] == 311.0 and pd.isna(joined.iloc[-2])
+    assert joined.iloc[100] == 900.0
+    assert path.read_bytes() != before
+    saved = path.read_bytes()
+    monkeypatch.setattr(history.data, "ana_observed", lambda code: disk.rename(lambda t: t + pd.Timedelta(hours=1)))
+    history.update(path)
+    assert path.read_bytes() == saved
 
 
 def test_page_without_hours_says_there_is_no_forecast():
@@ -113,3 +140,4 @@ def test_page_without_hours_says_there_is_no_forecast():
     assert "Sem previsão nesta hora" in page
     assert "Travessia incerta" not in page
     assert "não responderam nesta hora" in page
+    assert "Os últimos dias" in page and "Os próximos três dias" not in page
