@@ -1150,3 +1150,9 @@ fetched_at_utc,source,item,reference_time,available_at_utc,status,rows,bytes,det
 2026-12-26T01:01:42Z,ana:74500000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74500000&dataInicio=24%2F12%2F2026&dataFim=25%2F12%2F2026: TimeoutError('The read operation timed out')"")"
 2026-12-26T01:01:42Z,ana:74329000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74329000&dataInicio=24%2F12%2F2026&dataFim=25%2F12%2F2026: TimeoutError('The read operation timed out')"")"
 2026-12-26T01:01:42Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-25 21:00:00,,ok,0,17981846,"reference_time como a fonte devolve, sem fuso"
+2026-12-26T03:01:11Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-25T18:00:00Z,2026-12-26T02:53:01Z,gravado,251328,175370,ecmwf_ifs025_20261225T18Z.parquet
+2026-12-26T03:01:11Z,open-meteo:ncep_gefs025,ensemble,2026-12-25T18:00:00Z,2026-12-25T23:44:54Z,ja_arquivado,0,0,ncep_gefs025_20261225T18Z.parquet
+2026-12-26T03:01:11Z,ana:legado,74720000,2026-12-25 23:30:00,,ok,95,29992,"reference_time como a fonte devolve, sem fuso"
+2026-12-26T03:01:11Z,ana:legado,74500000,2026-12-25 23:30:00,,ok,95,31227,"reference_time como a fonte devolve, sem fuso"
+2026-12-26T03:01:11Z,ana:legado,74329000,2026-12-25 23:15:00,,ok,94,30912,"reference_time como a fonte devolve, sem fuso"
+2026-12-26T03:01:11Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-25 23:00:00,,ok,0,18045896,"reference_time como a fonte devolve, sem fuso"
