@@ -1,10 +1,10 @@
 {
-  "emitido_em": "2026-12-26T13:00:00Z",
+  "emitido_em": "2026-12-26T14:00:00Z",
   "veredito": false,
   "aviso_atraso": false,
   "motivo": null,
-  "cota_cm": 353.0,
-  "cota_lida_em": "2026-12-26T12:30:00Z",
+  "cota_cm": 352.0,
+  "cota_lida_em": "2026-12-26T13:30:00Z",
   "idade_horas": 0.5,
   "tendencia": "desce",
   "modelo": "M1 congelado, retreinado com todos os dados até a última hora",
@@ -67,11 +67,17 @@
   "horas": [],
   "observado": [
     {
-      "t": "2026-12-26T12:30:00Z",
-      "cm": 353.0
+      "t": "2026-12-26T13:30:00Z",
+      "cm": 352.0
     }
   ],
-  "alertas": [],
+  "alertas": [
+    {
+      "titulo": "Alerta",
+      "detalhe": "RS: Alerta LARANJA. Condicao de ALERTA p/ chuva, vento e granizo. Risco ALTO de alagamentos e destelhamento. Val. ate 13h40. Mantenha-se seguro",
+      "quando": ""
+    }
+  ],
   "alertas_fonte": "Defesa Civil / ClimaRS",
   "cota_fonte": "ClimaRS (SEMA)",
   "modelo_h0_cm": 815.0,
@@ -79,9 +85,9 @@
   "conferencia": {
     "ana_cm": 815.0,
     "ana_lida_em": "2026-12-16T13:00:00Z",
-    "climars_cm": 353.0,
-    "climars_lida_em": "2026-12-26T12:30:00Z",
-    "diferenca_cm": -462.0
+    "climars_cm": 352.0,
+    "climars_lida_em": "2026-12-26T13:30:00Z",
+    "diferenca_cm": -463.0
   },
   "fontes_puladas": [
     "pluviometros"
