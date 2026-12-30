@@ -3,8 +3,8 @@
 ``python -m src.product.forecast`` lê o artefato, monta a linha da hora com as mesmas
 funções da tabela de features e grava o JSON, o painel e a verificação.
 
-De 0 a 36 h a linha é o M1. De 48 a 72 h há duas: "com a chuva prevista" (M1+ECMWF) e
-"sem chuva" (o mesmo modelo com acumulado previsto 0). Entre 36 e 48 h as duas linhas
+De 0 a 36 h a linha é o M1. De 48 a 72 h há duas: "com a chuva prevista" (água gerada por
+sub-bacia; sem a umidade do solo, M1+ECMWF) e "sem chuva" (o mesmo modelo com chuva prevista 0). Entre 36 e 48 h as duas linhas
 misturam linearmente os quantis do M1 em 36 h com os do prazo de 48 h, para não saltar
 na troca: a linha "sem chuva" sai da principal em 36 h. Hora cheia que não é um dos prazos
 treinados (1, 3, 6, 12, 18, 24, 36, 48, 60, 72) também é interpolada. A probabilidade
@@ -64,6 +64,26 @@ def trend_of(series: pd.Series, h0: float, read_at: pd.Timestamp) -> str:
     return "estavel"
 
 
+def add_water(rows: dict[int, pd.Series], prev: dict, idx: pd.DatetimeIndex) -> None:
+    """Colunas da água gerada, com a chuva prevista e com zero de chuva. ``tem_agua`` = 0 pede o modelo anterior."""
+    from src.backtest import fase4b
+
+    try:
+        wet = fase4b.wetness(idx)
+    except FileNotFoundError:
+        wet = None
+    for lead in RAIN_LEADS:
+        rows[lead]["tem_agua"] = 0.0
+        if wet is None or wet.empty or not prev or 0 not in prev or prev[0].empty:
+            continue
+        water = fase4b.forecast_generated(idx, prev, wet, lead).iloc[0]
+        dry = fase4b.forecast_generated(idx, prev, wet, lead, dry=True).iloc[0]
+        for col in water.index:
+            rows[lead][col] = float(water[col])
+            rows[lead][model.DRY_PREFIX + col] = float(dry[col])
+        rows[lead]["tem_agua"] = float(len(water) == len(fase4b.LAG_H) and np.isfinite(water).all() and np.isfinite(dry).all())
+
+
 def lead_rows(src: table.Sources, when: pd.Timestamp, start: pd.Timestamp | None = None) -> dict[int, pd.Series]:
     """Uma linha de features por antecedência, nas colunas que o M1 usa.
 
@@ -104,6 +124,7 @@ def lead_rows(src: table.Sources, when: pd.Timestamp, start: pd.Timestamp | None
         for b in range(len(baselines.FOZ_BETA_BANDS) + 1):
             row[f"foz_dqL_b{b}"] = value if b == band else 0.0
         out[lead] = row
+    add_water(out, src.prev["ecmwf"], idx)
     return out
 
 
@@ -169,6 +190,13 @@ def reserva_nome(row: pd.Series, rain_ok: bool, skipped: frozenset[str] = frozen
     return "" if not parts else "reserva " + " e ".join(parts)
 
 
+def long_family(bundle: model.Bundle, rows: dict[int, pd.Series]) -> str | None:
+    """Família de 48 a 72 h: a água gerada, se o artefato a tem e as colunas estão inteiras nos três prazos."""
+    if not all((model.WATER, lead, "au_ita") in bundle.fitted for lead in RAIN_LEADS):
+        return None
+    return model.WATER if all(_finite(rows[lead].get("tem_agua")) == 1.0 for lead in RAIN_LEADS) else "ecmwf"
+
+
 def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: str,
            skipped: frozenset[str] = frozenset()) -> tuple[list[dict], bool, str]:
     sample = rows[config.LEADS[0]]
@@ -179,13 +207,15 @@ def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: s
         family = None
     # A reserva sem ONS não tem as colunas da chuva prevista. A linha não pode dizer "com chuva".
     uses_rain = rain_ok and family is None
+    long = long_family(bundle, rows) if uses_rain else None
     main = {0: np.full(len(config.QUANTILES), h0)}
     for lead in config.LEADS:
         scenario = "com_chuva" if uses_rain and lead in RAIN_LEADS else "m1"
-        main[lead] = model.predict_quantiles(bundle, rows[lead], h0, trend, lead, scenario, family=family)
+        chosen = long if scenario == "com_chuva" else family
+        main[lead] = model.predict_quantiles(bundle, rows[lead], h0, trend, lead, scenario, family=chosen)
     dry = {}
     if family is None:
-        dry = {lead: model.predict_quantiles(bundle, rows[lead], h0, trend, lead, "sem_chuva") for lead in RAIN_LEADS}
+        dry = {lead: model.predict_quantiles(bundle, rows[lead], h0, trend, lead, "sem_chuva", family=long) for lead in RAIN_LEADS}
         dry[36] = main[36]
     hours = []
     for hour in range(0, config.MAX_LEAD + 1):
@@ -204,7 +234,10 @@ def hourly(bundle: model.Bundle, rows: dict[int, pd.Series], h0: float, trend: s
         if hour > 36 and dry:
             item["sem_chuva"] = _pack(hour, _interp(dry, hour), h0)
         hours.append(item)
-    return hours, uses_rain, reserva_nome(sample, uses_rain, skipped)
+    reserva = reserva_nome(sample, uses_rain, skipped)
+    if long == "ecmwf":
+        reserva = f"{reserva} e sem umidade do solo" if reserva else "reserva sem umidade do solo"
+    return hours, uses_rain, reserva
 
 
 def _iso(when: pd.Timestamp) -> str:
@@ -237,6 +270,7 @@ def document_from(bundle: model.Bundle, when: pd.Timestamp, h0: float, read_at: 
         hours, rain_ok, reserva = hourly(bundle, rows, h0, trend, skipped)
     else:
         hours, rain_ok, reserva = [], False, ""
+    long = (long_family(bundle, rows) or "ecmwf") if rain_ok else None
     doc = {
         "emitido_em": _iso(when),
         "veredito": bool(hours) and not stale,
@@ -248,6 +282,7 @@ def document_from(bundle: model.Bundle, when: pd.Timestamp, h0: float, read_at: 
         "tendencia": trend,
         "modelo": bundle.meta.get("procedimento", "M1 congelado, retreinado"),
         "reserva": reserva,
+        "modelo_48_72": long,
         "treino_ate_utc": bundle.meta.get("treino_ultima_hora_utc"),
         "desempenho_publicado": model.PUBLISHED,
         "limitacoes": list(model.LIMITACOES),

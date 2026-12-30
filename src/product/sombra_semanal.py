@@ -101,6 +101,9 @@ def pairs(shadow: list[dict], ledger: list[dict]) -> tuple[list[dict], datetime 
                 if target > last_obs or target not in obs:
                     continue
                 item = (published or {}).get("horas", {}).get(lead)
+                # Desde 30/12/2026 o painel usa a água gerada em 48 e 72 h; o M1 com ECMWF vem gravado na linha.
+                before = (line.get("m1_anterior_cm") or {}).get(lead_text)
+                m1_value = before if before is not None else None if item is None else item["p50"]
                 out.append({
                     "modelo": model,
                     "prazo": lead,
@@ -108,7 +111,7 @@ def pairs(shadow: list[dict], ledger: list[dict]) -> tuple[list[dict], datetime 
                     "alvo": target,
                     "h0": h0,
                     "sombra": float(value),
-                    "m1": None if item is None else float(item["p50"]),
+                    "m1": None if m1_value is None else float(m1_value),
                     "reserva": None if published is None else published["reserva"],
                     "obs": obs[target],
                     "gfs_atualizado": gfs_fresh(line),
@@ -207,8 +210,8 @@ def render(rows: list[dict], last_obs: datetime | None, now: datetime, n_lines: 
     lines += table(band) if band else ["Nenhum par na faixa até agora: o rio ficou abaixo de 600 cm."]
     lines += [
         "",
-        "Amostra pequena e rio baixo não dizem nada sobre a faixa de decisão. A sombra só entra no painel com "
-        "backtest e decisão registrada no `docs/STATUS.md`.",
+        "Amostra pequena e rio baixo não dizem nada sobre a faixa de decisão. Desde 30/12/2026 o painel usa a água "
+        "gerada com ECMWF em 48 a 72 h (`docs/STATUS.md`); a coluna M1 é o modelo anterior, gravado em cada emissão.",
         "",
     ]
     return "\n".join(lines)

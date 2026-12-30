@@ -1,0 +1,2535 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DataSet xmlns="http://MRCS/">
+  <xs:schema id="Estacoes" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xs:element name="Estacoes" msdata:IsDataSet="true" msdata:UseCurrentLocale="true">
+      <xs:complexType>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="Table">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="BaciaCodigo" type="xs:string" minOccurs="0" />
+                <xs:element name="SubBaciaCodigo" type="xs:string" minOccurs="0" />
+                <xs:element name="RioCodigo" type="xs:string" minOccurs="0" />
+                <xs:element name="RioNome" type="xs:string" minOccurs="0" />
+                <xs:element name="EstadoCodigo" type="xs:string" minOccurs="0" />
+                <xs:element name="nmEstado" type="xs:string" minOccurs="0" />
+                <xs:element name="MunicipioCodigo" type="xs:string" minOccurs="0" />
+                <xs:element name="nmMunicipio" type="xs:string" minOccurs="0" />
+                <xs:element name="ResponsavelCodigo" type="xs:string" minOccurs="0" />
+                <xs:element name="ResponsavelSigla" type="xs:string" minOccurs="0" />
+                <xs:element name="ResponsavelUnidade" type="xs:string" minOccurs="0" />
+                <xs:element name="ResponsavelJurisdicao" type="xs:string" minOccurs="0" />
+                <xs:element name="OperadoraCodigo" type="xs:string" minOccurs="0" />
+                <xs:element name="OperadoraSigla" type="xs:string" minOccurs="0" />
+                <xs:element name="OperadoraUnidade" type="xs:string" minOccurs="0" />
+                <xs:element name="OperadoraSubUnidade" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacao" type="xs:string" minOccurs="0" />
+                <xs:element name="Codigo" type="xs:string" minOccurs="0" />
+                <xs:element name="Nome" type="xs:string" minOccurs="0" />
+                <xs:element name="CodigoAdicional" type="xs:string" minOccurs="0" />
+                <xs:element name="Latitude" type="xs:string" minOccurs="0" />
+                <xs:element name="Longitude" type="xs:string" minOccurs="0" />
+                <xs:element name="Altitude" type="xs:string" minOccurs="0" />
+                <xs:element name="AreaDrenagem" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoEscala" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoRegistradorNivel" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoDescLiquida" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoSedimentos" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoQualAgua" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoPluviometro" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoRegistradorChuva" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoTanqueEvapo" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoClimatologica" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoPiezometria" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoEstacaoTelemetrica" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoEscalaInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoEscalaFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoRegistradorNivelInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoRegistradorNivelFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoDescLiquidaInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoDescLiquidaFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoSedimentosInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoSedimentosFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoQualAguaInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoQualAguaFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoPluviometroInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoPluviometroFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoRegistradorChuvaInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoRegistradorChuvaFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoTanqueEvapoInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoTanqueEvapoFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoClimatologicaInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoClimatologicaFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoPiezometriaInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoPiezometriaFim" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoTelemetricaInicio" type="xs:string" minOccurs="0" />
+                <xs:element name="PeriodoTelemetricaFim" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoRedeBasica" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoRedeEnergetica" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoRedeNavegacao" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoRedeCursoDagua" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoRedeEstrategica" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoRedeCaptacao" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoRedeSedimentos" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoRedeQualAgua" type="xs:string" minOccurs="0" />
+                <xs:element name="TipoRedeClasseVazao" type="xs:string" minOccurs="0" />
+                <xs:element name="UltimaAtualizacao" type="xs:string" minOccurs="0" />
+                <xs:element name="Operando" type="xs:string" minOccurs="0" />
+                <xs:element name="Descricao" type="xs:string" minOccurs="0" />
+                <xs:element name="NumImagens" type="xs:string" minOccurs="0" />
+                <xs:element name="DataIns" type="xs:string" minOccurs="0" />
+                <xs:element name="DataAlt" type="xs:string" minOccurs="0" />
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <diffgr:diffgram xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:diffgr="urn:schemas-microsoft-com:xml-diffgram-v1">
+    <Estacoes xmlns="">
+      <Table diffgr:id="Table1" msdata:rowOrder="0">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70107000</RioCodigo>
+        <RioNome>RIO INVERNADINHO</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23163000</MunicipioCodigo>
+        <nmMunicipio>SÃO JOAQUIM</nmMunicipio>
+        <ResponsavelCodigo>622</ResponsavelCodigo>
+        <ResponsavelSigla>RONDINHA GERAD.</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>622</OperadoraCodigo>
+        <OperadoraSigla>RONDINHA GERAD.</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70110000</Codigo>
+        <Nome>CGH INVERNADINHA MONTANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.4025</Latitude>
+        <Longitude>-49.9106</Longitude>
+        <Altitude>1040</Altitude>
+        <AreaDrenagem>161</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2014-05-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2014-05-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2014-05-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2014-05-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2024-04-30 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2014-09-22 00:00:00</DataIns>
+        <DataAlt>2024-04-30 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table2" msdata:rowOrder="1">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70000100</RioCodigo>
+        <RioNome>RIO PELOTAS</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24186500</MunicipioCodigo>
+        <nmMunicipio>SÃO JOSÉ DOS AUSENT</nmMunicipio>
+        <ResponsavelCodigo>150</ResponsavelCodigo>
+        <ResponsavelSigla>BAESA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>150</OperadoraCodigo>
+        <OperadoraSigla>BAESA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70120000</Codigo>
+        <Nome>UHE BARRA GRANDE FAXINAL PRETO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.4456</Latitude>
+        <Longitude>-49.8975</Longitude>
+        <Altitude>925</Altitude>
+        <AreaDrenagem>1480</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2013-10-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2013-10-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2013-10-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2013-10-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>2</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2015-06-11 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2010-10-07 00:00:00</DataIns>
+        <DataAlt>2015-06-11 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table3" msdata:rowOrder="2">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70000100</RioCodigo>
+        <RioNome>RIO PELOTAS</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24023000</MunicipioCodigo>
+        <nmMunicipio>BOM JESUS</nmMunicipio>
+        <ResponsavelCodigo>150</ResponsavelCodigo>
+        <ResponsavelSigla>BAESA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>150</OperadoraCodigo>
+        <OperadoraSigla>BAESA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70150000</Codigo>
+        <Nome>UHE BARRA GRANDE PASSO DO HONORATO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.3944</Latitude>
+        <Longitude>-50.5756</Longitude>
+        <Altitude>691</Altitude>
+        <AreaDrenagem>6160</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2006-12-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2006-12-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2006-12-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2006-12-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>2</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2015-06-11 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2015-06-11 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table4" msdata:rowOrder="3">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70200000</RioCodigo>
+        <RioNome>RIO LAVA TUDO</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23163000</MunicipioCodigo>
+        <nmMunicipio>SÃO JOAQUIM</nmMunicipio>
+        <ResponsavelCodigo>150</ResponsavelCodigo>
+        <ResponsavelSigla>BAESA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>150</OperadoraCodigo>
+        <OperadoraSigla>BAESA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70305000</Codigo>
+        <Nome>UHE BARRA GRANDE FAZENDA MINEIRA</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.0894</Latitude>
+        <Longitude>-50.0614</Longitude>
+        <Altitude>1000</Altitude>
+        <AreaDrenagem>1119</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2013-10-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2013-10-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2013-10-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2013-10-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2015-06-25 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2011-09-14 00:00:00</DataIns>
+        <DataAlt>2015-06-25 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table5" msdata:rowOrder="4">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70200000</RioCodigo>
+        <RioNome>RIO LAVA TUDO</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23091000</MunicipioCodigo>
+        <nmMunicipio>LAGES</nmMunicipio>
+        <ResponsavelCodigo>1076</ResponsavelCodigo>
+        <ResponsavelSigla>BOA VISTA</ResponsavelSigla>
+        <ResponsavelUnidade>23</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1076</OperadoraCodigo>
+        <OperadoraSigla>BOA VISTA</OperadoraSigla>
+        <OperadoraUnidade>23</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70305100</Codigo>
+        <Nome>PCH BOA VISTA BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.1964</Latitude>
+        <Longitude>-50.1731</Longitude>
+        <Altitude>880</Altitude>
+        <AreaDrenagem>1470</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>0</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2023-02-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio />
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2023-02-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>0</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2023-07-20 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2023-07-19 00:00:00</DataIns>
+        <DataAlt>2023-07-20 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table6" msdata:rowOrder="5">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70200000</RioCodigo>
+        <RioNome>RIO LAVA TUDO</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23091000</MunicipioCodigo>
+        <nmMunicipio>LAGES</nmMunicipio>
+        <ResponsavelCodigo>1076</ResponsavelCodigo>
+        <ResponsavelSigla>BOA VISTA</ResponsavelSigla>
+        <ResponsavelUnidade>23</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1076</OperadoraCodigo>
+        <OperadoraSigla>BOA VISTA</OperadoraSigla>
+        <OperadoraUnidade>23</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70305110</Codigo>
+        <Nome>PCH BOA VISTA JUSANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2022</Latitude>
+        <Longitude>-50.1733</Longitude>
+        <Altitude>874</Altitude>
+        <AreaDrenagem>1495</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2022-12-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2022-12-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2022-12-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2022-12-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2023-07-20 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2023-07-19 00:00:00</DataIns>
+        <DataAlt>2023-07-20 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table7" msdata:rowOrder="6">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70212000</RioCodigo>
+        <RioNome>RIO ANTONINHA</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23163000</MunicipioCodigo>
+        <nmMunicipio>SÃO JOAQUIM</nmMunicipio>
+        <ResponsavelCodigo>1325</ResponsavelCodigo>
+        <ResponsavelSigla>ANTONINHA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>1325</OperadoraCodigo>
+        <OperadoraSigla>ANTONINHA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70319000</Codigo>
+        <Nome>CGH RAMADA MONTANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2681</Latitude>
+        <Longitude>-50.175</Longitude>
+        <Altitude>915</Altitude>
+        <AreaDrenagem>218</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2023-11-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2023-11-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2023-11-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2023-11-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica />
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao />
+        <TipoRedeCursoDagua />
+        <TipoRedeEstrategica />
+        <TipoRedeCaptacao />
+        <TipoRedeSedimentos />
+        <TipoRedeQualAgua />
+        <TipoRedeClasseVazao />
+        <UltimaAtualizacao>2024-01-15 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2024-01-15 00:00:00</DataIns>
+        <DataAlt>2024-01-15 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table8" msdata:rowOrder="7">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70212000</RioCodigo>
+        <RioNome>RIO ANTONINHA</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23163000</MunicipioCodigo>
+        <nmMunicipio>SÃO JOAQUIM</nmMunicipio>
+        <ResponsavelCodigo>1325</ResponsavelCodigo>
+        <ResponsavelSigla>ANTONINHA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>1325</OperadoraCodigo>
+        <OperadoraSigla>ANTONINHA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70319200</Codigo>
+        <Nome>CGH RAMADA BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.275</Latitude>
+        <Longitude>-50.2011</Longitude>
+        <Altitude>900</Altitude>
+        <AreaDrenagem>233</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2023-11-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2023-11-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2023-11-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica />
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao />
+        <TipoRedeCursoDagua />
+        <TipoRedeEstrategica />
+        <TipoRedeCaptacao />
+        <TipoRedeSedimentos />
+        <TipoRedeQualAgua />
+        <TipoRedeClasseVazao />
+        <UltimaAtualizacao>2024-01-19 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2024-01-15 00:00:00</DataIns>
+        <DataAlt>2024-01-19 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table9" msdata:rowOrder="8">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70371200</RioCodigo>
+        <RioNome>RIO LAJEADO DOS PORTÕES</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23010000</MunicipioCodigo>
+        <nmMunicipio>ANITA GARIBALDI</nmMunicipio>
+        <ResponsavelCodigo>1145</ResponsavelCodigo>
+        <ResponsavelSigla>MAFRÁS ENERGIA</ResponsavelSigla>
+        <ResponsavelUnidade>23</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1145</OperadoraCodigo>
+        <OperadoraSigla>MAFRÁS ENERGIA</OperadoraSigla>
+        <OperadoraUnidade>23</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70371000</Codigo>
+        <Nome>CGH WILLY FALLER MONTANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-27.7769</Latitude>
+        <Longitude>-50.9481</Longitude>
+        <Altitude>926</Altitude>
+        <AreaDrenagem>72</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2021-10-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2021-10-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2021-10-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2021-10-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>0</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2021-12-13 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2021-11-22 00:00:00</DataIns>
+        <DataAlt>2021-12-13 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table10" msdata:rowOrder="9">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70314000</RioCodigo>
+        <RioNome>ARROIO PENTEADO</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23091000</MunicipioCodigo>
+        <nmMunicipio>LAGES</nmMunicipio>
+        <ResponsavelCodigo>1332</ResponsavelCodigo>
+        <ResponsavelSigla>CRERAL</ResponsavelSigla>
+        <ResponsavelUnidade>23</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1332</OperadoraCodigo>
+        <OperadoraSigla>CRERAL</OperadoraSigla>
+        <OperadoraUnidade>23</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70580000</Codigo>
+        <Nome>PCH SANTO CRISTO ARROIO PENTEADO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2917</Latitude>
+        <Longitude>-50.4672</Longitude>
+        <Altitude>935</Altitude>
+        <AreaDrenagem>150</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2025-03-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2025-03-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2025-03-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2025-03-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2025-04-24 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2025-04-24 00:00:00</DataIns>
+        <DataAlt>2025-04-24 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table11" msdata:rowOrder="10">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70350000</RioCodigo>
+        <RioNome>RIO VACAS GORDAS</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23034000</MunicipioCodigo>
+        <nmMunicipio>CAMPO BELO DO SUL</nmMunicipio>
+        <ResponsavelCodigo>1009</ResponsavelCodigo>
+        <ResponsavelSigla>CAMPO BELO</ResponsavelSigla>
+        <ResponsavelUnidade>23</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1009</OperadoraCodigo>
+        <OperadoraSigla>CAMPO BELO</OperadoraSigla>
+        <OperadoraUnidade>23</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70597000</Codigo>
+        <Nome>PCH CAMPO BELO MONTANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.0075</Latitude>
+        <Longitude>-50.7236</Longitude>
+        <Altitude>790</Altitude>
+        <AreaDrenagem>470</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2025-07-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2025-07-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2025-07-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2025-07-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2025-11-14 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2025-11-14 00:00:00</DataIns>
+        <DataAlt />
+      </Table>
+      <Table diffgr:id="Table12" msdata:rowOrder="11">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70350000</RioCodigo>
+        <RioNome>RIO VACAS GORDAS</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23037500</MunicipioCodigo>
+        <nmMunicipio>CAPÃO ALTO</nmMunicipio>
+        <ResponsavelCodigo>1009</ResponsavelCodigo>
+        <ResponsavelSigla>CAMPO BELO</ResponsavelSigla>
+        <ResponsavelUnidade>23</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1009</OperadoraCodigo>
+        <OperadoraSigla>CAMPO BELO</OperadoraSigla>
+        <OperadoraUnidade>23</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70597300</Codigo>
+        <Nome>PCH CAMPO BELO BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.0181</Latitude>
+        <Longitude>-50.7458</Longitude>
+        <Altitude>777</Altitude>
+        <AreaDrenagem />
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2026-02-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2026-02-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2026-02-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2026-09-08 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2026-09-08 00:00:00</DataIns>
+        <DataAlt />
+      </Table>
+      <Table diffgr:id="Table13" msdata:rowOrder="12">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70350000</RioCodigo>
+        <RioNome>RIO VACAS GORDAS</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23034000</MunicipioCodigo>
+        <nmMunicipio>CAMPO BELO DO SUL</nmMunicipio>
+        <ResponsavelCodigo>150</ResponsavelCodigo>
+        <ResponsavelSigla>BAESA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>150</OperadoraCodigo>
+        <OperadoraSigla>BAESA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70600000</Codigo>
+        <Nome>UHE BARRA GRANDE VACAS GORDAS</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.02</Latitude>
+        <Longitude>-50.7822</Longitude>
+        <Altitude>719</Altitude>
+        <AreaDrenagem>618</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2002-09-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2002-09-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2002-09-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2002-09-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2015-06-11 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2015-06-11 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table14" msdata:rowOrder="13">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70315000</RioCodigo>
+        <RioNome>RIO PELOTINHAS</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23037500</MunicipioCodigo>
+        <nmMunicipio>CAPÃO ALTO</nmMunicipio>
+        <ResponsavelCodigo>150</ResponsavelCodigo>
+        <ResponsavelSigla>BAESA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>150</OperadoraCodigo>
+        <OperadoraSigla>BAESA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70610000</Codigo>
+        <Nome>UHE BARRA GRANDE PELOTINHAS</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2883</Latitude>
+        <Longitude>-50.6431</Longitude>
+        <Altitude>719</Altitude>
+        <AreaDrenagem>1150</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2002-09-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2002-09-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2002-09-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2002-09-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2018-03-23 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2018-03-23 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table15" msdata:rowOrder="14">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70315000</RioCodigo>
+        <RioNome>RIO PELOTINHAS</RioNome>
+        <EstadoCodigo>23</EstadoCodigo>
+        <nmEstado>SANTA CATARINA</nmEstado>
+        <MunicipioCodigo>23091000</MunicipioCodigo>
+        <nmMunicipio>LAGES</nmMunicipio>
+        <ResponsavelCodigo>1332</ResponsavelCodigo>
+        <ResponsavelSigla>CRERAL</ResponsavelSigla>
+        <ResponsavelUnidade>23</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1332</OperadoraCodigo>
+        <OperadoraSigla>CRERAL</OperadoraSigla>
+        <OperadoraUnidade>23</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70610500</Codigo>
+        <Nome>PCH SANTO CRISTO BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2919</Latitude>
+        <Longitude>-50.6589</Longitude>
+        <Altitude>730</Altitude>
+        <AreaDrenagem>1157</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2025-10-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2025-10-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2025-10-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2025-11-10 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2025-11-10 00:00:00</DataIns>
+        <DataAlt />
+      </Table>
+      <Table diffgr:id="Table16" msdata:rowOrder="15">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70316000</RioCodigo>
+        <RioNome>RIO SANTANA</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24225000</MunicipioCodigo>
+        <nmMunicipio>VACARIA</nmMunicipio>
+        <ResponsavelCodigo>150</ResponsavelCodigo>
+        <ResponsavelSigla>BAESA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>150</OperadoraCodigo>
+        <OperadoraSigla>BAESA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70710000</Codigo>
+        <Nome>UHE BARRA GRANDE SANTANA</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2628</Latitude>
+        <Longitude>-50.7608</Longitude>
+        <Altitude>872</Altitude>
+        <AreaDrenagem>793</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2002-08-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2002-08-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2002-08-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2002-08-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2015-06-11 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2015-06-11 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table17" msdata:rowOrder="16">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70331000</RioCodigo>
+        <RioNome>RIO SOCORRO</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24225000</MunicipioCodigo>
+        <nmMunicipio>VACARIA</nmMunicipio>
+        <ResponsavelCodigo>1221</ResponsavelCodigo>
+        <ResponsavelSigla>PILLARES</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>1221</OperadoraCodigo>
+        <OperadoraSigla>PILLARES</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70719700</Codigo>
+        <Nome>CGH DESPRAIADO BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.3208</Latitude>
+        <Longitude>-50.8653</Longitude>
+        <Altitude>879</Altitude>
+        <AreaDrenagem>329</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>0</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2023-01-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio />
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2023-01-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica />
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao />
+        <TipoRedeCursoDagua />
+        <TipoRedeEstrategica />
+        <TipoRedeCaptacao />
+        <TipoRedeSedimentos />
+        <TipoRedeQualAgua />
+        <TipoRedeClasseVazao />
+        <UltimaAtualizacao>2023-06-21 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2023-06-21 00:00:00</DataIns>
+        <DataAlt>2023-06-21 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table18" msdata:rowOrder="17">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70331000</RioCodigo>
+        <RioNome>RIO SOCORRO</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24225000</MunicipioCodigo>
+        <nmMunicipio>VACARIA</nmMunicipio>
+        <ResponsavelCodigo>1221</ResponsavelCodigo>
+        <ResponsavelSigla>PILLARES</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>1221</OperadoraCodigo>
+        <OperadoraSigla>PILLARES</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70719750</Codigo>
+        <Nome>CGH DESPRAIADO JUSANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.31</Latitude>
+        <Longitude>-50.8592</Longitude>
+        <Altitude />
+        <AreaDrenagem>329</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2023-05-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2023-05-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2023-05-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2023-05-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica />
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao />
+        <TipoRedeCursoDagua>0</TipoRedeCursoDagua>
+        <TipoRedeEstrategica />
+        <TipoRedeCaptacao />
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>0</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2023-06-21 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2023-06-21 00:00:00</DataIns>
+        <DataAlt>2023-06-21 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table19" msdata:rowOrder="18">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70331000</RioCodigo>
+        <RioNome>RIO SOCORRO</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24225000</MunicipioCodigo>
+        <nmMunicipio>VACARIA</nmMunicipio>
+        <ResponsavelCodigo>1185</ResponsavelCodigo>
+        <ResponsavelSigla>BORTOLON</ResponsavelSigla>
+        <ResponsavelUnidade>24</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1185</OperadoraCodigo>
+        <OperadoraSigla>BORTOLON</OperadoraSigla>
+        <OperadoraUnidade>24</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70719760</Codigo>
+        <Nome>CGH TRÊS MARIAS BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2994</Latitude>
+        <Longitude>-50.8553</Longitude>
+        <Altitude>840</Altitude>
+        <AreaDrenagem>342</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>0</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2025-03-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio />
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2025-03-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2025-10-16 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2025-10-16 00:00:00</DataIns>
+        <DataAlt />
+      </Table>
+      <Table diffgr:id="Table20" msdata:rowOrder="19">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70331000</RioCodigo>
+        <RioNome>RIO SOCORRO</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24225000</MunicipioCodigo>
+        <nmMunicipio>VACARIA</nmMunicipio>
+        <ResponsavelCodigo>1185</ResponsavelCodigo>
+        <ResponsavelSigla>BORTOLON</ResponsavelSigla>
+        <ResponsavelUnidade>24</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1185</OperadoraCodigo>
+        <OperadoraSigla>BORTOLON</OperadoraSigla>
+        <OperadoraUnidade>24</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70719860</Codigo>
+        <Nome>CGH TRÊS MARIAS JUSANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2919</Latitude>
+        <Longitude>-50.8481</Longitude>
+        <Altitude>819</Altitude>
+        <AreaDrenagem>343</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2022-08-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2022-08-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2022-08-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2025-03-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>0</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>0</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2025-10-16 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2025-10-16 00:00:00</DataIns>
+        <DataAlt>2025-10-16 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table21" msdata:rowOrder="20">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70331000</RioCodigo>
+        <RioNome>RIO SOCORRO</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24225000</MunicipioCodigo>
+        <nmMunicipio>VACARIA</nmMunicipio>
+        <ResponsavelCodigo>1243</ResponsavelCodigo>
+        <ResponsavelSigla>Z-4 GERAÇÃO</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>1243</OperadoraCodigo>
+        <OperadoraSigla>Z-4 GERAÇÃO</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70719960</Codigo>
+        <Nome>CGH PASSO DO BURACO BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2858</Latitude>
+        <Longitude>-50.84</Longitude>
+        <Altitude>820</Altitude>
+        <AreaDrenagem>460</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>0</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2023-05-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio />
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2023-05-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica />
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao />
+        <TipoRedeCursoDagua />
+        <TipoRedeEstrategica />
+        <TipoRedeCaptacao />
+        <TipoRedeSedimentos />
+        <TipoRedeQualAgua />
+        <TipoRedeClasseVazao />
+        <UltimaAtualizacao>2024-04-15 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2024-04-15 00:00:00</DataIns>
+        <DataAlt>2024-04-15 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table22" msdata:rowOrder="21">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70331000</RioCodigo>
+        <RioNome>RIO SOCORRO</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24225000</MunicipioCodigo>
+        <nmMunicipio>VACARIA</nmMunicipio>
+        <ResponsavelCodigo>1243</ResponsavelCodigo>
+        <ResponsavelSigla>Z-4 GERAÇÃO</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>1243</OperadoraCodigo>
+        <OperadoraSigla>Z-4 GERAÇÃO</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70719990</Codigo>
+        <Nome>CGH PASSO DO BURACO JUSANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2872</Latitude>
+        <Longitude>-50.8336</Longitude>
+        <Altitude>810</Altitude>
+        <AreaDrenagem>460</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2023-05-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2023-05-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2023-05-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2023-05-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica />
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao />
+        <TipoRedeCursoDagua />
+        <TipoRedeEstrategica />
+        <TipoRedeCaptacao />
+        <TipoRedeSedimentos />
+        <TipoRedeQualAgua />
+        <TipoRedeClasseVazao />
+        <UltimaAtualizacao>2024-04-15 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2024-04-15 00:00:00</DataIns>
+        <DataAlt>2024-04-15 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table23" msdata:rowOrder="22">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70331000</RioCodigo>
+        <RioNome>RIO SOCORRO</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24225000</MunicipioCodigo>
+        <nmMunicipio>VACARIA</nmMunicipio>
+        <ResponsavelCodigo>150</ResponsavelCodigo>
+        <ResponsavelSigla>BAESA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>150</OperadoraCodigo>
+        <OperadoraSigla>BAESA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70720000</Codigo>
+        <Nome>UHE BARRA GRANDE SOCORRO</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.2869</Latitude>
+        <Longitude>-50.8333</Longitude>
+        <Altitude>811</Altitude>
+        <AreaDrenagem>474</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2002-09-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2002-09-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2002-09-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2002-09-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2015-06-11 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2015-06-11 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table24" msdata:rowOrder="23">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70370000</RioCodigo>
+        <RioNome>RIO DO FRADE</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24073000</MunicipioCodigo>
+        <nmMunicipio>ESMERALDA</nmMunicipio>
+        <ResponsavelCodigo>1375</ResponsavelCodigo>
+        <ResponsavelSigla>FRADE GERAÇÃO</ResponsavelSigla>
+        <ResponsavelUnidade>24</ResponsavelUnidade>
+        <ResponsavelJurisdicao>1</ResponsavelJurisdicao>
+        <OperadoraCodigo>1375</OperadoraCodigo>
+        <OperadoraSigla>FRADE GERAÇÃO</OperadoraSigla>
+        <OperadoraUnidade>24</OperadoraUnidade>
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70740000</Codigo>
+        <Nome>CGH BRUNA JUSANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.02</Latitude>
+        <Longitude>-51.0203</Longitude>
+        <Altitude>770</Altitude>
+        <AreaDrenagem>177</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2024-04-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2024-04-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2024-04-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2024-04-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2024-09-09 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2024-09-09 00:00:00</DataIns>
+        <DataAlt>2024-09-09 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table25" msdata:rowOrder="24">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70000100</RioCodigo>
+        <RioNome>RIO PELOTAS</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24144500</MunicipioCodigo>
+        <nmMunicipio>PINHAL DA SERRA</nmMunicipio>
+        <ResponsavelCodigo>150</ResponsavelCodigo>
+        <ResponsavelSigla>BAESA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>150</OperadoraCodigo>
+        <OperadoraSigla>BAESA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70840080</Codigo>
+        <Nome>UHE BARRA GRANDE BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-27.78</Latitude>
+        <Longitude>-51.1917</Longitude>
+        <Altitude />
+        <AreaDrenagem>11900</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>1</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2011-09-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2020-08-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio>2011-09-01 00:00:00</PeriodoQualAguaInicio>
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2011-09-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>2</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>3</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>0</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2022-05-13 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2015-06-11 00:00:00</DataIns>
+        <DataAlt>2022-05-13 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table26" msdata:rowOrder="25">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70380000</RioCodigo>
+        <RioNome>RIO BERNARDO JOSÉ</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24073000</MunicipioCodigo>
+        <nmMunicipio>ESMERALDA</nmMunicipio>
+        <ResponsavelCodigo>590</ResponsavelCodigo>
+        <ResponsavelSigla>MOINHO</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>590</OperadoraCodigo>
+        <OperadoraSigla>MOINHO</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70841500</Codigo>
+        <Nome>PCH MOINHO MONTANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-28.0819</Latitude>
+        <Longitude>-51.2583</Longitude>
+        <Altitude>826</Altitude>
+        <AreaDrenagem>189</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2013-10-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2013-10-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2013-10-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2013-10-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2016-05-13 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2015-03-12 00:00:00</DataIns>
+        <DataAlt>2016-05-13 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table27" msdata:rowOrder="26">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70380000</RioCodigo>
+        <RioNome>RIO BERNARDO JOSÉ</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24073000</MunicipioCodigo>
+        <nmMunicipio>ESMERALDA</nmMunicipio>
+        <ResponsavelCodigo>534</ResponsavelCodigo>
+        <ResponsavelSigla>ESMERALDA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>534</OperadoraCodigo>
+        <OperadoraSigla>ESMERALDA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70842000</Codigo>
+        <Nome>PCH ESMERALDA MONTANTE 2</Nome>
+        <CodigoAdicional />
+        <Latitude>-27.9631</Latitude>
+        <Longitude>-51.3375</Longitude>
+        <Altitude>774</Altitude>
+        <AreaDrenagem>505</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2009-06-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2009-06-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2011-09-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim>2011-12-01 00:00:00</PeriodoSedimentosFim>
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2009-06-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2019-09-06 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2019-09-06 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table28" msdata:rowOrder="27">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70380000</RioCodigo>
+        <RioNome>RIO BERNARDO JOSÉ</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24144500</MunicipioCodigo>
+        <nmMunicipio>PINHAL DA SERRA</nmMunicipio>
+        <ResponsavelCodigo>279</ResponsavelCodigo>
+        <ResponsavelSigla>CJ ENERGETICA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>279</OperadoraCodigo>
+        <OperadoraSigla>CJ ENERGETICA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70843000</Codigo>
+        <Nome>PCH SÃO BERNARDO MONTANTE</Nome>
+        <CodigoAdicional />
+        <Latitude>-27.8569</Latitude>
+        <Longitude>-51.3611</Longitude>
+        <Altitude>726</Altitude>
+        <AreaDrenagem>619</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2014-08-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2014-08-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2014-08-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2014-08-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2014-11-11 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2014-11-11 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table29" msdata:rowOrder="28">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70380400</RioCodigo>
+        <RioNome>ARROIO SÃO JOAQUIM</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24112000</MunicipioCodigo>
+        <nmMunicipio>LAGOA VERMELHA</nmMunicipio>
+        <ResponsavelCodigo>534</ResponsavelCodigo>
+        <ResponsavelSigla>ESMERALDA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>534</OperadoraCodigo>
+        <OperadoraSigla>ESMERALDA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70843500</Codigo>
+        <Nome>PCH ESMERALDA ARROIO SÃO JOAQUIM</Nome>
+        <CodigoAdicional />
+        <Latitude>-27.8572</Latitude>
+        <Longitude>-51.3814</Longitude>
+        <Altitude>712</Altitude>
+        <AreaDrenagem>143</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2009-06-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2009-06-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2011-09-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2009-06-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2015-06-03 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2015-06-03 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table30" msdata:rowOrder="29">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70380000</RioCodigo>
+        <RioNome>RIO BERNARDO JOSÉ</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24018000</MunicipioCodigo>
+        <nmMunicipio>BARRACÃO</nmMunicipio>
+        <ResponsavelCodigo>534</ResponsavelCodigo>
+        <ResponsavelSigla>ESMERALDA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>534</OperadoraCodigo>
+        <OperadoraSigla>ESMERALDA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70844200</Codigo>
+        <Nome>PCH ESMERALDA MONTANTE 1</Nome>
+        <CodigoAdicional />
+        <Latitude>-27.8197</Latitude>
+        <Longitude>-51.3753</Longitude>
+        <Altitude>700</Altitude>
+        <AreaDrenagem>825</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>1</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2009-06-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2009-06-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio>2009-06-01 00:00:00</PeriodoSedimentosInicio>
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2009-06-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2015-06-15 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2015-06-15 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table31" msdata:rowOrder="30">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70380000</RioCodigo>
+        <RioNome>RIO BERNARDO JOSÉ</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24018000</MunicipioCodigo>
+        <nmMunicipio>BARRACÃO</nmMunicipio>
+        <ResponsavelCodigo>534</ResponsavelCodigo>
+        <ResponsavelSigla>ESMERALDA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>534</OperadoraCodigo>
+        <OperadoraSigla>ESMERALDA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70844300</Codigo>
+        <Nome>PCH ESMERALDA BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-27.7886</Latitude>
+        <Longitude>-51.3469</Longitude>
+        <Altitude>664</Altitude>
+        <AreaDrenagem>849</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2006-09-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2023-06-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2013-09-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>0</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2023-07-18 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2015-06-03 00:00:00</DataIns>
+        <DataAlt>2023-07-18 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table32" msdata:rowOrder="31">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70380000</RioCodigo>
+        <RioNome>RIO BERNARDO JOSÉ</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24144500</MunicipioCodigo>
+        <nmMunicipio>PINHAL DA SERRA</nmMunicipio>
+        <ResponsavelCodigo>590</ResponsavelCodigo>
+        <ResponsavelSigla>MOINHO</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>590</OperadoraCodigo>
+        <OperadoraSigla>MOINHO</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70844500</Codigo>
+        <Nome>PCH MOINHO BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-27.7722</Latitude>
+        <Longitude>-51.3333</Longitude>
+        <Altitude>584</Altitude>
+        <AreaDrenagem>878</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2011-09-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2023-06-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2011-09-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>0</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2023-07-18 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns>2015-03-12 00:00:00</DataIns>
+        <DataAlt>2023-07-18 00:00:00</DataAlt>
+      </Table>
+      <Table diffgr:id="Table33" msdata:rowOrder="32">
+        <BaciaCodigo>7</BaciaCodigo>
+        <SubBaciaCodigo>70</SubBaciaCodigo>
+        <RioCodigo>70380000</RioCodigo>
+        <RioNome>RIO BERNARDO JOSÉ</RioNome>
+        <EstadoCodigo>24</EstadoCodigo>
+        <nmEstado>RIO GRANDE DO SUL</nmEstado>
+        <MunicipioCodigo>24018000</MunicipioCodigo>
+        <nmMunicipio>BARRACÃO</nmMunicipio>
+        <ResponsavelCodigo>279</ResponsavelCodigo>
+        <ResponsavelSigla>CJ ENERGETICA</ResponsavelSigla>
+        <ResponsavelUnidade />
+        <ResponsavelJurisdicao />
+        <OperadoraCodigo>279</OperadoraCodigo>
+        <OperadoraSigla>CJ ENERGETICA</OperadoraSigla>
+        <OperadoraUnidade />
+        <OperadoraSubUnidade>1</OperadoraSubUnidade>
+        <TipoEstacao>1</TipoEstacao>
+        <Codigo>70845000</Codigo>
+        <Nome>PCH SÃO BERNARDO BARRAMENTO</Nome>
+        <CodigoAdicional />
+        <Latitude>-27.7381</Latitude>
+        <Longitude>-51.3133</Longitude>
+        <Altitude>525</Altitude>
+        <AreaDrenagem>943</AreaDrenagem>
+        <TipoEstacaoEscala>1</TipoEstacaoEscala>
+        <TipoEstacaoRegistradorNivel>0</TipoEstacaoRegistradorNivel>
+        <TipoEstacaoDescLiquida>1</TipoEstacaoDescLiquida>
+        <TipoEstacaoSedimentos>0</TipoEstacaoSedimentos>
+        <TipoEstacaoQualAgua>0</TipoEstacaoQualAgua>
+        <TipoEstacaoPluviometro>0</TipoEstacaoPluviometro>
+        <TipoEstacaoRegistradorChuva>0</TipoEstacaoRegistradorChuva>
+        <TipoEstacaoTanqueEvapo>0</TipoEstacaoTanqueEvapo>
+        <TipoEstacaoClimatologica>0</TipoEstacaoClimatologica>
+        <TipoEstacaoPiezometria>0</TipoEstacaoPiezometria>
+        <TipoEstacaoTelemetrica>1</TipoEstacaoTelemetrica>
+        <PeriodoEscalaInicio>2012-04-01 00:00:00</PeriodoEscalaInicio>
+        <PeriodoEscalaFim />
+        <PeriodoRegistradorNivelInicio />
+        <PeriodoRegistradorNivelFim />
+        <PeriodoDescLiquidaInicio>2024-07-01 00:00:00</PeriodoDescLiquidaInicio>
+        <PeriodoDescLiquidaFim />
+        <PeriodoSedimentosInicio />
+        <PeriodoSedimentosFim />
+        <PeriodoQualAguaInicio />
+        <PeriodoQualAguaFim />
+        <PeriodoPluviometroInicio />
+        <PeriodoPluviometroFim />
+        <PeriodoRegistradorChuvaInicio />
+        <PeriodoRegistradorChuvaFim />
+        <PeriodoTanqueEvapoInicio />
+        <PeriodoTanqueEvapoFim />
+        <PeriodoClimatologicaInicio />
+        <PeriodoClimatologicaFim />
+        <PeriodoPiezometriaInicio />
+        <PeriodoPiezometriaFim />
+        <PeriodoTelemetricaInicio>2012-04-01 00:00:00</PeriodoTelemetricaInicio>
+        <PeriodoTelemetricaFim />
+        <TipoRedeBasica>0</TipoRedeBasica>
+        <TipoRedeEnergetica>1</TipoRedeEnergetica>
+        <TipoRedeNavegacao>0</TipoRedeNavegacao>
+        <TipoRedeCursoDagua>3</TipoRedeCursoDagua>
+        <TipoRedeEstrategica>0</TipoRedeEstrategica>
+        <TipoRedeCaptacao>6</TipoRedeCaptacao>
+        <TipoRedeSedimentos>0</TipoRedeSedimentos>
+        <TipoRedeQualAgua>0</TipoRedeQualAgua>
+        <TipoRedeClasseVazao>1</TipoRedeClasseVazao>
+        <UltimaAtualizacao>2024-09-16 00:00:00</UltimaAtualizacao>
+        <Operando>1</Operando>
+        <Descricao>RES. ANA/ANEEL N. 0</Descricao>
+        <NumImagens>0</NumImagens>
+        <DataIns />
+        <DataAlt>2024-09-16 00:00:00</DataAlt>
+      </Table>
+    </Estacoes>
+  </diffgr:diffgram>
+</DataSet>

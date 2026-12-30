@@ -55,3 +55,59 @@ Correção: a Fase 4b compara a sombra com o M1 **sem** chuva prevista (108 × 1
 | 72 h | sombra | 87,6 | 76,9% | 330 | 0,00772 | 0,082 |
 
 O CRPS cai 12 a 15% e o Brier 11 a 15%. Há só 111 horas acima de 800 cm nestas linhas, então a chance de passar de 800 é a parte menos segura.
+
+---
+
+# Terceira rodada: a causa do atraso (30/12/2026)
+
+O usuário não aceitou que, com a chuva que de fato caiu, a previsão ainda atrasasse 18 h. **Estava certo: era erro do modelo.** Isto corrige a conclusão 2 acima, que tratava o resto do atraso como limite.
+
+Comandos: `python -m src.backtest.rio_teste` (G a J), `python -m src.backtest.rio_teste --teto tudo` (chuva medida), `scripts/atraso_diag_dados.py` e `scripts/atraso_diag_sim.py` (diagnóstico). Números: `reports/rio_numeros.json` e `reports/rio_teto_*.json`. Os postos de cima vêm de `python -m src.ingest.ana_gauges --acima`.
+
+## O que estava errado
+
+1. **Tempo de viagem da água.** A tabela dava 72 h à água de cima da Foz do Chapecó e 48 h ao Chapecó e ao Várzea. Medido contra a subida da régua, o melhor atraso é de 24 a 33 h em todas as zonas. Em 48 h, a sombra ignora as últimas 24 h de chuva de cima e toda a previsão de chuva dali.
+2. **A água da barragem não era prevista.** Na maioria das 26 cheias desde 2020, o máximo da Foz foi de 54% a 89% da vazão do pico em Porto Mauá, com 15 a 41 h de adianto. O modelo só conhecia a vazão atual da Foz.
+3. **A "chuva que de fato caiu" do teste antigo era o ERA5**, uma estimativa. Nos dias com 40 mm ou mais nos postos, ele marca perto da metade (parte disso é efeito de escolher os dias pelo posto).
+4. **Faltavam postos.** As sub-bacias 70 (Pelotas), 71 (Canoas) e 72 (Peixe) não estavam na lista. Foram achados 120 postos com chuva acima da Foz.
+5. **A regressão final recria o atraso.** Ela minimiza o erro absoluto e, na dúvida, puxa para o nível atual. Misturando a física com o nível atual em 75, 50 e 25%, o atraso em 48 h vai de 4 para 22, 44 e 48 h.
+
+## Qual informação falta (simulação, cada ano fora do treino)
+
+| o que se sabe do futuro | 48 h | 72 h |
+|---|---|---|
+| chuva dos postos e vazão da Foz | −1 h, 43 cm | −1 h, 44 cm |
+| só a vazão da Foz | 8 h, 78 cm | 8 h, 105 cm |
+| só a chuva abaixo da Foz | 19 h, 100 cm | 44 h, 136 cm |
+| nada | 24 h, 136 cm | 48 h, 201 cm |
+
+## Com o modelo corrigido (10 cheias, 2024 e 2025)
+
+"Física" é o rio em duas etapas com postos acima da Foz (H), sem a regressão final. A vazão futura da Foz é sempre prevista, nunca informada.
+
+| versão | 48 h: erro / atraso mediano (menor a maior) | 72 h: erro / atraso mediano (menor a maior) |
+|---|---|---|
+| sombra | 96 cm / 22 h (4 a 24) | 110 cm / 26 h (−12 a 55) |
+| física, chuva prevista | 104 cm / 6 h (−12 a 70) | 119 cm / 4 h (−12 a 72) |
+| **física, chuva medida** | **76 cm / 0 h (−12 a 6)** | **81 cm / −2 h (−7 a 3)** |
+
+O atraso é procurado entre −12 e 72 h; −12 pode ser mais que isso. Com a chuva certa, nenhuma cheia atrasa mais de 6 h. **O que sobra hoje é erro da previsão de chuva**, e ele agora aparece como cheia adiantada, atrasada ou alarme falso, e não mais como atraso fixo.
+
+## Versões julgadas
+
+| versão | 48 h: erro, atraso, falso, perdidas | 72 h: erro, atraso, falso, perdidas | passa |
+|---|---|---|---|
+| M1 com ECMWF (site até 30/12) | 110 cm, 22 h, 20 h, 93 h | 129 cm, 46 h, 53 h, 143 h | |
+| sombra | 96 cm, 22 h, 4 h, 89 h | 110 cm, 26 h, 3 h, 91 h | |
+| G, duas etapas | 99 cm, 20 h, 10 h, 84 h | 111 cm, 32 h, 21 h, 112 h | não |
+| H, G com postos de cima | 96 cm, 20 h, 14 h, 82 h | 108 cm, 24 h, 19 h, 121 h | não |
+| I, física na cheia e sombra no rio baixo | 100 cm, 12 h, 67 h, 43 h | 118 cm, 14 h, 153 h, 45 h | não |
+| J, H com média de ECMWF e GFS | 97 cm, 19 h, 19 h, 83 h | 103 cm, 15 h, 24 h, 81 h | não |
+
+Nenhuma passa pela regra. A física perde metade das horas acima de 800 que as outras perdem (43 × 89 h em 48 h), mas dá muito mais alarme falso. J é a melhor em 72 h.
+
+A cheia de dezembro de 2026 seria prevista uma vez pela versão escolhida. Como nenhuma foi escolhida, ela não foi usada. São só 10 cheias e quatro rodadas nas mesmas: qualquer nova versão será julgada **ao vivo**.
+
+## O que mudou no site
+
+A sombra passou para o painel em 48, 60 e 72 h em 30/12/2026, por decisão do usuário ("Se é [melhor], pode trocar"), mesmo com a checagem que faltou (cobertura de 74,8% em 48 h, mínimo 75%). Ela erra menos; **não reduz o atraso**. O M1 com ECMWF fica de reserva, quando falta a umidade do solo, e a mediana dele é gravada em cada linha da sombra (`m1_anterior_cm`).

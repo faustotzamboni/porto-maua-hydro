@@ -307,11 +307,13 @@ def wetness(index: pd.DatetimeIndex) -> pd.DataFrame:
     return (delayed / SOIL_REF).clip(lower=0, upper=1.5)
 
 
-def forecast_generated(index: pd.DatetimeIndex, prev: dict[int, pd.DataFrame], wet: pd.DataFrame, lead: int) -> pd.DataFrame:
+def forecast_generated(index: pd.DatetimeIndex, prev: dict[int, pd.DataFrame], wet: pd.DataFrame, lead: int,
+                       dry: bool = False) -> pd.DataFrame:
     """Água gerada com a chuva prevista já publicada na emissão (previous_dayN honesto).
 
     A janela é a mesma do teto: chuva em (t − atraso, t + L − atraso]. Hora que pediria
     um previous_day acima de 5 fica de fora. A umidade é a observada, com 6 dias de atraso.
+    ``dry``: zero de chuva depois da emissão (a linha "sem chuva" do painel).
     """
     cols = {}
     for zone, lag in LAG_H.items():
@@ -319,6 +321,8 @@ def forecast_generated(index: pd.DatetimeIndex, prev: dict[int, pd.DataFrame], w
             continue
         offsets = np.arange(-lag + 1, lead - lag + 1)
         rain_mm = np.asarray(rain.forecast_rain_matrix(prev, zone, index, offsets), float)
+        if dry:
+            rain_mm[:, offsets > 0] = np.where(np.isfinite(rain_mm[:, offsets > 0]), 0.0, np.nan)
         # A série já está atrasada 6 dias. Hora de chuva depois da emissão pediria umidade
         # ainda não publicada: vale a última conhecida, a da própria emissão.
         wet_at = np.column_stack([

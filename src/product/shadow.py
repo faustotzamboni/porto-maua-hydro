@@ -107,6 +107,21 @@ def emission_line(when: pd.Timestamp, h0: float, src, rows: dict, spec: dict, no
     }
 
 
+def previous_product(rows: dict, h0: float) -> dict[str, float | None]:
+    """Mediana do M1 com ECMWF, que era a do painel até 30/12/2026. Fica gravada para a comparação ao vivo continuar."""
+    out: dict[str, float | None] = {}
+    try:
+        bundle = model.load()
+    except FileNotFoundError:
+        return out
+    for lead in model.RAIN_LEADS:
+        out[str(lead)] = None
+        if lead in rows and float(rows[lead].get("tem_prev_ecmwf", 0.0)) == 1.0:
+            q = model.predict_quantiles(bundle, rows[lead], h0, "estavel", lead, "com_chuva", family="ecmwf")
+            out[str(lead)] = round(float(q[model.config.QUANTILES.index(0.5)]), 1)
+    return out
+
+
 def _iso(moment) -> str | None:
     if moment is None or pd.isna(moment):
         return None
@@ -170,6 +185,7 @@ def record(when: pd.Timestamp, h0: float, src=None, rows: dict | None = None, no
             "prazos_cm": {},
             "motivos": {"erro": f"arquivo ausente: {error.filename or error}"},
         }
+    line["m1_anterior_cm"] = previous_product(rows, h0)
     line["fontes"] = source_ages(src, pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now))
     # Membros do ECMWF já arquivados. Sem backtest. Se a conta passar de 8 min, a linha segue sem esse número.
     from src.product.ensemble_shadow import scenarios

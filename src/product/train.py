@@ -224,14 +224,67 @@ def run_ons_reserve(n_jobs: int = -1, log=print) -> pm.Bundle:
     return bundle
 
 
+def run_water(n_jobs: int = -1, log=print) -> pm.Bundle:
+    """Acrescenta a família ``agua`` (48, 60 e 72 h) ao artefato já gravado. Não refaz o M1.
+
+    Mesmas colunas e mesmo ajuste de ``src.backtest.sombra_faixa``: treino desde 2024-02-06 e faixa calibrada
+    com blocos de 90 dias, cada um previsto por um modelo que não o viu. Um modelo só: régua que falta vira a mediana.
+    """
+    from src.backtest import fase4b, sombra_faixa
+
+    bundle = pm.load()
+    base, labels, _names, _tm, last = prepare(log)
+    dq = mt.foz_dq(base)
+    h0 = base.h0.to_numpy(float)
+    trend = base.tendencia.map(ld.TREND_CODE).to_numpy(int)
+    since = np.asarray(base.index >= config.FORECAST_RAIN_START)
+    prev, wet, block = rain.load_prev(), fase4b.wetness(base.index), sombra_faixa.blocks_of(base.index)
+    for lead in pm.RAIN_LEADS:
+        frame = ld.lead_frame(base, lead, dq[:, config.LEADS.index(lead)])
+        x, columns = fase4b.feature_matrix(frame, fase4b.forecast_generated(base.index, prev, wet, lead))
+        y_abs = base[f"y_{lead}"].to_numpy(float)
+        y = y_abs - h0
+        w = ld.weights(h0, frame.pm_d6.to_numpy())
+        usable = pd.notna(labels) & since & np.isfinite(y)
+        jobs = [(np.flatnonzero(usable), np.array([], int), True)]
+        for b in np.unique(block[usable]):
+            rows = np.flatnonzero(usable & (block == b))
+            inner = np.flatnonzero(usable & sombra_faixa.away_from(base.index, rows))
+            if len(inner) >= 1000:
+                jobs.append((inner, rows, False))
+        out = Parallel(n_jobs=n_jobs, max_nbytes="1M")(delayed(pm.fit_job)(x, y, w, tr, rows, keep) for tr, rows, keep in jobs)
+        oof = np.full((len(base), len(QUANTILES)), np.nan)
+        for (_tr, rows, keep), result in zip(jobs, out):
+            if not keep:
+                oof[rows] = result["pred"]
+        cal = np.isfinite(oof).all(axis=1) & np.isfinite(y_abs)
+        qc = calibration.sort_quantiles(h0[cal, None] + oof[cal])
+        for pattern in ld.PATTERNS.values():
+            bundle.fitted[(pm.WATER, lead, pattern)] = pm.Fitted(
+                pm.WATER, lead, pattern, tuple(columns), out[0]["mean"], out[0]["scale"], out[0]["coef"], out[0]["fill"])
+        bundle.conformal[(pm.WATER, lead)] = calibration.faixa_conhecida_offsets(qc, y_abs[cal], h0[cal], trend[cal], QUANTILES)
+        log(f"  agua {lead} h: treino {int(usable.sum())}, {len(jobs) - 1} blocos, calibrado em {int(cal.sum())}")
+    bundle.meta["modelo_48_72"] = (
+        "Água gerada (chuva prevista ECMWF × umidade do solo, por sub-bacia), treinado de 2024-02-06 até "
+        + last.strftime("%Y-%m-%d %H:%M") + " UTC. python -m src.product.train --agua"
+    )
+    bundle.meta["desempenho_48_72"] = pm.LONG_RANGE
+    pm.save(bundle)
+    log(f"família agua gravada em {pm.NPZ_PATH.relative_to(pm.ROOT)}")
+    return bundle
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reconstruir", action="store_true", help="refaz a tabela de features mesmo que a série não tenha avançado")
     parser.add_argument("--reserva-ons", action="store_true", help="só acrescenta o M1 sem usinas ao artefato existente")
+    parser.add_argument("--agua", action="store_true", help="só acrescenta o modelo de 48 a 72 h ao artefato existente")
     parser.add_argument("--n-jobs", type=int, default=-1)
     args = parser.parse_args()
     if args.reserva_ons:
         run_ons_reserve(n_jobs=args.n_jobs)
+    elif args.agua:
+        run_water(n_jobs=args.n_jobs)
     else:
         run(n_jobs=args.n_jobs, rebuild=args.reconstruir)
     return 0

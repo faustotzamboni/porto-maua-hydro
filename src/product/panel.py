@@ -379,6 +379,7 @@ def _conference(doc: dict) -> str:
 def _about_section(doc: dict) -> str:
     skill = doc.get("desempenho_publicado") or model.PUBLISHED
     mae, same = skill["mae_faixa_cm"], skill["mae_faixa_persistencia_cm"]
+    far, far_same = model.LONG_RANGE["mae_faixa_cm"], model.LONG_RANGE["mae_faixa_persistencia_cm"]
     limits = "".join(f"<li>{html.escape(text)}</li>" for text in doc.get("limitacoes") or [])
     model_in_use = f"<p>Modelo em uso: {html.escape(doc['reserva'])}.</p>" if doc.get("reserva") else ""
     no_alert = "" if doc.get("alertas") else "<p>Nenhum alerta oficial ativo da Defesa Civil para Porto Mauá.</p>"
@@ -387,13 +388,14 @@ def _about_section(doc: dict) -> str:
 <div class="sobre">
 <div>
 <p>A cada hora, o sistema lê as réguas de Porto Mauá, Alto Uruguai, Itapiranga, Iraí e Barra do Chapecó, a água que as usinas soltam e a chuva prevista. Com isso, calcula a cota das próximas 72 horas.</p>
-<p>No teste com um ano que o modelo não conhecia, de dez/2025 a dez/2026, com o rio entre 600 e 1000 cm, o erro médio em 24 h foi {mae["24"]} cm. Repetir a cota do dia erraria {same["24"]} cm. Em 72 h, foram {mae["72"]} contra {same["72"]} cm.</p>
+<p>No teste com um ano que o modelo não conhecia, de dez/2025 a dez/2026, com o rio entre 600 e 1000 cm, o erro médio em 24 h foi {mae["24"]} cm. Repetir a cota do dia erraria {same["24"]} cm.</p>
+<p>De 48 a 72 h, o modelo é outro desde 30/12/2026. Nas cheias de 2024 e 2025, cada ano previsto sem que ele entrasse no treino, o erro médio foi {far["48"]} cm em 48 h e {far["72"]} cm em 72 h. Repetir a cota do dia erraria {far_same["48"]} e {far_same["72"]} cm.</p>
 {model_in_use}
 {_conference(doc)}
 </div>
 <div>
 <h3>Onde ela falha</h3>
-<ul>{limits}<li>Com mais de 24 h de antecedência, cheias fortes podem ser subestimadas.</li></ul>
+<ul>{limits}<li>Com mais de 24 h de antecedência, cheias fortes podem ser subestimadas.</li><li>Nas previsões de 2 e 3 dias, a cheia costuma chegar cerca de 1 dia antes do que a linha mostra.</li></ul>
 </div>
 <div>
 <h3>Alertas oficiais</h3>

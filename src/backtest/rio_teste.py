@@ -2,6 +2,9 @@
 
 Só os folds; o holdout não entra. Os hidrogramas treinam desde 2019 (chuva dos postos; onde falta, ECMWF, e antes
 dele ERA5). As correções e a regressão final treinam desde 2024-02-06, com chuva prevista real.
+
+``--teto tudo|so_cima|so_baixo``: troca a chuva prevista pela medida nos postos (em toda a bacia, só acima ou só
+abaixo da Foz). É teto, não previsão: diz quanto do erro é da chuva. A vazão futura da Foz nunca é informada.
 """
 
 from __future__ import annotations
@@ -16,7 +19,7 @@ from joblib import Parallel, delayed
 from src.backtest import atraso, config, data, emissions, fase4b, folds as fl, methods
 from src.backtest.scorecard import first_observation
 from src.features import onda, rain, rio, table
-from src.ingest import openmeteo
+from src.ingest import ana_gauges, openmeteo
 from src.models import ladder
 from src.qc import gauges
 
@@ -24,7 +27,7 @@ ROOT = atraso.ROOT
 NUMBERS = ROOT / "reports" / "rio_numeros.json"
 PREDS = ROOT / "data" / "processed" / "backtest" / "atraso" / "rio.npz"
 LEADS = (24, 48, 72)
-RIVER, RIVER_UP, PHYS, PHYS_UP, REGIME = "G_rio", "H_rio_postos_acima", "G_so_fisica", "H_so_fisica", "I_por_regime"
+RIVER, RIVER_UP, PHYS, PHYS_UP, REGIME, TWO, PHYS_TWO = "G_rio", "H_rio_postos_acima", "G_so_fisica", "H_so_fisica", "I_por_regime", "J_rio_duas_chuvas", "J_so_fisica"
 START = pd.Timestamp("2018-10-01", tz="UTC")
 
 
@@ -45,19 +48,29 @@ def upstream_gauges(sub: dict[int, str]) -> pd.DataFrame:
     path = rain.CACHE_DIR / "chuva_postos_acima_foz.parquet"
     if path.exists():
         return pd.read_parquet(path)
-    found = pd.concat([pd.read_csv(p, dtype={"codigo": str}) for p in sorted((ROOT / "scratch").glob("postos_ok_*.csv"))])
+    found = pd.read_csv(ana_gauges.ABOVE_CSV, dtype={"codigo": str})
     found["zona"] = found.hybas_id.map(sub)
     zones = gauges.build(write=False, causal=True, g=found.reset_index(drop=True))[1]
     zones.to_parquet(path)
     return zones
 
 
-def rain_series(grid: pd.DatetimeIndex, with_up: bool) -> tuple[dict, dict, dict]:
-    """Por zona: postos, ECMWF por dia de antecedência e o passado contínuo (postos, senão ECMWF, senão ERA5)."""
+def forecast_zones(product: str, weights: pd.DataFrame, grid: pd.DatetimeIndex) -> dict[int, pd.DataFrame]:
+    """Chuva prevista por dia de antecedência, nas zonas de baixo e nas sub-bacias de cima."""
+    down = rain.load_prev(product)
+    return {n: utc(down[n], grid).drop(columns="acima_foz").join(utc(sub_rain(product, c, weights), grid))
+            for n, c in enumerate(rain.PREV_COLUMNS)}
+
+
+def rain_series(grid: pd.DatetimeIndex, with_up: bool, with_gfs: bool = False) -> tuple[dict, dict, dict]:
+    """Por zona: postos, chuva prevista por dia de antecedência e o passado contínuo (postos, senão ECMWF, senão ERA5).
+
+    ``with_gfs``: a chuva prevista é a média de ECMWF e GFS; o passado continua sem o GFS.
+    """
     sub = rio.split_above_foz()
     w = rio.up_weights(sub)
-    down_prev = {n: utc(f, grid) for n, f in rain.load_prev().items()}
-    up_prev = {n: utc(sub_rain("prev_ecmwf_ifs025", c, w), grid) for n, c in enumerate(rain.PREV_COLUMNS)}
+    ecmwf = forecast_zones("prev_ecmwf_ifs025", w, grid)
+    gfs = forecast_zones("prev_gfs_seamless", w, grid) if with_gfs else None
     era_down = utc(rain.zone_rain("era5", "precipitation"), grid)
     era_up = utc(sub_rain("era5", "precipitation", w), grid)
     try:
@@ -71,8 +84,12 @@ def rain_series(grid: pd.DatetimeIndex, with_up: bool) -> tuple[dict, dict, dict
         up = z in rio.UP
         g = (gu[z] if z in gu else pd.Series(np.nan, grid)) if up else gd[z]
         seen[z] = g.to_numpy(float)
-        prev[z] = {n: (up_prev if up else down_prev)[n][z].to_numpy("float32") for n in up_prev}
+        prev[z] = {n: f[z].to_numpy("float32") for n, f in ecmwf.items()}
         fill = prev[z][0].astype(float)
+        if gfs is not None:
+            for n in prev[z]:
+                both = 0.5 * (prev[z][n] + gfs[n][z].to_numpy("float32"))
+                prev[z][n] = np.where(np.isfinite(both), both, prev[z][n])
         if up and z in ifs:
             fill = np.where(np.isfinite(fill), fill, ifs[z].to_numpy(float))
         fill = np.where(np.isfinite(fill), fill, (era_up if up else era_down)[z].to_numpy(float))
@@ -80,10 +97,11 @@ def rain_series(grid: pd.DatetimeIndex, with_up: bool) -> tuple[dict, dict, dict
     return seen, prev, past
 
 
-def physics(base, folds, labels, since, grid, with_up: bool, end: pd.Timestamp, log) -> dict:
+def physics(base, folds, labels, since, grid, with_up: bool, end: pd.Timestamp, log, with_gfs: bool = False,
+            truth: str = "") -> dict:
     """{fold de fora: {L: cota prevista}} pela física, e o mesmo para as linhas de treino, com o fold delas também fora."""
     n = len(grid)
-    seen, prev, past = rain_series(grid, with_up)
+    seen, prev, past = rain_series(grid, with_up, with_gfs)
     area = pd.read_csv(table.ZONES_CSV).set_index("zona").area_km2
     cap = atraso_capacity(area)
     eff, wet = {}, {}
@@ -112,7 +130,15 @@ def physics(base, folds, labels, since, grid, with_up: bool, end: pd.Timestamp, 
     kb = rio.Kernels(xb, np.nan_to_num(qpm), np.sqrt(1 + 4 * (np.nan_to_num(qpm) > 5000)), lab, usable & np.isfinite(qpm) & np.isfinite(fz))
 
     pos = grid.get_indexer(base.index[since])
-    flow = {z: rio.emission_flow(pos, eff[z], wet[z], rio.emission_rain(pos, seen[z], prev[z]), cap) for z in rio.DOWN + rio.UP}
+
+    def rain_of(z: str) -> np.ndarray:
+        window = rio.emission_rain(pos, seen[z], prev[z])
+        if truth == "tudo" or truth == ("so_cima" if z in rio.UP else "so_baixo"):
+            real = seen[z][pos[:, None] + np.arange(-rio.WINDOW, rio.AHEAD + 1)[None, :]]
+            window = np.where(np.isfinite(real), real, window).astype("float32")
+        return window
+
+    flow = {z: rio.emission_flow(pos, eff[z], wet[z], rain_of(z), cap) for z in rio.DOWN + rio.UP}
     ta = {t: rio.toeplitz(hu, t) for t in rio.TAU}
     fa = {t: np.column_stack([flow[z] @ ta[t] for z in rio.UP] + [np.ones(len(pos))]) for t in rio.TAU}
     tl = (0, *LEADS)
@@ -190,7 +216,11 @@ def atraso_capacity(area) -> float:
 
 def main() -> int:
     log = lambda m: print(m, flush=True)
-    variants = [(RIVER, PHYS, False)] + ([] if "--sem-postos" in sys.argv else [(RIVER_UP, PHYS_UP, True)])
+    variants = [(RIVER_UP, PHYS_UP, True), (TWO, PHYS_TWO, True)] if "--so-hj" in sys.argv else [
+        (RIVER, PHYS, False), (RIVER_UP, PHYS_UP, True), (TWO, PHYS_TWO, True)]
+    truth = sys.argv[sys.argv.index("--teto") + 1] if "--teto" in sys.argv else ""
+    if truth:
+        variants = [(RIVER_UP, PHYS_UP, True)]
     first = first_observation()
     folds = fl.build_folds(first)
     base = emissions.build(first, config.HOLDOUT_START)
@@ -202,7 +232,7 @@ def main() -> int:
     h0 = base.h0.to_numpy(float)
     weight = ladder.weights(h0, (base.h0 - base.h_prev6).to_numpy(float))
     dq = methods.foz_dq(base)
-    phys = {name: physics(base, folds, labels, since, grid, up, config.HOLDOUT_START, log) for name, _, up in variants}
+    phys = {name: physics(base, folds, labels, since, grid, up, config.HOLDOUT_START, log, name == TWO, truth) for name, _, up in variants}
     with np.load(atraso.ROOT / "data" / "processed" / "backtest" / "atraso" / "previsoes.npz") as z:
         old = {k: z[k] for k in z.files}
     at = {lead: j for j, lead in enumerate(config.LEADS)}
@@ -247,12 +277,14 @@ def main() -> int:
         for n, v in blocks[str(lead)]["versoes"].items():
             log(f"  {n:20s} faixa {v['faixa']:5.0f}  descida {v['descida']:5.0f}  atraso {v['atraso_h']:4.0f} h  baixo {v['baixo']:4.0f}  "
                 f"falso {v['alarme_falso_h']:3d} h  perdidas {v['perdidas_h']:3d} h  mai/24 {v['faixa_mai2024']:4.0f}  {({k[-4:]: round(x) for k, x in v['por_fold'].items()})}")
-    judged = tuple(n for n, _, _ in variants) + ((REGIME,) if len(variants) > 1 else ())
+    judged = tuple(n for n, _, _ in variants) + (REGIME,)
     dec = atraso.verdict(blocks, judged)
     for n in judged:
         log(f"{n}: passa={dec[n]['passa']} {dec[n]['checagens']}")
-    np.savez_compressed(PREDS, **save)
-    NUMBERS.write_text(json.dumps({"blocos": blocks, "decisao": dec}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    if not truth:
+        np.savez_compressed(PREDS, **save)
+    out = NUMBERS.with_name(f"rio_teto_{truth}.json") if truth else NUMBERS
+    out.write_text(json.dumps({"blocos": blocks, "decisao": dec}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     return 0
 
 

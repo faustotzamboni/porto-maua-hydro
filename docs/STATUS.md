@@ -4,6 +4,17 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 30/12/2026: causa do atraso encontrada, e modelo do site trocado em 48 a 72 h (feito pelo Claude)
+
+Detalhes em `reports/atraso.md`, terceira rodada.
+
+- **Era erro do modelo.** Os tempos de viagem estavam longos demais (72 h para a água de cima da Foz; o medido é perto de 30 h) e a vazão futura da Foz não era prevista. Corrigido e com a chuva medida nos postos, o atraso fica entre −12 e 6 h em 48 h e entre −7 e 3 h em 72 h nas 10 cheias.
+- Com a chuva **prevista**, a versão corrigida deixa de atrasar sempre, mas ora adianta, ora atrasa, e dá mais alarme falso. G, H, I e J não passaram na regra. Não há mais rodada nestas cheias.
+- **Site:** em 48, 60 e 72 h, o painel usa a água gerada (a sombra), treinada até 09/12/2026 (`python -m src.product.train --agua`). Reserva: M1 com ECMWF, quando falta a umidade do solo. O aviso de que a cheia costuma chegar cerca de 1 dia antes da linha está na página.
+- Novos: `src/features/rio.py`, `src/backtest/rio_teste.py`, `src/backtest/sombra_faixa.py`, coleta `ana_gauges --acima` e produto `ifs_hist` do Open-Meteo. Os brutos deles ficam fora do git.
+
+**Próximo passo proposto:** rodar a física corrigida ao vivo, só gravando, e testar mais serviços de chuva ali.
+
 ## 30/12/2026: por que a previsão atrasa, e o que dá para fazer (feito pelo Claude)
 
 O usuário notou no painel que a previsão de 72 h chega "2 dias depois". Medido ao vivo na cheia de dezembro, o pico atrasou 14, 27 e 50 h nas previsões de 24, 48 e 72 h. Detalhes em `reports/atraso.md`; critério escrito antes em `reports/atraso_criterio.md`.
@@ -13,7 +24,7 @@ O usuário notou no painel que a previsão de 72 h chega "2 dias depois". Medido
 - A faixa provável da sombra passa em 8 de 9 checagens. Falta 0,2 ponto de cobertura em 48 h (74,8%, mínimo 75%).
 - Itens 1 e 2 do prompt de 06/01 (chuva dos postos e resposta não linear) estão respondidos aqui. O item 3, "balseiro atento", segue em aberto.
 
-**Decisão do usuário, pendente:** usar a sombra no painel em 48, 60 e 72 h, mesmo com essa checagem por 0,2 ponto. O painel não mudou.
+**Decidido pelo usuário em 30/12/2026:** a sombra vai ao painel (ver a seção acima). A conclusão de que o resto do atraso era limite foi corrigida na terceira rodada.
 
 ## 22/12/2026: página redesenhada, com histórico, previsto × real e autoria (feito pelo Claude)
 

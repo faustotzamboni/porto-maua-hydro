@@ -1,4 +1,4 @@
-"""Modelo de produção: o M1 congelado da Fase 4, só aplicado.
+"""Modelo de produção: o M1 congelado da Fase 4 e, em 48, 60 e 72 h, o da água gerada (família ``agua``), só aplicados.
 
 O ajuste (quais variáveis, quais quantis, conformal, chuva prevista só em 48/60/72 h) é o de
 ``src.backtest.holdout``. Os coeficientes é que são refeitos com todos os dados até a última
@@ -30,6 +30,11 @@ JSON_PATH = DIR / "m1_producao.json"
 # Igual a src.backtest.holdout.RAIN_LEADS. O teste exige que os dois continuem iguais.
 RAIN_LEADS = (48, 60, 72)
 SCENARIOS = ("m1", "com_chuva", "sem_chuva")
+# Em 48, 60 e 72 h, desde 30/12/2026: a sombra da Fase 4b, com chuva prevista × umidade por sub-bacia.
+# Sem a umidade do solo, vale a família "ecmwf" (o M1 com ECMWF), que era a do painel até ali.
+WATER = "agua"
+WATER_PREFIX = "agua_"
+DRY_PREFIX = "seco_"
 
 # Texto do painel, nas palavras pedidas para a Fase 5. A fonte do padrão está no holdout.
 LIMITACOES = (
@@ -57,6 +62,18 @@ PUBLISHED = {
         "Cobertura P10-P90 abaixo de 75% em 36, 48, 60 e 72 h.",
         "Confiabilidade de P(cota >= 800) fora de 0,10 em 24 h (0,13) e em 48 h (0,10 no relatório; 0,103 no STATUS).",
     ],
+}
+
+# Desempenho do modelo de 48 a 72 h, nos folds. O holdout foi aberto uma vez, para o M1, e não foi reaberto.
+LONG_RANGE = {
+    "fonte": "reports/atraso.md",
+    "comando": "python -m src.backtest.atraso",
+    "janela_utc": "2024-02-06 a 2025-12-06, cada ano previsto sem ele no treino, sem a cheia de mai/2024",
+    "mae_faixa_cm": {"48": 96, "72": 110},
+    "mae_faixa_persistencia_cm": {"48": 206, "72": 234},
+    "mae_faixa_modelo_anterior_cm": {"48": 109, "72": 130},
+    "atraso_mediano_h": {"48": 22, "72": 26},
+    "cobertura_p10_p90_faixa_conhecida_pct": {"48": 74.8, "60": 75.4, "72": 76.9},
 }
 
 
@@ -108,7 +125,8 @@ def apply_scenario(row: pd.Series, scenario: str) -> pd.Series:
     """``sem_chuva`` é o mesmo M1+ECMWF com acumulado previsto 0 e a previsão presente.
 
     Não é o caso de previsão ausente (aí o indicador fica 0 e a chuva foi preenchida com 0
-    no treino). ``com_chuva`` e ``m1`` usam a linha como está.
+    no treino). ``com_chuva`` e ``m1`` usam a linha como está. As colunas da água gerada viram as
+    que ``forecast.lead_rows`` calculou com zero de chuva depois da emissão.
     """
     if scenario in ("m1", "com_chuva"):
         return row
@@ -117,6 +135,8 @@ def apply_scenario(row: pd.Series, scenario: str) -> pd.Series:
     out = row.copy()
     for col in ECMWF:
         out[col] = 1.0 if col == "tem_prev_ecmwf" else 0.0
+    for col in [c for c in row.index if str(c).startswith(WATER_PREFIX)]:
+        out[col] = row[DRY_PREFIX + col]
     return out
 
 
