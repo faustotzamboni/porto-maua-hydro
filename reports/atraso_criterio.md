@@ -89,3 +89,20 @@ Está pronta para o painel se, em 48, 60 e 72 h:
 3. Brier de "passar de 800 cm" não pior que o do produto atual.
 
 A troca do painel só acontece com a decisão do usuário, mesmo que passe.
+
+## Terceira rodada, pedida pelo usuário (escrita antes de rodar, 30/12/2026)
+
+A regra acima dizia que não haveria terceira rodada. O usuário pediu para achar a causa do atraso, e o diagnóstico (`scratch/diag_*.py`) mostrou um erro de método, não falta de ajuste:
+
+- Com a chuva dos postos e a vazão real da Foz do Chapecó, uma simulação simples acerta a hora do pico (atraso de −1 h em 48 e 72 h) e erra 43 e 44 cm. Sem a vazão futura da Foz, o atraso volta a 19 e 44 h. O que atrasa a previsão é não prever a água que chega à Foz.
+- A tabela de tempos (`LAG_H`, `TP_H`) dá 72 h à água de cima da Foz e 48 h ao Chapecó e ao Várzea. Medido contra a subida da régua, o tempo é de 27 a 30 h em todas as zonas. A sombra e as versões A a F usam essa tabela: em 48 h, elas ignoram as últimas 24 h de chuva acima da Foz e toda a previsão de chuva dali.
+- Acima da Foz (53 mil km²) a chuva entrava como uma zona só, e os pluviômetros das sub-bacias 70, 71 e 72 nem estavam na lista.
+
+Versões, com os tempos **ajustados nos dados** dentro de cada treino, em duas etapas (chuva → vazão da Foz; Foz e chuva de baixo → Porto Mauá), com correção pelo último valor medido:
+
+- **G, rio em duas etapas:** chuva já caída acima da Foz pelo ECMWF; abaixo, pelos postos como hoje.
+- **H, G com postos acima da Foz:** troca a chuva já caída de cima pelos pluviômetros da ANA, onde medem.
+
+A previsão da etapa física entra como coluna na mesma regressão da sombra, treinada desde 06/02/2024. A versão só com a física aparece como diagnóstico.
+
+A regra de aprovação é a mesma, nas mesmas linhas, em 48 h e 72 h. Se as duas passam, fica a de menor erro médio. Limite desta rodada: o diagnóstico usou as mesmas cheias que julgam, então o ganho pode estar um pouco inflado. Por isso a cheia de dezembro de 2026, que não entrou em nada disto, será prevista **uma vez**, só com a versão escolhida, e o resultado será mostrado, bom ou ruim.
