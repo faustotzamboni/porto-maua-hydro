@@ -106,3 +106,13 @@ Versões, com os tempos **ajustados nos dados** dentro de cada treino, em duas e
 A previsão da etapa física entra como coluna na mesma regressão da sombra, treinada desde 06/02/2024. A versão só com a física aparece como diagnóstico.
 
 A regra de aprovação é a mesma, nas mesmas linhas, em 48 h e 72 h. Se as duas passam, fica a de menor erro médio. Limite desta rodada: o diagnóstico usou as mesmas cheias que julgam, então o ganho pode estar um pouco inflado. Por isso a cheia de dezembro de 2026, que não entrou em nada disto, será prevista **uma vez**, só com a versão escolhida, e o resultado será mostrado, bom ou ruim.
+
+### Adendo da terceira rodada (escrito antes de ver qualquer número com os postos de cima)
+
+G rodou primeiro, sem os postos novos: 98 e 111 cm em 48 e 72 h, atraso de 21 e 32 h. **Não passa.** A física sozinha, que era diagnóstico, atrasa 4 e 0 h na mediana, mas com cheias de −12 a +67 h, e tem mais alarme falso (82 e 179 h, contra 20 e 53 h do M1).
+
+Entendido por que a regressão recria o atraso: ela minimiza o erro absoluto e, na dúvida, puxa a previsão para o nível atual. Misturando a física com o nível atual em 75%, 50% e 25%, o atraso em 48 h vai de 4 para 22, 44 e 48 h. Uma versão a mais, com regra fixa, sem ajuste:
+
+- **I, por regime:** a física de H quando o rio está ou deve ficar alto; a sombra quando está baixo. O peso da física sobe em linha reta de 0 em 500 cm a 1 em 700 cm, pela maior entre a cota publicada e a cota prevista pela física. A mesma conta com a física de G já foi vista (100 e 117 cm, atraso de 12 e 4 h) e não passaria.
+
+Julgadas pela mesma regra: G, H e I.

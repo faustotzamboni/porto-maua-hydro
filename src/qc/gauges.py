@@ -119,8 +119,8 @@ def outputs(causal: bool) -> tuple:
     return OUT_DIR / f"chuva_postos_horario{tag}.parquet", OUT_DIR / f"chuva_zona_postos_horario{tag}.parquet"
 
 
-def build(write: bool = True, causal: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
-    g = gauges()
+def build(write: bool = True, causal: bool = False, g: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    g = gauges() if g is None else g
     frames = {}
     for code in g.codigo:
         h = station_hourly(ana.load_station(code), causal)

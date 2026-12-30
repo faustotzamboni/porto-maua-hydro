@@ -65,6 +65,16 @@ PRODUCTS = {
         2016,
         6,
     ),
+    # Começo de cada rodada do ECMWF IFS (9 km) costurado, desde 2017. É a chuva já passada, melhor que a do
+    # ERA5 nesta bacia; não é previsão com antecedência.
+    "ifs_hist": Product(
+        "ifs_hist",
+        "https://archive-api.open-meteo.com/v1/archive",
+        "ecmwf_ifs",
+        ("precipitation",),
+        2019,
+        2,
+    ),
     # Previous Runs API: valor da rodada de N dias antes para a mesma hora válida. Primeiro dia com
     # previous_day3 (busca binária em 07/12/2026): ECMWF IFS 0,25° 2024-02-06; GFS 2024-01-22.
     # A Historical Forecast API (desde 2022) costura só o início de cada rodada e não serve como
