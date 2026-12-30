@@ -71,3 +71,21 @@ Só duas versões novas, sem mexer em nenhuma constante:
 - **F:** a média simples da sombra e de C.
 
 Critério, linhas e medidas iguais aos da primeira rodada. É a segunda olhada nos mesmos folds, com poucas cheias, então passar aqui vale menos do que valeria na primeira. Por isso, quem passar só pode ir para a sombra ao vivo, e não há terceira rodada nestes dados.
+
+## Segunda rodada: resultado, e a preparação da troca (escrito antes de rodar a faixa, 30/12/2026)
+
+E e F também não passaram. Não há mais versões novas nestes dados. O que os números mostram é que a **sombra atual**, aprovada na Fase 4b antes da cheia, erra menos que o M1 publicado nas mesmas linhas: 96 × 109 cm em 48 h e 110 × 130 cm em 72 h. Ela não reduz o atraso em 48 h (22 h nas duas).
+
+Para a sombra ir ao painel em 48, 60 e 72 h faltam a faixa provável e a chance de passar de 800 cm. O teste:
+
+- **Previsão:** os sete quantis do produto, com as colunas da sombra, treino desde 06/02/2024, pelos mesmos folds.
+- **Calibração:** a `faixa_conhecida` já em uso, sem mudança. Os resíduos do fold k vêm de blocos de 90 dias dentro do treino de k, cada um previsto por um modelo que não viu o bloco nem k, com carência de 72 h. Os pares de folds usados no M1 deixariam 2 meses de treino, porque aqui só há 2 anos.
+- **Referência:** o produto atual (M1 com ECMWF e `faixa_conhecida`), nas mesmas linhas, sem mai/2024.
+
+Está pronta para o painel se, em 48, 60 e 72 h:
+
+1. CRPS na faixa de decisão pelo menos 5% menor que o do produto atual.
+2. Cobertura P10–P90 na faixa conhecida entre 75% e 85%, o alvo do projeto.
+3. Brier de "passar de 800 cm" não pior que o do produto atual.
+
+A troca do painel só acontece com a decisão do usuário, mesmo que passe.

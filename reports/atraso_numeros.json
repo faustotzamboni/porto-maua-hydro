@@ -91,6 +91,34 @@
      "alarme_falso_h": 3,
      "perdidas_h": 30,
      "atraso_h": 6.0
+    },
+    "e_onda_solo_treino_real": {
+     "faixa": 45.09976739915614,
+     "faixa_mai2024": 41.11309251591244,
+     "descida": 38.591562417228324,
+     "baixo": 17.69211419645478,
+     "por_fold": {
+      "ano_2024": 41.645736873620585,
+      "ano_2025": 50.58004850526578
+     },
+     "vies_descida": -1.2049812362297354,
+     "alarme_falso_h": 0,
+     "perdidas_h": 25,
+     "atraso_h": 5.0
+    },
+    "f_media_sombra_c": {
+     "faixa": 43.722770568009835,
+     "faixa_mai2024": 39.901860982695396,
+     "descida": 36.030284152444025,
+     "baixo": 16.30455846814724,
+     "por_fold": {
+      "ano_2024": 40.316891059191384,
+      "ano_2025": 49.126653650070764
+     },
+     "vies_descida": 5.307894547383264,
+     "alarme_falso_h": 0,
+     "perdidas_h": 28,
+     "atraso_h": 6.0
     }
    },
    "cheias": [
@@ -103,7 +131,9 @@
       "a_treino_longo": 4.0,
       "b_onda": 4.0,
       "c_onda_solo": 3.0,
-      "d_onda_solo_curva": 5.0
+      "d_onda_solo_curva": 5.0,
+      "e_onda_solo_treino_real": 1.0,
+      "f_media_sombra_c": 3.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 1724.9970703125,
@@ -111,7 +141,9 @@
       "a_treino_longo": 1725.091368440595,
       "b_onda": 1708.6042947635433,
       "c_onda_solo": 1742.3428337150588,
-      "d_onda_solo_curva": 1551.125627923122
+      "d_onda_solo_curva": 1551.125627923122,
+      "e_onda_solo_treino_real": 1701.1470162537325,
+      "f_media_sombra_c": 1680.133231111955
      }
     },
     {
@@ -123,7 +155,9 @@
       "a_treino_longo": 5.0,
       "b_onda": 5.0,
       "c_onda_solo": 5.0,
-      "d_onda_solo_curva": 5.0
+      "d_onda_solo_curva": 5.0,
+      "e_onda_solo_treino_real": 4.0,
+      "f_media_sombra_c": 4.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 851.9290161132812,
@@ -131,7 +165,9 @@
       "a_treino_longo": 879.4844719764064,
       "b_onda": 863.4576624283458,
       "c_onda_solo": 851.2412979548521,
-      "d_onda_solo_curva": 816.4521656358114
+      "d_onda_solo_curva": 816.4521656358114,
+      "e_onda_solo_treino_real": 843.3335604625956,
+      "f_media_sombra_c": 851.1605271182774
      }
     },
     {
@@ -143,7 +179,9 @@
       "a_treino_longo": 3.0,
       "b_onda": 4.0,
       "c_onda_solo": 4.0,
-      "d_onda_solo_curva": 3.0
+      "d_onda_solo_curva": 3.0,
+      "e_onda_solo_treino_real": 4.0,
+      "f_media_sombra_c": 4.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 723.710205078125,
@@ -151,7 +189,9 @@
       "a_treino_longo": 724.5095031023492,
       "b_onda": 726.1772974872748,
       "c_onda_solo": 722.4198389109465,
-      "d_onda_solo_curva": 737.801993698749
+      "d_onda_solo_curva": 737.801993698749,
+      "e_onda_solo_treino_real": 718.2734405664197,
+      "f_media_sombra_c": 720.6732738078396
      }
     },
     {
@@ -163,7 +203,9 @@
       "a_treino_longo": 5.0,
       "b_onda": 5.0,
       "c_onda_solo": 6.0,
-      "d_onda_solo_curva": 6.0
+      "d_onda_solo_curva": 6.0,
+      "e_onda_solo_treino_real": 5.0,
+      "f_media_sombra_c": 5.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 968.2015991210938,
@@ -171,7 +213,9 @@
       "a_treino_longo": 972.9956700484113,
       "b_onda": 967.5225140277505,
       "c_onda_solo": 956.4597932953371,
-      "d_onda_solo_curva": 947.6530008097069
+      "d_onda_solo_curva": 947.6530008097069,
+      "e_onda_solo_treino_real": 922.3644809549246,
+      "f_media_sombra_c": 955.8050808756554
      }
     },
     {
@@ -183,7 +227,9 @@
       "a_treino_longo": 4.0,
       "b_onda": 4.0,
       "c_onda_solo": 4.0,
-      "d_onda_solo_curva": 4.0
+      "d_onda_solo_curva": 4.0,
+      "e_onda_solo_treino_real": 4.0,
+      "f_media_sombra_c": 4.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 824.8629760742188,
@@ -191,7 +237,9 @@
       "a_treino_longo": 836.7113271320167,
       "b_onda": 841.1060333240487,
       "c_onda_solo": 825.3745080243707,
-      "d_onda_solo_curva": 814.4037445228881
+      "d_onda_solo_curva": 814.4037445228881,
+      "e_onda_solo_treino_real": 773.9508647581122,
+      "f_media_sombra_c": 811.9400669623958
      }
     },
     {
@@ -203,7 +251,9 @@
       "a_treino_longo": 9.0,
       "b_onda": 10.0,
       "c_onda_solo": 9.0,
-      "d_onda_solo_curva": 9.0
+      "d_onda_solo_curva": 9.0,
+      "e_onda_solo_treino_real": 8.0,
+      "f_media_sombra_c": 9.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 866.6522216796875,
@@ -211,7 +261,9 @@
       "a_treino_longo": 869.7902471529875,
       "b_onda": 849.3009456110783,
       "c_onda_solo": 844.8129828109959,
-      "d_onda_solo_curva": 819.9967231861123
+      "d_onda_solo_curva": 819.9967231861123,
+      "e_onda_solo_treino_real": 852.9631819386216,
+      "f_media_sombra_c": 850.3948537583631
      }
     },
     {
@@ -223,7 +275,9 @@
       "a_treino_longo": 8.0,
       "b_onda": 9.0,
       "c_onda_solo": 6.0,
-      "d_onda_solo_curva": 4.0
+      "d_onda_solo_curva": 4.0,
+      "e_onda_solo_treino_real": 4.0,
+      "f_media_sombra_c": 8.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 781.7312622070312,
@@ -231,7 +285,9 @@
       "a_treino_longo": 770.8450307793253,
       "b_onda": 770.2587884304057,
       "c_onda_solo": 766.0185015179626,
-      "d_onda_solo_curva": 747.9366024506903
+      "d_onda_solo_curva": 747.9366024506903,
+      "e_onda_solo_treino_real": 786.8419831179264,
+      "f_media_sombra_c": 786.9099806651006
      }
     },
     {
@@ -243,7 +299,9 @@
       "a_treino_longo": 7.0,
       "b_onda": 7.0,
       "c_onda_solo": 7.0,
-      "d_onda_solo_curva": 9.0
+      "d_onda_solo_curva": 9.0,
+      "e_onda_solo_treino_real": 7.0,
+      "f_media_sombra_c": 7.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 832.1585083007812,
@@ -251,7 +309,9 @@
       "a_treino_longo": 822.8445859029894,
       "b_onda": 817.1273048762451,
       "c_onda_solo": 807.1687630913676,
-      "d_onda_solo_curva": 807.6152143104359
+      "d_onda_solo_curva": 807.6152143104359,
+      "e_onda_solo_treino_real": 769.5420458601827,
+      "f_media_sombra_c": 804.3796622588118
      }
     },
     {
@@ -263,7 +323,9 @@
       "a_treino_longo": 6.0,
       "b_onda": 7.0,
       "c_onda_solo": 7.0,
-      "d_onda_solo_curva": 9.0
+      "d_onda_solo_curva": 9.0,
+      "e_onda_solo_treino_real": 7.0,
+      "f_media_sombra_c": 7.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 832.1585083007812,
@@ -271,7 +333,9 @@
       "a_treino_longo": 822.8445859029894,
       "b_onda": 817.1273048762451,
       "c_onda_solo": 807.1687630913676,
-      "d_onda_solo_curva": 807.6152143104359
+      "d_onda_solo_curva": 807.6152143104359,
+      "e_onda_solo_treino_real": 769.5420458601827,
+      "f_media_sombra_c": 804.3796622588118
      }
     },
     {
@@ -283,7 +347,9 @@
       "a_treino_longo": 7.0,
       "b_onda": 7.0,
       "c_onda_solo": 7.0,
-      "d_onda_solo_curva": 8.0
+      "d_onda_solo_curva": 8.0,
+      "e_onda_solo_treino_real": 8.0,
+      "f_media_sombra_c": 7.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 1282.126708984375,
@@ -291,7 +357,9 @@
       "a_treino_longo": 1265.992578261115,
       "b_onda": 1269.6702337187278,
       "c_onda_solo": 1268.3549149495798,
-      "d_onda_solo_curva": 1231.3171244087769
+      "d_onda_solo_curva": 1231.3171244087769,
+      "e_onda_solo_treino_real": 1188.446560539882,
+      "f_media_sombra_c": 1234.0385743285306
      }
     },
     {
@@ -303,7 +371,9 @@
       "a_treino_longo": 6.0,
       "b_onda": 6.0,
       "c_onda_solo": 6.0,
-      "d_onda_solo_curva": 6.0
+      "d_onda_solo_curva": 6.0,
+      "e_onda_solo_treino_real": 6.0,
+      "f_media_sombra_c": 6.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 779.6404418945312,
@@ -311,7 +381,9 @@
       "a_treino_longo": 769.6164249180428,
       "b_onda": 768.8492796013633,
       "c_onda_solo": 766.5021621947992,
-      "d_onda_solo_curva": 762.9022375308953
+      "d_onda_solo_curva": 762.9022375308953,
+      "e_onda_solo_treino_real": 763.1755165555005,
+      "f_media_sombra_c": 762.8764364233691
      }
     }
    ]
@@ -407,6 +479,34 @@
      "alarme_falso_h": 22,
      "perdidas_h": 69,
      "atraso_h": 23.5
+    },
+    "e_onda_solo_treino_real": {
+     "faixa": 99.6524070293379,
+     "faixa_mai2024": 83.16284235409256,
+     "descida": 65.16759878275032,
+     "baixo": 32.455683781425506,
+     "por_fold": {
+      "ano_2024": 92.96466986661456,
+      "ano_2025": 109.80203166452976
+     },
+     "vies_descida": 9.203230998245667,
+     "alarme_falso_h": 6,
+     "perdidas_h": 83,
+     "atraso_h": 21.0
+    },
+    "f_media_sombra_c": {
+     "faixa": 99.16340330625678,
+     "faixa_mai2024": 81.8371895858048,
+     "descida": 59.66165302521169,
+     "baixo": 29.52199750141241,
+     "por_fold": {
+      "ano_2024": 91.01500928916934,
+      "ano_2025": 111.52978952042477
+     },
+     "vies_descida": 23.061717479241285,
+     "alarme_falso_h": 4,
+     "perdidas_h": 85,
+     "atraso_h": 22.0
     }
    },
    "cheias": [
@@ -419,7 +519,9 @@
       "a_treino_longo": 20.0,
       "b_onda": 21.0,
       "c_onda_solo": 17.0,
-      "d_onda_solo_curva": 21.0
+      "d_onda_solo_curva": 21.0,
+      "e_onda_solo_treino_real": 14.0,
+      "f_media_sombra_c": 18.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 1629.870361328125,
@@ -427,7 +529,9 @@
       "a_treino_longo": 1744.6759390349298,
       "b_onda": 1648.6131615690174,
       "c_onda_solo": 1799.7437612208114,
-      "d_onda_solo_curva": 1530.1850941439798
+      "d_onda_solo_curva": 1530.1850941439798,
+      "e_onda_solo_treino_real": 1544.5236873906647,
+      "f_media_sombra_c": 1622.4667790525748
      }
     },
     {
@@ -439,7 +543,9 @@
       "a_treino_longo": 20.0,
       "b_onda": 20.0,
       "c_onda_solo": 20.0,
-      "d_onda_solo_curva": 20.0
+      "d_onda_solo_curva": 20.0,
+      "e_onda_solo_treino_real": 14.0,
+      "f_media_sombra_c": 17.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 813.4118041992188,
@@ -447,7 +553,9 @@
       "a_treino_longo": 859.4052911428075,
       "b_onda": 792.1062433320874,
       "c_onda_solo": 782.2884484756449,
-      "d_onda_solo_curva": 745.9079232333579
+      "d_onda_solo_curva": 745.9079232333579,
+      "e_onda_solo_treino_real": 739.7088294705379,
+      "f_media_sombra_c": 796.9721838113057
      }
     },
     {
@@ -459,7 +567,9 @@
       "a_treino_longo": 20.0,
       "b_onda": 21.0,
       "c_onda_solo": 22.0,
-      "d_onda_solo_curva": 21.0
+      "d_onda_solo_curva": 21.0,
+      "e_onda_solo_treino_real": 19.0,
+      "f_media_sombra_c": 20.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 706.31689453125,
@@ -467,7 +577,9 @@
       "a_treino_longo": 684.4642113475795,
       "b_onda": 698.9874459019792,
       "c_onda_solo": 701.2548946942062,
-      "d_onda_solo_curva": 688.9003425261506
+      "d_onda_solo_curva": 688.9003425261506,
+      "e_onda_solo_treino_real": 688.26033482837,
+      "f_media_sombra_c": 684.4971832782187
      }
     },
     {
@@ -479,7 +591,9 @@
       "a_treino_longo": 24.0,
       "b_onda": 23.0,
       "c_onda_solo": 25.0,
-      "d_onda_solo_curva": 26.0
+      "d_onda_solo_curva": 26.0,
+      "e_onda_solo_treino_real": 23.0,
+      "f_media_sombra_c": 24.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 885.5565185546875,
@@ -487,7 +601,9 @@
       "a_treino_longo": 844.2759315335716,
       "b_onda": 865.4869008518838,
       "c_onda_solo": 847.5411298967186,
-      "d_onda_solo_curva": 827.1381752952332
+      "d_onda_solo_curva": 827.1381752952332,
+      "e_onda_solo_treino_real": 803.3410281906388,
+      "f_media_sombra_c": 825.914501971833
      }
     },
     {
@@ -499,7 +615,9 @@
       "a_treino_longo": 22.0,
       "b_onda": 21.0,
       "c_onda_solo": 22.0,
-      "d_onda_solo_curva": 23.0
+      "d_onda_solo_curva": 23.0,
+      "e_onda_solo_treino_real": 21.0,
+      "f_media_sombra_c": 22.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 807.9351196289062,
@@ -507,7 +625,9 @@
       "a_treino_longo": 806.3992229770856,
       "b_onda": 817.7037614514227,
       "c_onda_solo": 803.9799603196551,
-      "d_onda_solo_curva": 815.8624120299742
+      "d_onda_solo_curva": 815.8624120299742,
+      "e_onda_solo_treino_real": 710.4068039404079,
+      "f_media_sombra_c": 764.0663842400502
      }
     },
     {
@@ -519,7 +639,9 @@
       "a_treino_longo": 25.0,
       "b_onda": 26.0,
       "c_onda_solo": 24.0,
-      "d_onda_solo_curva": 24.0
+      "d_onda_solo_curva": 24.0,
+      "e_onda_solo_treino_real": 21.0,
+      "f_media_sombra_c": 23.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 754.8328247070312,
@@ -527,7 +649,9 @@
       "a_treino_longo": 765.934334724483,
       "b_onda": 721.910495592017,
       "c_onda_solo": 714.7364693585812,
-      "d_onda_solo_curva": 699.5902019449051
+      "d_onda_solo_curva": 699.5902019449051,
+      "e_onda_solo_treino_real": 721.560736285852,
+      "f_media_sombra_c": 721.1051175878196
      }
     },
     {
@@ -539,7 +663,9 @@
       "a_treino_longo": 9.0,
       "b_onda": 10.0,
       "c_onda_solo": 5.0,
-      "d_onda_solo_curva": 2.0
+      "d_onda_solo_curva": 2.0,
+      "e_onda_solo_treino_real": 3.0,
+      "f_media_sombra_c": 4.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 760.0242919921875,
@@ -547,7 +673,9 @@
       "a_treino_longo": 725.9200082507175,
       "b_onda": 746.502186864326,
       "c_onda_solo": 845.603215390239,
-      "d_onda_solo_curva": 805.1625980026766
+      "d_onda_solo_curva": 805.1625980026766,
+      "e_onda_solo_treino_real": 960.1818174721583,
+      "f_media_sombra_c": 800.8793366911245
      }
     },
     {
@@ -559,7 +687,9 @@
       "a_treino_longo": 27.0,
       "b_onda": 30.0,
       "c_onda_solo": 32.0,
-      "d_onda_solo_curva": 33.0
+      "d_onda_solo_curva": 33.0,
+      "e_onda_solo_treino_real": 29.0,
+      "f_media_sombra_c": 27.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 728.9982299804688,
@@ -567,7 +697,9 @@
       "a_treino_longo": 674.6846188742268,
       "b_onda": 697.407202186523,
       "c_onda_solo": 680.0951928322389,
-      "d_onda_solo_curva": 704.7791583998925
+      "d_onda_solo_curva": 704.7791583998925,
+      "e_onda_solo_treino_real": 676.9045848158106,
+      "f_media_sombra_c": 667.8111542171733
      }
     },
     {
@@ -579,7 +711,9 @@
       "a_treino_longo": 29.0,
       "b_onda": 32.0,
       "c_onda_solo": 34.0,
-      "d_onda_solo_curva": 35.0
+      "d_onda_solo_curva": 35.0,
+      "e_onda_solo_treino_real": 31.0,
+      "f_media_sombra_c": 30.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 729.76171875,
@@ -587,7 +721,9 @@
       "a_treino_longo": 726.8385659562937,
       "b_onda": 715.1990092874379,
       "c_onda_solo": 705.9341654382401,
-      "d_onda_solo_curva": 723.1749700866309
+      "d_onda_solo_curva": 723.1749700866309,
+      "e_onda_solo_treino_real": 682.9154112358287,
+      "f_media_sombra_c": 697.764055473605
      }
     },
     {
@@ -599,7 +735,9 @@
       "a_treino_longo": 23.0,
       "b_onda": 25.0,
       "c_onda_solo": 21.0,
-      "d_onda_solo_curva": 24.0
+      "d_onda_solo_curva": 24.0,
+      "e_onda_solo_treino_real": 22.0,
+      "f_media_sombra_c": 22.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 1115.4976806640625,
@@ -607,7 +745,9 @@
       "a_treino_longo": 1088.4330971530655,
       "b_onda": 1112.2662143416273,
       "c_onda_solo": 1113.7254714762612,
-      "d_onda_solo_curva": 1108.128798029564
+      "d_onda_solo_curva": 1108.128798029564,
+      "e_onda_solo_treino_real": 1029.6667199480871,
+      "f_media_sombra_c": 1044.1297400074102
      }
     }
    ]
@@ -703,6 +843,34 @@
      "alarme_falso_h": 70,
      "perdidas_h": 72,
      "atraso_h": 40.5
+    },
+    "e_onda_solo_treino_real": {
+     "faixa": 114.39859715113536,
+     "faixa_mai2024": 119.83824281217815,
+     "descida": 61.36109409785246,
+     "baixo": 41.001161271238686,
+     "por_fold": {
+      "ano_2024": 107.14288458368544,
+      "ano_2025": 126.94083098380453
+     },
+     "vies_descida": -2.5544919054418944,
+     "alarme_falso_h": 24,
+     "perdidas_h": 92,
+     "atraso_h": 13.0
+    },
+    "f_media_sombra_c": {
+     "faixa": 110.39019587332822,
+     "faixa_mai2024": 127.25092464285089,
+     "descida": 65.47816169661002,
+     "baixo": 37.85457423201265,
+     "por_fold": {
+      "ano_2024": 104.09912667633397,
+      "ano_2025": 121.26494596750618
+     },
+     "vies_descida": 20.316271111800702,
+     "alarme_falso_h": 24,
+     "perdidas_h": 71,
+     "atraso_h": 23.5
     }
    },
    "cheias": [
@@ -715,7 +883,9 @@
       "a_treino_longo": 34.0,
       "b_onda": 37.0,
       "c_onda_solo": 24.0,
-      "d_onda_solo_curva": 34.0
+      "d_onda_solo_curva": 34.0,
+      "e_onda_solo_treino_real": 18.0,
+      "f_media_sombra_c": 26.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 1401.6661376953125,
@@ -723,7 +893,9 @@
       "a_treino_longo": 1572.884230775839,
       "b_onda": 1382.7019087137937,
       "c_onda_solo": 1589.8388981514336,
-      "d_onda_solo_curva": 1370.0946220635662
+      "d_onda_solo_curva": 1370.0946220635662,
+      "e_onda_solo_treino_real": 1300.2421387936404,
+      "f_media_sombra_c": 1453.272195953427
      }
     },
     {
@@ -735,7 +907,9 @@
       "a_treino_longo": -12.0,
       "b_onda": -12.0,
       "c_onda_solo": -12.0,
-      "d_onda_solo_curva": -12.0
+      "d_onda_solo_curva": -12.0,
+      "e_onda_solo_treino_real": -12.0,
+      "f_media_sombra_c": -12.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 642.789794921875,
@@ -743,7 +917,9 @@
       "a_treino_longo": 727.0488237298468,
       "b_onda": 607.7013706178116,
       "c_onda_solo": 617.5903566413385,
-      "d_onda_solo_curva": 604.5430078980946
+      "d_onda_solo_curva": 604.5430078980946,
+      "e_onda_solo_treino_real": 641.8022106911521,
+      "f_media_sombra_c": 638.3417747457121
      }
     },
     {
@@ -755,7 +931,9 @@
       "a_treino_longo": -7.0,
       "b_onda": -5.0,
       "c_onda_solo": -5.0,
-      "d_onda_solo_curva": -7.0
+      "d_onda_solo_curva": -7.0,
+      "e_onda_solo_treino_real": -8.0,
+      "f_media_sombra_c": -7.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 614.7697143554688,
@@ -763,7 +941,9 @@
       "a_treino_longo": 660.3972976579452,
       "b_onda": 650.564946970882,
       "c_onda_solo": 652.3897901256432,
-      "d_onda_solo_curva": 649.4926892716633
+      "d_onda_solo_curva": 649.4926892716633,
+      "e_onda_solo_treino_real": 637.5171573120432,
+      "f_media_sombra_c": 662.2041809043365
      }
     },
     {
@@ -775,7 +955,9 @@
       "a_treino_longo": 49.0,
       "b_onda": 47.0,
       "c_onda_solo": 49.0,
-      "d_onda_solo_curva": 50.0
+      "d_onda_solo_curva": 50.0,
+      "e_onda_solo_treino_real": 45.0,
+      "f_media_sombra_c": 48.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 722.2291870117188,
@@ -783,7 +965,9 @@
       "a_treino_longo": 669.8295332574694,
       "b_onda": 707.7522743486918,
       "c_onda_solo": 697.2877986358395,
-      "d_onda_solo_curva": 703.0130301139083
+      "d_onda_solo_curva": 703.0130301139083,
+      "e_onda_solo_treino_real": 665.154932733372,
+      "f_media_sombra_c": 646.6903098107324
      }
     },
     {
@@ -795,7 +979,9 @@
       "a_treino_longo": 48.0,
       "b_onda": 46.0,
       "c_onda_solo": 48.0,
-      "d_onda_solo_curva": 49.0
+      "d_onda_solo_curva": 49.0,
+      "e_onda_solo_treino_real": 43.0,
+      "f_media_sombra_c": 48.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 722.2291870117188,
@@ -803,7 +989,9 @@
       "a_treino_longo": 669.8295332574694,
       "b_onda": 707.7522743486918,
       "c_onda_solo": 697.2877986358395,
-      "d_onda_solo_curva": 703.0130301139083
+      "d_onda_solo_curva": 703.0130301139083,
+      "e_onda_solo_treino_real": 665.154932733372,
+      "f_media_sombra_c": 646.6903098107324
      }
     },
     {
@@ -815,7 +1003,9 @@
       "a_treino_longo": 2.0,
       "b_onda": -5.0,
       "c_onda_solo": -6.0,
-      "d_onda_solo_curva": -9.0
+      "d_onda_solo_curva": -9.0,
+      "e_onda_solo_treino_real": -6.0,
+      "f_media_sombra_c": -4.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 628.5026245117188,
@@ -823,7 +1013,9 @@
       "a_treino_longo": 666.6053437525816,
       "b_onda": 626.0167262465402,
       "c_onda_solo": 726.0157810372298,
-      "d_onda_solo_curva": 731.1845875838926
+      "d_onda_solo_curva": 731.1845875838926,
+      "e_onda_solo_treino_real": 756.9771127408037,
+      "f_media_sombra_c": 676.7919278759241
      }
     },
     {
@@ -835,7 +1027,9 @@
       "a_treino_longo": 14.0,
       "b_onda": 8.0,
       "c_onda_solo": 7.0,
-      "d_onda_solo_curva": 6.0
+      "d_onda_solo_curva": 6.0,
+      "e_onda_solo_treino_real": 8.0,
+      "f_media_sombra_c": 9.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 725.127685546875,
@@ -843,7 +1037,9 @@
       "a_treino_longo": 738.7739522503905,
       "b_onda": 708.837632047361,
       "c_onda_solo": 889.3612422761047,
-      "d_onda_solo_curva": 858.6003240614764
+      "d_onda_solo_curva": 858.6003240614764,
+      "e_onda_solo_treino_real": 924.5405651596617,
+      "f_media_sombra_c": 817.7798277590008
      }
     },
     {
@@ -855,7 +1051,9 @@
       "a_treino_longo": 57.0,
       "b_onda": 58.0,
       "c_onda_solo": 58.0,
-      "d_onda_solo_curva": 59.0
+      "d_onda_solo_curva": 59.0,
+      "e_onda_solo_treino_real": 57.0,
+      "f_media_sombra_c": 55.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 716.60205078125,
@@ -863,7 +1061,9 @@
       "a_treino_longo": 656.3701652817366,
       "b_onda": 704.8242354356628,
       "c_onda_solo": 705.3352807659768,
-      "d_onda_solo_curva": 706.0529510261922
+      "d_onda_solo_curva": 706.0529510261922,
+      "e_onda_solo_treino_real": 665.1312268298617,
+      "f_media_sombra_c": 658.6030409065861
      }
     },
     {
@@ -875,7 +1075,9 @@
       "a_treino_longo": 59.0,
       "b_onda": 61.0,
       "c_onda_solo": 61.0,
-      "d_onda_solo_curva": 64.0
+      "d_onda_solo_curva": 64.0,
+      "e_onda_solo_treino_real": 62.0,
+      "f_media_sombra_c": 60.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 716.60205078125,
@@ -883,7 +1085,9 @@
       "a_treino_longo": 671.8337628898682,
       "b_onda": 704.8242354356628,
       "c_onda_solo": 705.3352807659768,
-      "d_onda_solo_curva": 706.0529510261922
+      "d_onda_solo_curva": 706.0529510261922,
+      "e_onda_solo_treino_real": 665.1312268298617,
+      "f_media_sombra_c": 658.6030409065861
      }
     },
     {
@@ -895,7 +1099,9 @@
       "a_treino_longo": 28.0,
       "b_onda": 48.0,
       "c_onda_solo": 9.0,
-      "d_onda_solo_curva": 47.0
+      "d_onda_solo_curva": 47.0,
+      "e_onda_solo_treino_real": 8.0,
+      "f_media_sombra_c": 21.0
      },
      "maior_previsto_cm": {
       "m1_publicado": 959.404541015625,
@@ -903,7 +1109,9 @@
       "a_treino_longo": 917.4622088822929,
       "b_onda": 922.8237158077465,
       "c_onda_solo": 935.9676070324618,
-      "d_onda_solo_curva": 938.5353579916485
+      "d_onda_solo_curva": 938.5353579916485,
+      "e_onda_solo_treino_real": 779.9542698039494,
+      "f_media_sombra_c": 854.7628374694199
      }
     }
    ]
@@ -1959,6 +2167,49 @@
    },
    "passa": false,
    "media_faixa": 113.38223027927506
+  },
+  "escolhida": null
+ },
+ "veredito_segunda": {
+  "e_onda_solo_treino_real": {
+   "checagens": {
+    "48": {
+     "erro_faixa": false,
+     "atraso": false,
+     "descida": true,
+     "rio_baixo": false,
+     "alarme_falso": true
+    },
+    "72": {
+     "erro_faixa": false,
+     "atraso": true,
+     "descida": true,
+     "rio_baixo": true,
+     "alarme_falso": true
+    }
+   },
+   "passa": false,
+   "media_faixa": 107.02550209023663
+  },
+  "f_media_sombra_c": {
+   "checagens": {
+    "48": {
+     "erro_faixa": false,
+     "atraso": false,
+     "descida": true,
+     "rio_baixo": true,
+     "alarme_falso": true
+    },
+    "72": {
+     "erro_faixa": false,
+     "atraso": true,
+     "descida": true,
+     "rio_baixo": true,
+     "alarme_falso": true
+    }
+   },
+   "passa": false,
+   "media_faixa": 104.7767995897925
   },
   "escolhida": null
  },

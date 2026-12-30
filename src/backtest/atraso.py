@@ -26,8 +26,11 @@ LEADS = (24, 48, 72)
 JUDGED = (48, 72)
 REF, SHADOW, LONG, WAVE, SOIL, CURVE = "m1_publicado", "sombra", "a_treino_longo", "b_onda", "c_onda_solo", "d_onda_solo_curva"
 CANDIDATES = (WAVE, SOIL, CURVE)
+# Segunda rodada: escrita no critério depois da primeira e antes de rodar.
+SHORT, MEAN = "e_onda_solo_treino_real", "f_media_sombra_c"
+SECOND = (SHORT, MEAN)
 TITLES = {REF: "M1 publicado", SHADOW: "sombra atual", LONG: "A, treino longo (diagnóstico)", WAVE: "B, onda",
-          SOIL: "C, onda e solo", CURVE: "D, onda, solo e curva"}
+          SOIL: "C, onda e solo", CURVE: "D, onda, solo e curva", SHORT: "E, C com treino real", MEAN: "F, média sombra e C"}
 EVENT_CM = 720.0
 LAGS = np.arange(-12, 73)
 FLOW_SCALE = 15.0  # m³/s por cm perto de 500 cm: deixa o alvo da curva na mesma ordem do alvo em cm
@@ -100,9 +103,9 @@ def measures(preds: dict[str, np.ndarray], index, lead, obs, h0, labels, active,
     return out
 
 
-def verdict(blocks: dict) -> dict:
+def verdict(blocks: dict, names: tuple[str, ...] = CANDIDATES) -> dict:
     out = {}
-    for name in CANDIDATES:
+    for name in names:
         checks = {}
         for lead in JUDGED:
             v = blocks[str(lead)]["versoes"]
@@ -116,7 +119,7 @@ def verdict(blocks: dict) -> dict:
             }
         out[name] = {"checagens": checks, "passa": all(all(c.values()) for c in checks.values()),
                      "media_faixa": float(np.mean([blocks[str(L)]["versoes"][name]["faixa"] for L in JUDGED]))}
-    passed = [n for n in CANDIDATES if out[n]["passa"]]
+    passed = [n for n in names if out[n]["passa"]]
     out["escolhida"] = min(passed, key=lambda n: out[n]["media_faixa"]) if passed else None
     return out
 
@@ -170,6 +173,7 @@ def build_inputs(log=print) -> dict:
         for name, xx in x.items():
             jobs[(name, lead)] = (xx, obs - h0, since if name == SHADOW else np.ones(len(h0), bool))
         jobs[(CURVE, lead)] = (x[SOIL], (qf - q0) / FLOW_SCALE, np.ones(len(h0), bool))
+        jobs[(SHORT, lead)] = (x[SOIL], obs - h0, since)
     return {"base": base, "folds": folds, "labels": labels, "h0": h0, "weight": weight, "since": since, "jobs": jobs,
             "refs": refs, "curve": curve, "capacity": capacity}
 
@@ -201,13 +205,15 @@ def run(inputs: dict, log=print) -> dict[tuple[str, int], np.ndarray]:
             out[(name, lead)] = h0 + p
     for lead in LEADS:
         out[(REF, lead)] = inputs["refs"][lead]
+        out[(MEAN, lead)] = 0.5 * (out[(SHADOW, lead)] + out[(SOIL, lead)])
     return out
 
 
 def evaluate(inputs: dict, preds: dict) -> dict:
     base, labels, h0, since = inputs["base"], inputs["labels"], inputs["h0"], inputs["since"]
     observed = data.ana_observed("74720000")
-    names = (REF, SHADOW, LONG, WAVE, SOIL, CURVE)
+    names = (REF, SHADOW, LONG, WAVE, SOIL, CURVE, SHORT, MEAN)
+    only_real = (SHADOW, SHORT, MEAN)  # treinadas ou montadas só com chuva prevista real
     real = events(config.FORECAST_RAIN_START, config.HOLDOUT_START)
     old = events(base.index.min(), config.FORECAST_RAIN_START)
     res = {"previsao_real": {}, "teto": {}}
@@ -216,8 +222,9 @@ def evaluate(inputs: dict, preds: dict) -> dict:
         res["previsao_real"][str(lead)] = measures(
             {n: preds[(n, lead)] for n in names}, base.index, lead, obs, h0, labels, since, real, observed)
         res["teto"][str(lead)] = measures(
-            {n: preds[(n, lead)] for n in names if n != SHADOW}, base.index, lead, obs, h0, labels, ~since, old, observed)
+            {n: preds[(n, lead)] for n in names if n not in only_real}, base.index, lead, obs, h0, labels, ~since, old, observed)
     res["veredito"] = verdict(res["previsao_real"])
+    res["veredito_segunda"] = verdict(res["previsao_real"], SECOND)
     res["balde_mm"] = inputs["capacity"]
     return res
 
@@ -239,7 +246,12 @@ def main() -> int:
                 log(f"  {TITLES[name]:32s} faixa {num('faixa'):>4s} mai/24 {num('faixa_mai2024'):>4s} descida {num('descida'):>4s} "
                     f"(viés {num('vies_descida'):>4s}) baixo {num('baixo'):>3s} atraso {num('atraso_h'):>3s} h "
                     f"falso {v['alarme_falso_h']:>3d} h perdidas {v['perdidas_h']:>3d} h")
-    log("\n" + json.dumps(res["veredito"], ensure_ascii=False, indent=1))
+    for part in ("veredito", "veredito_segunda"):
+        log(f"\n{part}: escolhida = {res[part]['escolhida']}")
+        for name, item in res[part].items():
+            if isinstance(item, dict):
+                bad = [f"{lead} h {k}" for lead, c in item["checagens"].items() for k, good in c.items() if not good]
+                log(f"  {TITLES[name]}: " + ("passa" if item["passa"] else "não passa: " + ", ".join(bad)))
     return 0
 
 
