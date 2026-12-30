@@ -1,0 +1,62 @@
+# Atraso da previsão: critério escrito antes de rodar (30/12/2026)
+
+## Por que
+
+No livro ao vivo, o pico previsto da cheia de dez/2026 atrasou 14 h na previsão de 24 h, 27 h na de 48 h e 50 h na de 72 h (`scratch/atraso.py`). Depois de perceber a subida, o M1 esticou a cheia: a emissão de 14/12 17:00 UTC dava 1052 cm em 72 h (961 cm sem chuva nova) e o rio estava em 560 cm.
+
+Hipótese: a água gerada da sombra soma tudo o que chega entre t e t + L. Ela não separa a água que já passou em t + L da que ainda está chegando, e por isso não faz o rio descer. O M1 usa a chuva média da bacia e também não separa.
+
+A cheia de dez/2026 só levantou a hipótese. Ela não escolhe nada aqui. O holdout (07/12/2025 a 06/12/2026) já foi aberto uma vez para o M1 e **não é usado**.
+
+## Versões, fixadas agora
+
+Todas são a mesma regressão linear da mediana, com as colunas de estado do rio do M1.
+
+| nome | o que muda |
+|---|---|
+| M1 publicado | referência: M1 com a chuva do ECMWF em 48 e 72 h, e o M1 em 24 h |
+| sombra | referência: água gerada somada na janela, treino só desde 06/02/2024 |
+| A, treino longo | a sombra, treinada também em 2018–2024 com chuva ERA5 no lugar da prevista. É só diagnóstico: separa o efeito do treino do efeito da onda. Não pode ser escolhida |
+| B, onda | a água de cada zona passa por um hidrograma unitário triangular e vira a vazão que chega **na hora** t + L e a que chega em t |
+| C, onda e solo | B, com a parte da chuva que escorre crescendo com a chuva acumulada (balde de umidade, expoente 2) |
+| D, onda, solo e curva | C, prevendo a variação de vazão e voltando para cota pela curva-chave da Fase 4b |
+
+Em B, C e D:
+
+- **Chuva já caída:** pluviômetros da ANA até t − 2 h. Zona sem posto usa o ECMWF já publicado (ERA5 antes de 06/02/2024).
+- **Chuva que ainda vai cair:** ECMWF com o `previous_dayN` honesto. Antes de 06/02/2024, ERA5, que é chuva perfeita e serve só para treino e teto.
+- **Hidrograma:** triângulo do SCS, pico em Tp e base de 2,67 Tp. Tp é o atraso da zona que a Fase 4b já tinha fixado (`LAG_H`).
+- **Grupos:** as zonas são somadas pela área em três grupos: perto (atraso até 24 h), meio (30 a 48 h) e acima da Foz (72 h). São 6 colunas: vazão em t e em t + L por grupo.
+- **Balde (C e D):** perde 10% ao dia, a constante que o projeto já usa na chuva antecedente. A capacidade sai do balanço de água: é a que faz escorrer 40% da chuva ERA5 de 2019 a 2023. Não sai do erro da previsão.
+
+Nenhum desses números muda depois de ver o resultado.
+
+## Onde se julga
+
+Emissões com chuva prevista real, de 06/02/2024 até o holdout, fora da amostra pelos mesmos folds e carências da Fase 4. Prazos de 48 e 72 h. Todas as versões são medidas nas mesmas linhas. A cheia de mai/2024 é relatada à parte no erro médio, como no resto do projeto, e entra na conta do atraso.
+
+## Medidas
+
+1. **Erro na faixa:** MAE com cota observada, cota de partida ou previsão do M1 entre 600 e 1000 cm.
+2. **Atraso:** para cada cheia com pico de 720 cm ou mais, o deslocamento (−12 a 72 h) que dá a maior correlação entre a previsão e a régua, de 72 h antes do início a 72 h depois do fim. Vale a mediana das cheias. A cheia só conta se todas as versões cobrem 70% da janela.
+3. **Descida:** MAE das emissões feitas de 24 h antes a 24 h depois do pico dessas cheias.
+4. **Rio baixo:** MAE com cota de partida e observada abaixo de 600 cm.
+5. **Alarme falso:** horas com previsão de 800 cm ou mais e rio abaixo de 720 cm.
+
+## Passa se, em 48 h **e** em 72 h
+
+1. Erro na faixa pelo menos 5% menor que o do M1 publicado e não maior que o da sombra.
+2. Atraso mediano pelo menos 6 h menor que o do M1 publicado.
+3. Erro na descida pelo menos 10% menor que o do M1 publicado.
+4. Rio baixo no máximo 5% pior que o M1 publicado.
+5. Alarmes falsos não passam dos do M1 publicado.
+
+Se mais de uma passar, fica a de menor média do erro na faixa em 48 e 72 h. Se nenhuma passar, nada muda e isso fica escrito.
+
+Também será mostrado, sem decidir: 24 h, os folds de 2019 a 2023 com chuva perfeita (teto) e a cheia de dez/2026.
+
+## O que passar **não** vai direto ao painel
+
+A versão que passar entra na sombra ao vivo. Para o painel, ainda faltam a faixa provável e a chance de passar de 800 cm calibradas, e a decisão do usuário.
+
+Fraqueza conhecida: com chuva prevista real só há 2 folds e cerca de 11 cheias acima de 720 cm. Passar aqui é indício bom, não prova. A prova é ao vivo.
