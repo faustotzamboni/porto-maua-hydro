@@ -116,3 +116,9 @@ Entendido por que a regressão recria o atraso: ela minimiza o erro absoluto e, 
 - **I, por regime:** a física de H quando o rio está ou deve ficar alto; a sombra quando está baixo. O peso da física sobe em linha reta de 0 em 500 cm a 1 em 700 cm, pela maior entre a cota publicada e a cota prevista pela física. A mesma conta com a física de G já foi vista (100 e 117 cm, atraso de 12 e 4 h) e não passaria.
 
 Julgadas pela mesma regra: G, H e I.
+
+### Resultado da terceira rodada e última versão (escrito antes de rodar J)
+
+G, H e I não passam. H empata com a sombra (96 e 108 cm; sombra 96 e 110). Trocando a chuva prevista pela **medida nos postos**, sem informar a vazão futura da Foz (`scratch/oraculo.py`), a física de H erra 76 e 81 cm com atraso mediano de 0 e −2 h. A cadeia corrigida não atrasa quando a chuva está certa; o que falta é a chuva prevista.
+
+- **J, H com a média de ECMWF e GFS** como chuva prevista (média simples, hora a hora; só ECMWF onde o GFS falta). Motivo: a média de modelos independentes costuma errar menos que cada um. Mesma regra. É a última versão julgada nestas cheias; as próximas só ao vivo.
