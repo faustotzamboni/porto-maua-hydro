@@ -1,0 +1,87 @@
+{
+ "48": {
+  "n": {
+   "todas": 13065,
+   "faixa": 1289,
+   "acima_800": 111
+  },
+  "produto_atual": {
+   "crps": 80.98063782685222,
+   "cobertura": 75.90597453476984,
+   "largura_cm": 261.0815682758743,
+   "mae": 111.39779247677632,
+   "brier": 0.006712114936945447,
+   "confiabilidade": 0.14458873572805772
+  },
+  "sombra": {
+   "crps": 68.90776967872239,
+   "cobertura": 74.77386934673366,
+   "largura_cm": 261.3987502266285,
+   "mae": 96.91492349575557,
+   "brier": 0.005865943345311868,
+   "confiabilidade": 0.06435133433133663,
+   "passa": {
+    "crps": true,
+    "cobertura": false,
+    "brier": true
+   }
+  }
+ },
+ "60": {
+  "n": {
+   "todas": 12749,
+   "faixa": 1343,
+   "acima_800": 111
+  },
+  "produto_atual": {
+   "crps": 92.42873907451643,
+   "cobertura": 75.32210109018831,
+   "largura_cm": 278.85941035837504,
+   "mae": 128.48147039891,
+   "brier": 0.008248959449044167,
+   "confiabilidade": 0.186880604481991
+  },
+  "sombra": {
+   "crps": 79.48110845423282,
+   "cobertura": 75.36687631027253,
+   "largura_cm": 270.4230072692117,
+   "mae": 112.24056693354822,
+   "brier": 0.007345872799286394,
+   "confiabilidade": 0.1787071692663107,
+   "passa": {
+    "crps": true,
+    "cobertura": true,
+    "brier": true
+   }
+  }
+ },
+ "72": {
+  "n": {
+   "todas": 13041,
+   "faixa": 1358,
+   "acima_800": 111
+  },
+  "produto_atual": {
+   "crps": 99.97577898009526,
+   "cobertura": 79.18502202643171,
+   "largura_cm": 284.1584510927454,
+   "mae": 137.4221878617629,
+   "brier": 0.009123436899942008,
+   "confiabilidade": 0.2988344994639207
+  },
+  "sombra": {
+   "crps": 87.61466402788722,
+   "cobertura": 76.89969604863222,
+   "largura_cm": 329.6598546893753,
+   "mae": 119.216586545159,
+   "brier": 0.007715283637347061,
+   "confiabilidade": 0.08157686404565503,
+   "passa": {
+    "crps": true,
+    "cobertura": true,
+    "brier": true
+   }
+  }
+ },
+ "pronta": false
+}

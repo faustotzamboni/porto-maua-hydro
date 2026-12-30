@@ -4,6 +4,17 @@ Atualize este arquivo ao fim de cada tarefa ou fase. As entradas mais novas vão
 
 ## Fase atual: 5 no ar. Painel público: https://faustotzamboni.github.io/porto-maua-hydro/
 
+## 30/12/2026: por que a previsão atrasa, e o que dá para fazer (feito pelo Claude)
+
+O usuário notou no painel que a previsão de 72 h chega "2 dias depois". Medido ao vivo na cheia de dezembro, o pico atrasou 14, 27 e 50 h nas previsões de 24, 48 e 72 h. Detalhes em `reports/atraso.md`; critério escrito antes em `reports/atraso_criterio.md`.
+
+- Cinco versões novas (hidrograma por zona, chuva já caída nos postos, solo não linear, curva-chave, misturas): **nenhuma passou**. Em 48 h o atraso ficou em 21–24 h em todas.
+- A sombra atual vence o M1 publicado: 96 × 109 cm em 48 h e 110 × 130 cm em 72 h.
+- A faixa provável da sombra passa em 8 de 9 checagens. Falta 0,2 ponto de cobertura em 48 h (74,8%, mínimo 75%).
+- Itens 1 e 2 do prompt de 06/01 (chuva dos postos e resposta não linear) estão respondidos aqui. O item 3, "balseiro atento", segue em aberto.
+
+**Decisão do usuário, pendente:** usar a sombra no painel em 48, 60 e 72 h, mesmo com essa checagem por 0,2 ponto. O painel não mudou.
+
 ## 22/12/2026: página redesenhada, com histórico, previsto × real e autoria (feito pelo Claude)
 
 Aprovada pelo usuário e enviada ao `main` em 22/12/2026. `python scratch/previa.py` gera uma prévia local em `scratch/previa/`.

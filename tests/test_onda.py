@@ -82,3 +82,26 @@ def test_lag_is_the_shift_between_the_curves():
     late = pd.Series(300 + 500 * np.exp(-((np.arange(400) - 181) / 25.0) ** 2), index=t)
     assert atraso.lag_hours(late.iloc[90:300], obs) == 31
     assert atraso.lag_hours(obs.iloc[90:300], obs) == 0
+
+
+def test_calibration_blocks_keep_their_distance():
+    from src.backtest import sombra_faixa
+
+    index = pd.date_range("2024-02-06", periods=24 * 200, freq="h", tz="UTC")
+    rows = np.arange(24 * 90, 24 * 100)
+    far = sombra_faixa.away_from(index, rows)
+    # O alvo de um lado (72 h) mais a carência (72 h) separa os dois trechos.
+    assert not far[rows].any()
+    assert not far[rows[0] - 144] and far[rows[0] - 145]
+    assert not far[rows[-1] + 144] and far[rows[-1] + 145]
+
+
+def test_a_version_needs_every_check_to_pass():
+    def block(**change):
+        ref = {"faixa": 100.0, "atraso_h": 40.0, "descida": 100.0, "baixo": 30.0, "alarme_falso_h": 10}
+        good = {"faixa": 80.0, "atraso_h": 20.0, "descida": 60.0, "baixo": 30.0, "alarme_falso_h": 5, **change}
+        return {"versoes": {atraso.REF: ref, atraso.SHADOW: {**ref, "faixa": 90.0}, atraso.SOIL: good}}
+
+    assert atraso.verdict({"48": block(), "72": block()}, (atraso.SOIL,))["escolhida"] == atraso.SOIL
+    for change in ({"faixa": 91.0}, {"atraso_h": 35.0}, {"descida": 95.0}, {"baixo": 32.0}, {"alarme_falso_h": 11}):
+        assert atraso.verdict({"48": block(), "72": block(**change)}, (atraso.SOIL,))["escolhida"] is None
