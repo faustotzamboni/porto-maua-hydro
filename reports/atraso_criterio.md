@@ -60,3 +60,14 @@ Também será mostrado, sem decidir: 24 h, os folds de 2019 a 2023 com chuva per
 A versão que passar entra na sombra ao vivo. Para o painel, ainda faltam a faixa provável e a chance de passar de 800 cm calibradas, e a decisão do usuário.
 
 Fraqueza conhecida: com chuva prevista real só há 2 folds e cerca de 11 cheias acima de 720 cm. Passar aqui é indício bom, não prova. A prova é ao vivo.
+
+## Segunda rodada, escrita depois da primeira e antes de rodar (30/12/2026)
+
+Na primeira rodada nenhuma versão passou. A, que é a sombra com treino longo, ficou pior que a sombra (105 × 96 cm em 48 h, 114 × 110 cm em 72 h) e com viés para cima na descida (+44 e +53 cm, contra +10 e +8). A chuva ERA5 do treino antigo não se comporta como a do ECMWF. C foi a melhor das candidatas e tem esse mesmo treino.
+
+Só duas versões novas, sem mexer em nenhuma constante:
+
+- **E:** C, treinada só com chuva prevista real, desde 06/02/2024, como a sombra.
+- **F:** a média simples da sombra e de C.
+
+Critério, linhas e medidas iguais aos da primeira rodada. É a segunda olhada nos mesmos folds, com poucas cheias, então passar aqui vale menos do que valeria na primeira. Por isso, quem passar só pode ir para a sombra ao vivo, e não há terceira rodada nestes dados.

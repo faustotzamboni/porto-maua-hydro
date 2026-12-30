@@ -1,0 +1,1966 @@
+{
+ "previsao_real": {
+  "24": {
+   "n": {
+    "faixa": 1045,
+    "faixa_mai2024": 289,
+    "descida": 505,
+    "baixo": 12789
+   },
+   "versoes": {
+    "m1_publicado": {
+     "faixa": 46.21692157362067,
+     "faixa_mai2024": 45.653522108665385,
+     "descida": 40.640093389832145,
+     "baixo": 15.289263696720495,
+     "por_fold": {
+      "ano_2024": 42.145731243068084,
+      "ano_2025": 52.67640920204691
+     },
+     "vies_descida": 9.728594245532951,
+     "alarme_falso_h": 3,
+     "perdidas_h": 30,
+     "atraso_h": 6.0
+    },
+    "sombra": {
+     "faixa": 44.664705695935986,
+     "faixa_mai2024": 39.428065903431595,
+     "descida": 38.82899433368148,
+     "baixo": 18.05056787454701,
+     "por_fold": {
+      "ano_2024": 39.893074926558846,
+      "ano_2025": 52.23553570378436
+     },
+     "vies_descida": -2.284853357406912,
+     "alarme_falso_h": 3,
+     "perdidas_h": 29,
+     "atraso_h": 7.0
+    },
+    "a_treino_longo": {
+     "faixa": 45.57342419852534,
+     "faixa_mai2024": 42.253158641839455,
+     "descida": 38.41240069164254,
+     "baixo": 16.174152645966096,
+     "por_fold": {
+      "ano_2024": 42.839506303455614,
+      "ano_2025": 49.911150363722605
+     },
+     "vies_descida": 13.678203215566118,
+     "alarme_falso_h": 2,
+     "perdidas_h": 27,
+     "atraso_h": 6.0
+    },
+    "b_onda": {
+     "faixa": 46.042455105032445,
+     "faixa_mai2024": 42.618862473825175,
+     "descida": 38.67881503432887,
+     "baixo": 15.889993054297786,
+     "por_fold": {
+      "ano_2024": 43.29791488746605,
+      "ano_2025": 50.39703500468605
+     },
+     "vies_descida": 11.357219469447816,
+     "alarme_falso_h": 2,
+     "perdidas_h": 29,
+     "atraso_h": 6.0
+    },
+    "c_onda_solo": {
+     "faixa": 44.09388856644859,
+     "faixa_mai2024": 41.62799253889663,
+     "descida": 35.573407073198084,
+     "baixo": 15.481921029623265,
+     "por_fold": {
+      "ano_2024": 41.9174756809347,
+      "ano_2025": 47.54705851598919
+     },
+     "vies_descida": 12.900642452173445,
+     "alarme_falso_h": 2,
+     "perdidas_h": 26,
+     "atraso_h": 6.0
+    },
+    "d_onda_solo_curva": {
+     "faixa": 47.645555666139785,
+     "faixa_mai2024": 37.95119371404841,
+     "descida": 43.49332955242871,
+     "baixo": 16.959252593499752,
+     "por_fold": {
+      "ano_2024": 43.45943888436564,
+      "ano_2025": 54.28738947088542
+     },
+     "vies_descida": 13.989368794419528,
+     "alarme_falso_h": 3,
+     "perdidas_h": 30,
+     "atraso_h": 6.0
+    }
+   },
+   "cheias": [
+    {
+     "pico": "2024-05-04",
+     "pico_cm": 1501.0,
+     "atraso_h": {
+      "m1_publicado": 5.0,
+      "sombra": 3.0,
+      "a_treino_longo": 4.0,
+      "b_onda": 4.0,
+      "c_onda_solo": 3.0,
+      "d_onda_solo_curva": 5.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1724.9970703125,
+      "sombra": 1618.0782211882338,
+      "a_treino_longo": 1725.091368440595,
+      "b_onda": 1708.6042947635433,
+      "c_onda_solo": 1742.3428337150588,
+      "d_onda_solo_curva": 1551.125627923122
+     }
+    },
+    {
+     "pico": "2024-06-20",
+     "pico_cm": 794.0,
+     "atraso_h": {
+      "m1_publicado": 5.0,
+      "sombra": 3.0,
+      "a_treino_longo": 5.0,
+      "b_onda": 5.0,
+      "c_onda_solo": 5.0,
+      "d_onda_solo_curva": 5.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 851.9290161132812,
+      "sombra": 851.0797562817027,
+      "a_treino_longo": 879.4844719764064,
+      "b_onda": 863.4576624283458,
+      "c_onda_solo": 851.2412979548521,
+      "d_onda_solo_curva": 816.4521656358114
+     }
+    },
+    {
+     "pico": "2024-06-28",
+     "pico_cm": 723.0,
+     "atraso_h": {
+      "m1_publicado": 4.0,
+      "sombra": 3.0,
+      "a_treino_longo": 3.0,
+      "b_onda": 4.0,
+      "c_onda_solo": 4.0,
+      "d_onda_solo_curva": 3.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 723.710205078125,
+      "sombra": 719.2007404599822,
+      "a_treino_longo": 724.5095031023492,
+      "b_onda": 726.1772974872748,
+      "c_onda_solo": 722.4198389109465,
+      "d_onda_solo_curva": 737.801993698749
+     }
+    },
+    {
+     "pico": "2024-07-09",
+     "pico_cm": 894.0,
+     "atraso_h": {
+      "m1_publicado": 5.0,
+      "sombra": 4.0,
+      "a_treino_longo": 5.0,
+      "b_onda": 5.0,
+      "c_onda_solo": 6.0,
+      "d_onda_solo_curva": 6.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 968.2015991210938,
+      "sombra": 955.1503684559739,
+      "a_treino_longo": 972.9956700484113,
+      "b_onda": 967.5225140277505,
+      "c_onda_solo": 956.4597932953371,
+      "d_onda_solo_curva": 947.6530008097069
+     }
+    },
+    {
+     "pico": "2024-07-16",
+     "pico_cm": 761.0,
+     "atraso_h": {
+      "m1_publicado": 4.0,
+      "sombra": 4.0,
+      "a_treino_longo": 4.0,
+      "b_onda": 4.0,
+      "c_onda_solo": 4.0,
+      "d_onda_solo_curva": 4.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 824.8629760742188,
+      "sombra": 798.5056259004208,
+      "a_treino_longo": 836.7113271320167,
+      "b_onda": 841.1060333240487,
+      "c_onda_solo": 825.3745080243707,
+      "d_onda_solo_curva": 814.4037445228881
+     }
+    },
+    {
+     "pico": "2024-10-12",
+     "pico_cm": 809.0,
+     "atraso_h": {
+      "m1_publicado": 9.0,
+      "sombra": 8.0,
+      "a_treino_longo": 9.0,
+      "b_onda": 10.0,
+      "c_onda_solo": 9.0,
+      "d_onda_solo_curva": 9.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 866.6522216796875,
+      "sombra": 855.9767247057304,
+      "a_treino_longo": 869.7902471529875,
+      "b_onda": 849.3009456110783,
+      "c_onda_solo": 844.8129828109959,
+      "d_onda_solo_curva": 819.9967231861123
+     }
+    },
+    {
+     "pico": "2024-12-09",
+     "pico_cm": 803.0,
+     "atraso_h": {
+      "m1_publicado": 8.0,
+      "sombra": 10.0,
+      "a_treino_longo": 8.0,
+      "b_onda": 9.0,
+      "c_onda_solo": 6.0,
+      "d_onda_solo_curva": 4.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 781.7312622070312,
+      "sombra": 808.4587075922959,
+      "a_treino_longo": 770.8450307793253,
+      "b_onda": 770.2587884304057,
+      "c_onda_solo": 766.0185015179626,
+      "d_onda_solo_curva": 747.9366024506903
+     }
+    },
+    {
+     "pico": "2025-06-21",
+     "pico_cm": 775.0,
+     "atraso_h": {
+      "m1_publicado": 7.0,
+      "sombra": 7.0,
+      "a_treino_longo": 7.0,
+      "b_onda": 7.0,
+      "c_onda_solo": 7.0,
+      "d_onda_solo_curva": 9.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 832.1585083007812,
+      "sombra": 804.7536459257864,
+      "a_treino_longo": 822.8445859029894,
+      "b_onda": 817.1273048762451,
+      "c_onda_solo": 807.1687630913676,
+      "d_onda_solo_curva": 807.6152143104359
+     }
+    },
+    {
+     "pico": "2025-06-24",
+     "pico_cm": 801.0,
+     "atraso_h": {
+      "m1_publicado": 6.0,
+      "sombra": 7.0,
+      "a_treino_longo": 6.0,
+      "b_onda": 7.0,
+      "c_onda_solo": 7.0,
+      "d_onda_solo_curva": 9.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 832.1585083007812,
+      "sombra": 804.7536459257864,
+      "a_treino_longo": 822.8445859029894,
+      "b_onda": 817.1273048762451,
+      "c_onda_solo": 807.1687630913676,
+      "d_onda_solo_curva": 807.6152143104359
+     }
+    },
+    {
+     "pico": "2025-07-01",
+     "pico_cm": 1203.0,
+     "atraso_h": {
+      "m1_publicado": 8.0,
+      "sombra": 8.0,
+      "a_treino_longo": 7.0,
+      "b_onda": 7.0,
+      "c_onda_solo": 7.0,
+      "d_onda_solo_curva": 8.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1282.126708984375,
+      "sombra": 1199.7222337074816,
+      "a_treino_longo": 1265.992578261115,
+      "b_onda": 1269.6702337187278,
+      "c_onda_solo": 1268.3549149495798,
+      "d_onda_solo_curva": 1231.3171244087769
+     }
+    },
+    {
+     "pico": "2025-10-19",
+     "pico_cm": 748.0,
+     "atraso_h": {
+      "m1_publicado": 7.0,
+      "sombra": 7.0,
+      "a_treino_longo": 6.0,
+      "b_onda": 6.0,
+      "c_onda_solo": 6.0,
+      "d_onda_solo_curva": 6.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 779.6404418945312,
+      "sombra": 759.6576397556688,
+      "a_treino_longo": 769.6164249180428,
+      "b_onda": 768.8492796013633,
+      "c_onda_solo": 766.5021621947992,
+      "d_onda_solo_curva": 762.9022375308953
+     }
+    }
+   ]
+  },
+  "48": {
+   "n": {
+    "faixa": 1284,
+    "faixa_mai2024": 344,
+    "descida": 513,
+    "baixo": 12499
+   },
+   "versoes": {
+    "m1_publicado": {
+     "faixa": 109.3053824403947,
+     "faixa_mai2024": 90.29091662029887,
+     "descida": 81.15865499931469,
+     "baixo": 30.909019019739354,
+     "por_fold": {
+      "ano_2024": 97.02624180520228,
+      "ano_2025": 127.94078411027498
+     },
+     "vies_descida": 39.486815335457784,
+     "alarme_falso_h": 20,
+     "perdidas_h": 93,
+     "atraso_h": 22.5
+    },
+    "sombra": {
+     "faixa": 95.54632039276154,
+     "faixa_mai2024": 85.97955869865412,
+     "descida": 54.53571838782366,
+     "baixo": 32.44441083490366,
+     "por_fold": {
+      "ano_2024": 87.90375177854294,
+      "ano_2025": 107.14504217198747
+     },
+     "vies_descida": 9.528999143485356,
+     "alarme_falso_h": 4,
+     "perdidas_h": 89,
+     "atraso_h": 21.5
+    },
+    "a_treino_longo": {
+     "faixa": 104.66724630429852,
+     "faixa_mai2024": 94.59833817289538,
+     "descida": 77.56289661266655,
+     "baixo": 30.042086997414586,
+     "por_fold": {
+      "ano_2024": 96.8950503600822,
+      "ano_2025": 116.4626966196385
+     },
+     "vies_descida": 43.73091018755354,
+     "alarme_falso_h": 20,
+     "perdidas_h": 84,
+     "atraso_h": 22.5
+    },
+    "b_onda": {
+     "faixa": 107.3826842299343,
+     "faixa_mai2024": 89.93026452385081,
+     "descida": 75.32343892842361,
+     "baixo": 30.123655228382283,
+     "por_fold": {
+      "ano_2024": 96.4684189645411,
+      "ano_2025": 123.94668680917809
+     },
+     "vies_descida": 33.56610334833558,
+     "alarme_falso_h": 15,
+     "perdidas_h": 93,
+     "atraso_h": 22.0
+    },
+    "c_onda_solo": {
+     "faixa": 104.7971761698954,
+     "faixa_mai2024": 85.48312402195484,
+     "descida": 68.99607540367208,
+     "baixo": 29.683122948916203,
+     "por_fold": {
+      "ano_2024": 96.00537338409443,
+      "ano_2025": 118.14002980952277
+     },
+     "vies_descida": 36.59443581499721,
+     "alarme_falso_h": 10,
+     "perdidas_h": 63,
+     "atraso_h": 22.0
+    },
+    "d_onda_solo_curva": {
+     "faixa": 108.6914221468153,
+     "faixa_mai2024": 96.89725736931108,
+     "descida": 83.42513137839427,
+     "baixo": 31.469066769860838,
+     "por_fold": {
+      "ano_2024": 98.14326470070118,
+      "ano_2025": 124.69980227091789
+     },
+     "vies_descida": 42.984776887669774,
+     "alarme_falso_h": 22,
+     "perdidas_h": 69,
+     "atraso_h": 23.5
+    }
+   },
+   "cheias": [
+    {
+     "pico": "2024-05-04",
+     "pico_cm": 1501.0,
+     "atraso_h": {
+      "m1_publicado": 21.0,
+      "sombra": 19.0,
+      "a_treino_longo": 20.0,
+      "b_onda": 21.0,
+      "c_onda_solo": 17.0,
+      "d_onda_solo_curva": 21.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1629.870361328125,
+      "sombra": 1451.0619561590443,
+      "a_treino_longo": 1744.6759390349298,
+      "b_onda": 1648.6131615690174,
+      "c_onda_solo": 1799.7437612208114,
+      "d_onda_solo_curva": 1530.1850941439798
+     }
+    },
+    {
+     "pico": "2024-06-20",
+     "pico_cm": 794.0,
+     "atraso_h": {
+      "m1_publicado": 21.0,
+      "sombra": 13.0,
+      "a_treino_longo": 20.0,
+      "b_onda": 20.0,
+      "c_onda_solo": 20.0,
+      "d_onda_solo_curva": 20.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 813.4118041992188,
+      "sombra": 811.6559191469665,
+      "a_treino_longo": 859.4052911428075,
+      "b_onda": 792.1062433320874,
+      "c_onda_solo": 782.2884484756449,
+      "d_onda_solo_curva": 745.9079232333579
+     }
+    },
+    {
+     "pico": "2024-06-28",
+     "pico_cm": 723.0,
+     "atraso_h": {
+      "m1_publicado": 20.0,
+      "sombra": 18.0,
+      "a_treino_longo": 20.0,
+      "b_onda": 21.0,
+      "c_onda_solo": 22.0,
+      "d_onda_solo_curva": 21.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 706.31689453125,
+      "sombra": 678.3094605651643,
+      "a_treino_longo": 684.4642113475795,
+      "b_onda": 698.9874459019792,
+      "c_onda_solo": 701.2548946942062,
+      "d_onda_solo_curva": 688.9003425261506
+     }
+    },
+    {
+     "pico": "2024-07-09",
+     "pico_cm": 894.0,
+     "atraso_h": {
+      "m1_publicado": 23.0,
+      "sombra": 23.0,
+      "a_treino_longo": 24.0,
+      "b_onda": 23.0,
+      "c_onda_solo": 25.0,
+      "d_onda_solo_curva": 26.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 885.5565185546875,
+      "sombra": 804.2878740469473,
+      "a_treino_longo": 844.2759315335716,
+      "b_onda": 865.4869008518838,
+      "c_onda_solo": 847.5411298967186,
+      "d_onda_solo_curva": 827.1381752952332
+     }
+    },
+    {
+     "pico": "2024-07-16",
+     "pico_cm": 761.0,
+     "atraso_h": {
+      "m1_publicado": 22.0,
+      "sombra": 22.0,
+      "a_treino_longo": 22.0,
+      "b_onda": 21.0,
+      "c_onda_solo": 22.0,
+      "d_onda_solo_curva": 23.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 807.9351196289062,
+      "sombra": 724.1528081604451,
+      "a_treino_longo": 806.3992229770856,
+      "b_onda": 817.7037614514227,
+      "c_onda_solo": 803.9799603196551,
+      "d_onda_solo_curva": 815.8624120299742
+     }
+    },
+    {
+     "pico": "2024-10-12",
+     "pico_cm": 809.0,
+     "atraso_h": {
+      "m1_publicado": 26.0,
+      "sombra": 21.0,
+      "a_treino_longo": 25.0,
+      "b_onda": 26.0,
+      "c_onda_solo": 24.0,
+      "d_onda_solo_curva": 24.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 754.8328247070312,
+      "sombra": 727.4737658170579,
+      "a_treino_longo": 765.934334724483,
+      "b_onda": 721.910495592017,
+      "c_onda_solo": 714.7364693585812,
+      "d_onda_solo_curva": 699.5902019449051
+     }
+    },
+    {
+     "pico": "2024-12-09",
+     "pico_cm": 803.0,
+     "atraso_h": {
+      "m1_publicado": 9.0,
+      "sombra": 4.0,
+      "a_treino_longo": 9.0,
+      "b_onda": 10.0,
+      "c_onda_solo": 5.0,
+      "d_onda_solo_curva": 2.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 760.0242919921875,
+      "sombra": 756.15545799201,
+      "a_treino_longo": 725.9200082507175,
+      "b_onda": 746.502186864326,
+      "c_onda_solo": 845.603215390239,
+      "d_onda_solo_curva": 805.1625980026766
+     }
+    },
+    {
+     "pico": "2025-06-21",
+     "pico_cm": 775.0,
+     "atraso_h": {
+      "m1_publicado": 28.0,
+      "sombra": 22.0,
+      "a_treino_longo": 27.0,
+      "b_onda": 30.0,
+      "c_onda_solo": 32.0,
+      "d_onda_solo_curva": 33.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 728.9982299804688,
+      "sombra": 664.8206330325655,
+      "a_treino_longo": 674.6846188742268,
+      "b_onda": 697.407202186523,
+      "c_onda_solo": 680.0951928322389,
+      "d_onda_solo_curva": 704.7791583998925
+     }
+    },
+    {
+     "pico": "2025-06-24",
+     "pico_cm": 801.0,
+     "atraso_h": {
+      "m1_publicado": 29.0,
+      "sombra": 24.0,
+      "a_treino_longo": 29.0,
+      "b_onda": 32.0,
+      "c_onda_solo": 34.0,
+      "d_onda_solo_curva": 35.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 729.76171875,
+      "sombra": 698.6451427256833,
+      "a_treino_longo": 726.8385659562937,
+      "b_onda": 715.1990092874379,
+      "c_onda_solo": 705.9341654382401,
+      "d_onda_solo_curva": 723.1749700866309
+     }
+    },
+    {
+     "pico": "2025-07-01",
+     "pico_cm": 1203.0,
+     "atraso_h": {
+      "m1_publicado": 26.0,
+      "sombra": 23.0,
+      "a_treino_longo": 23.0,
+      "b_onda": 25.0,
+      "c_onda_solo": 21.0,
+      "d_onda_solo_curva": 24.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1115.4976806640625,
+      "sombra": 990.4350384552574,
+      "a_treino_longo": 1088.4330971530655,
+      "b_onda": 1112.2662143416273,
+      "c_onda_solo": 1113.7254714762612,
+      "d_onda_solo_curva": 1108.128798029564
+     }
+    }
+   ]
+  },
+  "72": {
+   "n": {
+    "faixa": 1307,
+    "faixa_mai2024": 423,
+    "descida": 511,
+    "baixo": 12396
+   },
+   "versoes": {
+    "m1_publicado": {
+     "faixa": 129.8618815975875,
+     "faixa_mai2024": 165.60161733063683,
+     "descida": 92.02782355082712,
+     "baixo": 39.79634633022726,
+     "por_fold": {
+      "ano_2024": 118.21174805866923,
+      "ano_2025": 150.00031702603079
+     },
+     "vies_descida": 40.7056350857311,
+     "alarme_falso_h": 53,
+     "perdidas_h": 144,
+     "atraso_h": 46.5
+    },
+    "sombra": {
+     "faixa": 109.92658476269882,
+     "faixa_mai2024": 132.7099743586953,
+     "descida": 65.91380630769575,
+     "baixo": 41.39106926180422,
+     "por_fold": {
+      "ano_2024": 105.75964331863688,
+      "ano_2025": 117.12956496245523
+     },
+     "vies_descida": 8.34231314132832,
+     "alarme_falso_h": 3,
+     "perdidas_h": 92,
+     "atraso_h": 26.5
+    },
+    "a_treino_longo": {
+     "faixa": 114.17221193815448,
+     "faixa_mai2024": 151.2880333913332,
+     "descida": 92.00880632460208,
+     "baixo": 38.40713293859679,
+     "por_fold": {
+      "ano_2024": 108.78229720491413,
+      "ano_2025": 123.48922529749271
+     },
+     "vies_descida": 52.64160115939506,
+     "alarme_falso_h": 41,
+     "perdidas_h": 70,
+     "atraso_h": 31.0
+    },
+    "b_onda": {
+     "faixa": 120.19993107032374,
+     "faixa_mai2024": 148.73865208501863,
+     "descida": 81.14318361745447,
+     "baixo": 38.27928428928055,
+     "por_fold": {
+      "ano_2024": 110.56105746792672,
+      "ano_2025": 136.86170005317288
+     },
+     "vies_descida": 34.58145364860336,
+     "alarme_falso_h": 41,
+     "perdidas_h": 125,
+     "atraso_h": 41.5
+    },
+    "c_onda_solo": {
+     "faixa": 117.22990367999687,
+     "faixa_mai2024": 124.48377412191306,
+     "descida": 72.07547120944807,
+     "baixo": 38.82367904343553,
+     "por_fold": {
+      "ano_2024": 109.47763096218544,
+      "ano_2025": 130.63049201057697
+     },
+     "vies_descida": 32.290229082273086,
+     "alarme_falso_h": 46,
+     "perdidas_h": 53,
+     "atraso_h": 16.5
+    },
+    "d_onda_solo_curva": {
+     "faixa": 118.07303841173483,
+     "faixa_mai2024": 147.8568717684237,
+     "descida": 88.89426419929165,
+     "baixo": 41.170844785131244,
+     "por_fold": {
+      "ano_2024": 108.70459684807949,
+      "ano_2025": 134.26733823366936
+     },
+     "vies_descida": 48.964858440191406,
+     "alarme_falso_h": 70,
+     "perdidas_h": 72,
+     "atraso_h": 40.5
+    }
+   },
+   "cheias": [
+    {
+     "pico": "2024-05-04",
+     "pico_cm": 1501.0,
+     "atraso_h": {
+      "m1_publicado": 41.0,
+      "sombra": 29.0,
+      "a_treino_longo": 34.0,
+      "b_onda": 37.0,
+      "c_onda_solo": 24.0,
+      "d_onda_solo_curva": 34.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1401.6661376953125,
+      "sombra": 1397.0218313688065,
+      "a_treino_longo": 1572.884230775839,
+      "b_onda": 1382.7019087137937,
+      "c_onda_solo": 1589.8388981514336,
+      "d_onda_solo_curva": 1370.0946220635662
+     }
+    },
+    {
+     "pico": "2024-06-20",
+     "pico_cm": 794.0,
+     "atraso_h": {
+      "m1_publicado": 46.0,
+      "sombra": -12.0,
+      "a_treino_longo": -12.0,
+      "b_onda": -12.0,
+      "c_onda_solo": -12.0,
+      "d_onda_solo_curva": -12.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 642.789794921875,
+      "sombra": 718.6124459913532,
+      "a_treino_longo": 727.0488237298468,
+      "b_onda": 607.7013706178116,
+      "c_onda_solo": 617.5903566413385,
+      "d_onda_solo_curva": 604.5430078980946
+     }
+    },
+    {
+     "pico": "2024-06-28",
+     "pico_cm": 723.0,
+     "atraso_h": {
+      "m1_publicado": -8.0,
+      "sombra": -10.0,
+      "a_treino_longo": -7.0,
+      "b_onda": -5.0,
+      "c_onda_solo": -5.0,
+      "d_onda_solo_curva": -7.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 614.7697143554688,
+      "sombra": 678.3457128973837,
+      "a_treino_longo": 660.3972976579452,
+      "b_onda": 650.564946970882,
+      "c_onda_solo": 652.3897901256432,
+      "d_onda_solo_curva": 649.4926892716633
+     }
+    },
+    {
+     "pico": "2024-07-09",
+     "pico_cm": 894.0,
+     "atraso_h": {
+      "m1_publicado": 47.0,
+      "sombra": 46.0,
+      "a_treino_longo": 49.0,
+      "b_onda": 47.0,
+      "c_onda_solo": 49.0,
+      "d_onda_solo_curva": 50.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 722.2291870117188,
+      "sombra": 606.8518907131831,
+      "a_treino_longo": 669.8295332574694,
+      "b_onda": 707.7522743486918,
+      "c_onda_solo": 697.2877986358395,
+      "d_onda_solo_curva": 703.0130301139083
+     }
+    },
+    {
+     "pico": "2024-07-16",
+     "pico_cm": 761.0,
+     "atraso_h": {
+      "m1_publicado": 46.0,
+      "sombra": 48.0,
+      "a_treino_longo": 48.0,
+      "b_onda": 46.0,
+      "c_onda_solo": 48.0,
+      "d_onda_solo_curva": 49.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 722.2291870117188,
+      "sombra": 606.8518907131831,
+      "a_treino_longo": 669.8295332574694,
+      "b_onda": 707.7522743486918,
+      "c_onda_solo": 697.2877986358395,
+      "d_onda_solo_curva": 703.0130301139083
+     }
+    },
+    {
+     "pico": "2024-10-12",
+     "pico_cm": 809.0,
+     "atraso_h": {
+      "m1_publicado": 53.0,
+      "sombra": -2.0,
+      "a_treino_longo": 2.0,
+      "b_onda": -5.0,
+      "c_onda_solo": -6.0,
+      "d_onda_solo_curva": -9.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 628.5026245117188,
+      "sombra": 648.9522339503303,
+      "a_treino_longo": 666.6053437525816,
+      "b_onda": 626.0167262465402,
+      "c_onda_solo": 726.0157810372298,
+      "d_onda_solo_curva": 731.1845875838926
+     }
+    },
+    {
+     "pico": "2024-12-09",
+     "pico_cm": 803.0,
+     "atraso_h": {
+      "m1_publicado": 2.0,
+      "sombra": 11.0,
+      "a_treino_longo": 14.0,
+      "b_onda": 8.0,
+      "c_onda_solo": 7.0,
+      "d_onda_solo_curva": 6.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 725.127685546875,
+      "sombra": 769.6656599148805,
+      "a_treino_longo": 738.7739522503905,
+      "b_onda": 708.837632047361,
+      "c_onda_solo": 889.3612422761047,
+      "d_onda_solo_curva": 858.6003240614764
+     }
+    },
+    {
+     "pico": "2025-06-21",
+     "pico_cm": 775.0,
+     "atraso_h": {
+      "m1_publicado": 51.0,
+      "sombra": 50.0,
+      "a_treino_longo": 57.0,
+      "b_onda": 58.0,
+      "c_onda_solo": 58.0,
+      "d_onda_solo_curva": 59.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 716.60205078125,
+      "sombra": 625.6289423521571,
+      "a_treino_longo": 656.3701652817366,
+      "b_onda": 704.8242354356628,
+      "c_onda_solo": 705.3352807659768,
+      "d_onda_solo_curva": 706.0529510261922
+     }
+    },
+    {
+     "pico": "2025-06-24",
+     "pico_cm": 801.0,
+     "atraso_h": {
+      "m1_publicado": 54.0,
+      "sombra": 55.0,
+      "a_treino_longo": 59.0,
+      "b_onda": 61.0,
+      "c_onda_solo": 61.0,
+      "d_onda_solo_curva": 64.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 716.60205078125,
+      "sombra": 625.6289423521571,
+      "a_treino_longo": 671.8337628898682,
+      "b_onda": 704.8242354356628,
+      "c_onda_solo": 705.3352807659768,
+      "d_onda_solo_curva": 706.0529510261922
+     }
+    },
+    {
+     "pico": "2025-07-01",
+     "pico_cm": 1203.0,
+     "atraso_h": {
+      "m1_publicado": 49.0,
+      "sombra": 24.0,
+      "a_treino_longo": 28.0,
+      "b_onda": 48.0,
+      "c_onda_solo": 9.0,
+      "d_onda_solo_curva": 47.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 959.404541015625,
+      "sombra": 788.7431062499267,
+      "a_treino_longo": 917.4622088822929,
+      "b_onda": 922.8237158077465,
+      "c_onda_solo": 935.9676070324618,
+      "d_onda_solo_curva": 938.5353579916485
+     }
+    }
+   ]
+  }
+ },
+ "teto": {
+  "24": {
+   "n": {
+    "faixa": 1861,
+    "faixa_mai2024": 0,
+    "descida": 656,
+    "baixo": 24306
+   },
+   "versoes": {
+    "m1_publicado": {
+     "faixa": 44.72900015099724,
+     "faixa_mai2024": null,
+     "descida": 32.25726537006657,
+     "baixo": 16.71220003141706,
+     "por_fold": {
+      "ano_2019": 275.322998046875,
+      "ano_2020": 73.62975158691407,
+      "ano_2022": 43.31913786886701,
+      "ano_2023": 42.659905652672215
+     },
+     "vies_descida": -2.6658436379781585,
+     "alarme_falso_h": 2,
+     "perdidas_h": 38,
+     "atraso_h": 5.0
+    },
+    "a_treino_longo": {
+     "faixa": 43.56464599530181,
+     "faixa_mai2024": null,
+     "descida": 32.614602411499995,
+     "baixo": 16.838620973582337,
+     "por_fold": {
+      "ano_2019": 282.78668911439024,
+      "ano_2020": 83.01198816575268,
+      "ano_2022": 45.134220903844955,
+      "ano_2023": 38.89388622157226
+     },
+     "vies_descida": -4.565684993767346,
+     "alarme_falso_h": 4,
+     "perdidas_h": 34,
+     "atraso_h": 5.0
+    },
+    "b_onda": {
+     "faixa": 43.85084905367591,
+     "faixa_mai2024": null,
+     "descida": 32.695922366345876,
+     "baixo": 16.75403798857105,
+     "por_fold": {
+      "ano_2019": 282.1433630595915,
+      "ano_2020": 83.08016879084384,
+      "ano_2022": 44.83943734641581,
+      "ano_2023": 39.55170042851716
+     },
+     "vies_descida": -3.801574086289426,
+     "alarme_falso_h": 4,
+     "perdidas_h": 40,
+     "atraso_h": 5.0
+    },
+    "c_onda_solo": {
+     "faixa": 38.86704298192598,
+     "faixa_mai2024": null,
+     "descida": 31.41564275920143,
+     "baixo": 16.373892755594756,
+     "por_fold": {
+      "ano_2019": 283.4576979552989,
+      "ano_2020": 84.26574597008535,
+      "ano_2022": 42.45101145737242,
+      "ano_2023": 32.52427471251297
+     },
+     "vies_descida": -2.932857667964543,
+     "alarme_falso_h": 4,
+     "perdidas_h": 27,
+     "atraso_h": 5.0
+    },
+    "d_onda_solo_curva": {
+     "faixa": 41.730954613628015,
+     "faixa_mai2024": null,
+     "descida": 31.295568868811586,
+     "baixo": 18.450173262785523,
+     "por_fold": {
+      "ano_2019": 279.56140941078166,
+      "ano_2020": 78.5803498177672,
+      "ano_2022": 42.972931204452664,
+      "ano_2023": 37.45189518508996
+     },
+     "vies_descida": 6.1398991326900605,
+     "alarme_falso_h": 5,
+     "perdidas_h": 31,
+     "atraso_h": 6.0
+    }
+   },
+   "cheias": [
+    {
+     "pico": "2020-06-12",
+     "pico_cm": 814.0,
+     "atraso_h": {
+      "m1_publicado": 7.0,
+      "a_treino_longo": 8.0,
+      "b_onda": 8.0,
+      "c_onda_solo": 8.0,
+      "d_onda_solo_curva": 7.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 925.4063110351562,
+      "a_treino_longo": 950.8902631978215,
+      "b_onda": 940.5896315525295,
+      "c_onda_solo": 954.7994833135941,
+      "d_onda_solo_curva": 893.785169053974
+     }
+    },
+    {
+     "pico": "2022-05-31",
+     "pico_cm": 1226.0,
+     "atraso_h": {
+      "m1_publicado": 5.0,
+      "a_treino_longo": 8.0,
+      "b_onda": 8.0,
+      "c_onda_solo": 7.0,
+      "d_onda_solo_curva": 8.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1414.477783203125,
+      "a_treino_longo": 1225.1382163416433,
+      "b_onda": 1227.0698911743928,
+      "c_onda_solo": 1230.5463791269503,
+      "d_onda_solo_curva": 1232.3750331622439
+     }
+    },
+    {
+     "pico": "2022-06-24",
+     "pico_cm": 1084.0,
+     "atraso_h": {
+      "m1_publicado": 5.0,
+      "a_treino_longo": 5.0,
+      "b_onda": 5.0,
+      "c_onda_solo": 5.0,
+      "d_onda_solo_curva": 5.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1048.2327880859375,
+      "a_treino_longo": 1072.844291874903,
+      "b_onda": 1071.015958649392,
+      "c_onda_solo": 1057.5741173032054,
+      "d_onda_solo_curva": 1054.1492557826289
+     }
+    },
+    {
+     "pico": "2022-08-20",
+     "pico_cm": 768.0,
+     "atraso_h": {
+      "m1_publicado": 5.0,
+      "a_treino_longo": 6.0,
+      "b_onda": 5.0,
+      "c_onda_solo": 6.0,
+      "d_onda_solo_curva": 6.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 780.6485595703125,
+      "a_treino_longo": 781.1388111946637,
+      "b_onda": 779.359397531301,
+      "c_onda_solo": 772.7502699225422,
+      "d_onda_solo_curva": 751.679007072043
+     }
+    },
+    {
+     "pico": "2022-10-13",
+     "pico_cm": 1189.0,
+     "atraso_h": {
+      "m1_publicado": 3.0,
+      "a_treino_longo": 3.0,
+      "b_onda": 3.0,
+      "c_onda_solo": 3.0,
+      "d_onda_solo_curva": 4.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1285.4949951171875,
+      "a_treino_longo": 1282.64700501453,
+      "b_onda": 1290.9198632411426,
+      "c_onda_solo": 1269.2348888667693,
+      "d_onda_solo_curva": 1207.3691087093919
+     }
+    },
+    {
+     "pico": "2023-06-25",
+     "pico_cm": 803.0,
+     "atraso_h": {
+      "m1_publicado": 7.0,
+      "a_treino_longo": 8.0,
+      "b_onda": 8.0,
+      "c_onda_solo": 8.0,
+      "d_onda_solo_curva": 7.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 863.7293701171875,
+      "a_treino_longo": 863.285035243453,
+      "b_onda": 863.0680692008809,
+      "c_onda_solo": 857.5710103693286,
+      "d_onda_solo_curva": 827.5232206497739
+     }
+    },
+    {
+     "pico": "2023-07-14",
+     "pico_cm": 1116.0,
+     "atraso_h": {
+      "m1_publicado": 5.0,
+      "a_treino_longo": 4.0,
+      "b_onda": 5.0,
+      "c_onda_solo": 5.0,
+      "d_onda_solo_curva": 6.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1162.848876953125,
+      "a_treino_longo": 1145.168028496273,
+      "b_onda": 1156.4845457871625,
+      "c_onda_solo": 1161.1592164134834,
+      "d_onda_solo_curva": 1155.5871293605699
+     }
+    },
+    {
+     "pico": "2023-09-06",
+     "pico_cm": 720.0,
+     "atraso_h": {
+      "m1_publicado": 5.0,
+      "a_treino_longo": 5.0,
+      "b_onda": 6.0,
+      "c_onda_solo": 5.0,
+      "d_onda_solo_curva": 6.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 792.1550903320312,
+      "a_treino_longo": 789.4612559956499,
+      "b_onda": 788.9334012259025,
+      "c_onda_solo": 811.5523413874075,
+      "d_onda_solo_curva": 798.2769403160911
+     }
+    },
+    {
+     "pico": "2023-09-10",
+     "pico_cm": 803.0,
+     "atraso_h": {
+      "m1_publicado": 6.0,
+      "a_treino_longo": 6.0,
+      "b_onda": 6.0,
+      "c_onda_solo": 4.0,
+      "d_onda_solo_curva": 6.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 835.5588989257812,
+      "a_treino_longo": 831.8493877357744,
+      "b_onda": 830.3166520573379,
+      "c_onda_solo": 833.3179578171364,
+      "d_onda_solo_curva": 822.3560126506416
+     }
+    },
+    {
+     "pico": "2023-11-05",
+     "pico_cm": 1438.0,
+     "atraso_h": {
+      "m1_publicado": 6.0,
+      "a_treino_longo": 5.0,
+      "b_onda": 5.0,
+      "c_onda_solo": 2.0,
+      "d_onda_solo_curva": 5.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1355.867431640625,
+      "a_treino_longo": 1336.9230514467813,
+      "b_onda": 1321.3836972068389,
+      "c_onda_solo": 1327.1305283671743,
+      "d_onda_solo_curva": 1309.8435567044842
+     }
+    },
+    {
+     "pico": "2023-11-11",
+     "pico_cm": 787.0,
+     "atraso_h": {
+      "m1_publicado": 3.0,
+      "a_treino_longo": 2.0,
+      "b_onda": 2.0,
+      "c_onda_solo": -2.0,
+      "d_onda_solo_curva": -2.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 792.6074829101562,
+      "a_treino_longo": 784.1613662321266,
+      "b_onda": 788.4133917427895,
+      "c_onda_solo": 793.9621934143798,
+      "d_onda_solo_curva": 794.0391060017681
+     }
+    },
+    {
+     "pico": "2023-11-19",
+     "pico_cm": 1695.0,
+     "atraso_h": {
+      "m1_publicado": 1.0,
+      "a_treino_longo": 0.0,
+      "b_onda": 0.0,
+      "c_onda_solo": -2.0,
+      "d_onda_solo_curva": 1.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1655.6358642578125,
+      "a_treino_longo": 1664.2601851725722,
+      "b_onda": 1678.3656873188922,
+      "c_onda_solo": 1700.0406001600657,
+      "d_onda_solo_curva": 1627.9715464079322
+     }
+    },
+    {
+     "pico": "2023-11-25",
+     "pico_cm": 728.0,
+     "atraso_h": {
+      "m1_publicado": 5.0,
+      "a_treino_longo": 5.0,
+      "b_onda": 5.0,
+      "c_onda_solo": 5.0,
+      "d_onda_solo_curva": 3.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 935.0283813476562,
+      "a_treino_longo": 922.8230918544516,
+      "b_onda": 922.6212104253286,
+      "c_onda_solo": 912.9960434410464,
+      "d_onda_solo_curva": 977.6331892437339
+     }
+    }
+   ]
+  },
+  "48": {
+   "n": {
+    "faixa": 2227,
+    "faixa_mai2024": 0,
+    "descida": 671,
+    "baixo": 23842
+   },
+   "versoes": {
+    "m1_publicado": {
+     "faixa": 132.89619409486644,
+     "faixa_mai2024": null,
+     "descida": 68.2510465573625,
+     "baixo": 28.55478464869463,
+     "por_fold": {
+      "ano_2019": 303.9261245727539,
+      "ano_2020": 199.32729806251896,
+      "ano_2021": 276.8662414550781,
+      "ano_2022": 116.95330577785685,
+      "ano_2023": 136.823653110238
+     },
+     "vies_descida": 16.5990356354351,
+     "alarme_falso_h": 3,
+     "perdidas_h": 203,
+     "atraso_h": 23.0
+    },
+    "a_treino_longo": {
+     "faixa": 111.32642423725349,
+     "faixa_mai2024": null,
+     "descida": 62.92322495434206,
+     "baixo": 27.76268824808009,
+     "por_fold": {
+      "ano_2019": 317.61980210973076,
+      "ano_2020": 199.61873354670814,
+      "ano_2021": 150.2625574346209,
+      "ano_2022": 103.04530343334484,
+      "ano_2023": 108.81881174180803
+     },
+     "vies_descida": 17.906041238453668,
+     "alarme_falso_h": 1,
+     "perdidas_h": 166,
+     "atraso_h": 20.0
+    },
+    "b_onda": {
+     "faixa": 114.11577586975491,
+     "faixa_mai2024": null,
+     "descida": 66.10754338875032,
+     "baixo": 27.689261199916956,
+     "por_fold": {
+      "ano_2019": 305.16411195466833,
+      "ano_2020": 187.92042807747228,
+      "ano_2021": 197.25873130511823,
+      "ano_2022": 105.76298677923252,
+      "ano_2023": 112.72101574982895
+     },
+     "vies_descida": 19.55869113954872,
+     "alarme_falso_h": 8,
+     "perdidas_h": 172,
+     "atraso_h": 21.0
+    },
+    "c_onda_solo": {
+     "faixa": 100.85304452953766,
+     "faixa_mai2024": null,
+     "descida": 58.713348247184534,
+     "baixo": 26.00519744700445,
+     "por_fold": {
+      "ano_2019": 301.2682904390578,
+      "ano_2020": 184.1350912015053,
+      "ano_2021": 207.41671084685498,
+      "ano_2022": 100.7375366328139,
+      "ano_2023": 93.32548101525377
+     },
+     "vies_descida": 13.183146640148303,
+     "alarme_falso_h": 14,
+     "perdidas_h": 124,
+     "atraso_h": 18.0
+    },
+    "d_onda_solo_curva": {
+     "faixa": 107.71920838755969,
+     "faixa_mai2024": null,
+     "descida": 74.67111994458322,
+     "baixo": 29.04144302733279,
+     "por_fold": {
+      "ano_2019": 299.7668819850942,
+      "ano_2020": 167.48736680166797,
+      "ano_2021": 206.96710750308904,
+      "ano_2022": 106.77523299530355,
+      "ano_2023": 102.64821696624041
+     },
+     "vies_descida": 45.9568245932026,
+     "alarme_falso_h": 26,
+     "perdidas_h": 145,
+     "atraso_h": 21.0
+    }
+   },
+   "cheias": [
+    {
+     "pico": "2020-06-12",
+     "pico_cm": 814.0,
+     "atraso_h": {
+      "m1_publicado": 26.0,
+      "a_treino_longo": 28.0,
+      "b_onda": 25.0,
+      "c_onda_solo": 24.0,
+      "d_onda_solo_curva": 21.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 827.5424194335938,
+      "a_treino_longo": 801.3753804339641,
+      "b_onda": 850.5583619643382,
+      "c_onda_solo": 876.9018398035404,
+      "d_onda_solo_curva": 846.6784793927401
+     }
+    },
+    {
+     "pico": "2022-05-31",
+     "pico_cm": 1226.0,
+     "atraso_h": {
+      "m1_publicado": 25.0,
+      "a_treino_longo": 24.0,
+      "b_onda": 25.0,
+      "c_onda_solo": 22.0,
+      "d_onda_solo_curva": 26.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1273.2313232421875,
+      "a_treino_longo": 1155.1564668176286,
+      "b_onda": 1193.749560883537,
+      "c_onda_solo": 1157.080074086953,
+      "d_onda_solo_curva": 1129.229651982583
+     }
+    },
+    {
+     "pico": "2022-06-24",
+     "pico_cm": 1084.0,
+     "atraso_h": {
+      "m1_publicado": 22.0,
+      "a_treino_longo": 20.0,
+      "b_onda": 20.0,
+      "c_onda_solo": 18.0,
+      "d_onda_solo_curva": 21.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 895.6950073242188,
+      "a_treino_longo": 973.0100869718424,
+      "b_onda": 982.5660847828891,
+      "c_onda_solo": 968.7909840456794,
+      "d_onda_solo_curva": 909.2472863157981
+     }
+    },
+    {
+     "pico": "2022-08-20",
+     "pico_cm": 768.0,
+     "atraso_h": {
+      "m1_publicado": 23.0,
+      "a_treino_longo": 25.0,
+      "b_onda": 23.0,
+      "c_onda_solo": 24.0,
+      "d_onda_solo_curva": 25.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 741.8916015625,
+      "a_treino_longo": 684.3397136256033,
+      "b_onda": 706.1834122726963,
+      "c_onda_solo": 691.5108935737046,
+      "d_onda_solo_curva": 657.5296295269922
+     }
+    },
+    {
+     "pico": "2022-10-13",
+     "pico_cm": 1189.0,
+     "atraso_h": {
+      "m1_publicado": 19.0,
+      "a_treino_longo": 20.0,
+      "b_onda": 18.0,
+      "c_onda_solo": 16.0,
+      "d_onda_solo_curva": 19.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1178.74365234375,
+      "a_treino_longo": 1076.2528427746329,
+      "b_onda": 1139.6288437335236,
+      "c_onda_solo": 1127.3919318053356,
+      "d_onda_solo_curva": 1014.0203735052961
+     }
+    },
+    {
+     "pico": "2023-06-25",
+     "pico_cm": 803.0,
+     "atraso_h": {
+      "m1_publicado": 26.0,
+      "a_treino_longo": 27.0,
+      "b_onda": 26.0,
+      "c_onda_solo": 27.0,
+      "d_onda_solo_curva": 27.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 707.300048828125,
+      "a_treino_longo": 686.3831494690077,
+      "b_onda": 698.5048411585817,
+      "c_onda_solo": 678.7779176483803,
+      "d_onda_solo_curva": 664.893005660103
+     }
+    },
+    {
+     "pico": "2023-07-14",
+     "pico_cm": 1116.0,
+     "atraso_h": {
+      "m1_publicado": 25.0,
+      "a_treino_longo": 20.0,
+      "b_onda": 21.0,
+      "c_onda_solo": 18.0,
+      "d_onda_solo_curva": 21.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1020.3758544921875,
+      "a_treino_longo": 987.3805928398776,
+      "b_onda": 1013.7966390122535,
+      "c_onda_solo": 1022.3971528264078,
+      "d_onda_solo_curva": 1004.8632170424868
+     }
+    },
+    {
+     "pico": "2023-09-06",
+     "pico_cm": 720.0,
+     "atraso_h": {
+      "m1_publicado": 21.0,
+      "a_treino_longo": 24.0,
+      "b_onda": 27.0,
+      "c_onda_solo": 40.0,
+      "d_onda_solo_curva": 41.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 622.6238403320312,
+      "a_treino_longo": 612.4263669632297,
+      "b_onda": 602.69514182895,
+      "c_onda_solo": 628.8122694452928,
+      "d_onda_solo_curva": 632.2906319868737
+     }
+    },
+    {
+     "pico": "2023-09-10",
+     "pico_cm": 803.0,
+     "atraso_h": {
+      "m1_publicado": 24.0,
+      "a_treino_longo": 18.0,
+      "b_onda": 23.0,
+      "c_onda_solo": 17.0,
+      "d_onda_solo_curva": 22.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 744.916748046875,
+      "a_treino_longo": 730.9115107791124,
+      "b_onda": 720.5077390022353,
+      "c_onda_solo": 751.870430962973,
+      "d_onda_solo_curva": 715.2822264286852
+     }
+    },
+    {
+     "pico": "2023-11-05",
+     "pico_cm": 1438.0,
+     "atraso_h": {
+      "m1_publicado": 24.0,
+      "a_treino_longo": 13.0,
+      "b_onda": 16.0,
+      "c_onda_solo": 6.0,
+      "d_onda_solo_curva": 14.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1119.2486572265625,
+      "a_treino_longo": 1128.299563284348,
+      "b_onda": 1108.7598349267942,
+      "c_onda_solo": 1138.867562395187,
+      "d_onda_solo_curva": 1136.3879168872243
+     }
+    },
+    {
+     "pico": "2023-11-11",
+     "pico_cm": 787.0,
+     "atraso_h": {
+      "m1_publicado": 22.0,
+      "a_treino_longo": 20.0,
+      "b_onda": 20.0,
+      "c_onda_solo": 17.0,
+      "d_onda_solo_curva": 20.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 752.6211547851562,
+      "a_treino_longo": 737.730897467653,
+      "b_onda": 735.0992007200795,
+      "c_onda_solo": 722.0240811279816,
+      "d_onda_solo_curva": 828.1770844764679
+     }
+    },
+    {
+     "pico": "2023-11-19",
+     "pico_cm": 1695.0,
+     "atraso_h": {
+      "m1_publicado": 19.0,
+      "a_treino_longo": 12.0,
+      "b_onda": 13.0,
+      "c_onda_solo": 4.0,
+      "d_onda_solo_curva": 15.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1363.557861328125,
+      "a_treino_longo": 1410.9051147268635,
+      "b_onda": 1428.9607505307006,
+      "c_onda_solo": 1430.6260942400024,
+      "d_onda_solo_curva": 1401.4777502854558
+     }
+    },
+    {
+     "pico": "2023-11-25",
+     "pico_cm": 728.0,
+     "atraso_h": {
+      "m1_publicado": 22.0,
+      "a_treino_longo": 19.0,
+      "b_onda": 18.0,
+      "c_onda_solo": -3.0,
+      "d_onda_solo_curva": 21.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 828.3032836914062,
+      "a_treino_longo": 823.619915899527,
+      "b_onda": 836.1406180081094,
+      "c_onda_solo": 835.3639898813767,
+      "d_onda_solo_curva": 964.1951665510048
+     }
+    }
+   ]
+  },
+  "72": {
+   "n": {
+    "faixa": 2204,
+    "faixa_mai2024": 0,
+    "descida": 669,
+    "baixo": 23555
+   },
+   "versoes": {
+    "m1_publicado": {
+     "faixa": 191.38757231447528,
+     "faixa_mai2024": null,
+     "descida": 101.63673740723387,
+     "baixo": 35.07954607887406,
+     "por_fold": {
+      "ano_2019": 286.7224807739258,
+      "ano_2020": 283.90682505731996,
+      "ano_2021": 220.44061279296875,
+      "ano_2022": 158.18747121951557,
+      "ano_2023": 202.53446125929634
+     },
+     "vies_descida": 16.493505412331256,
+     "alarme_falso_h": 25,
+     "perdidas_h": 467,
+     "atraso_h": 50.0
+    },
+    "a_treino_longo": {
+     "faixa": 140.84113584151385,
+     "faixa_mai2024": null,
+     "descida": 79.96580506834245,
+     "baixo": 34.03823485626316,
+     "por_fold": {
+      "ano_2019": 287.6488743361348,
+      "ano_2020": 237.1658283886037,
+      "ano_2021": 44.75229810694941,
+      "ano_2022": 114.1434893996362,
+      "ano_2023": 147.75860261528362
+     },
+     "vies_descida": 16.617692363359126,
+     "alarme_falso_h": 15,
+     "perdidas_h": 374,
+     "atraso_h": 45.0
+    },
+    "b_onda": {
+     "faixa": 147.09514766241006,
+     "faixa_mai2024": null,
+     "descida": 83.74651828417174,
+     "baixo": 33.12667079667154,
+     "por_fold": {
+      "ano_2019": 274.12399831011,
+      "ano_2020": 215.30034761737338,
+      "ano_2021": 100.98065866848424,
+      "ano_2022": 121.49827731378916,
+      "ano_2023": 155.85241834972223
+     },
+     "vies_descida": 19.57038705560439,
+     "alarme_falso_h": 22,
+     "perdidas_h": 355,
+     "atraso_h": 46.0
+    },
+    "c_onda_solo": {
+     "faixa": 132.06919612463636,
+     "faixa_mai2024": null,
+     "descida": 79.05589752751797,
+     "baixo": 31.645151686226143,
+     "por_fold": {
+      "ano_2019": 280.4234073956013,
+      "ano_2020": 197.09634439316233,
+      "ano_2021": 109.7061835613847,
+      "ano_2022": 119.5436662189778,
+      "ano_2023": 133.31485496038997
+     },
+     "vies_descida": 13.538997907689657,
+     "alarme_falso_h": 22,
+     "perdidas_h": 311,
+     "atraso_h": 44.0
+    },
+    "d_onda_solo_curva": {
+     "faixa": 134.14715935149806,
+     "faixa_mai2024": null,
+     "descida": 92.63033603246167,
+     "baixo": 35.56729470971841,
+     "por_fold": {
+      "ano_2019": 269.7017597616897,
+      "ano_2020": 175.3918935201062,
+      "ano_2021": 123.2706258367308,
+      "ano_2022": 119.48890445680408,
+      "ano_2023": 138.76679683134748
+     },
+     "vies_descida": 59.58011742660773,
+     "alarme_falso_h": 54,
+     "perdidas_h": 279,
+     "atraso_h": 48.0
+    }
+   },
+   "cheias": [
+    {
+     "pico": "2020-06-12",
+     "pico_cm": 814.0,
+     "atraso_h": {
+      "m1_publicado": 54.0,
+      "a_treino_longo": 58.0,
+      "b_onda": 55.0,
+      "c_onda_solo": 47.0,
+      "d_onda_solo_curva": 41.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 716.8244018554688,
+      "a_treino_longo": 711.1385607570337,
+      "b_onda": 743.2545545149212,
+      "c_onda_solo": 804.9489119698903,
+      "d_onda_solo_curva": 782.001698606591
+     }
+    },
+    {
+     "pico": "2022-05-31",
+     "pico_cm": 1226.0,
+     "atraso_h": {
+      "m1_publicado": 50.0,
+      "a_treino_longo": 45.0,
+      "b_onda": 50.0,
+      "c_onda_solo": 44.0,
+      "d_onda_solo_curva": 50.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1025.1644287109375,
+      "a_treino_longo": 850.8577813072338,
+      "b_onda": 934.9713572412048,
+      "c_onda_solo": 909.4874775186634,
+      "d_onda_solo_curva": 928.9354769911215
+     }
+    },
+    {
+     "pico": "2022-06-24",
+     "pico_cm": 1084.0,
+     "atraso_h": {
+      "m1_publicado": 50.0,
+      "a_treino_longo": 47.0,
+      "b_onda": 46.0,
+      "c_onda_solo": 45.0,
+      "d_onda_solo_curva": 48.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 711.674072265625,
+      "a_treino_longo": 755.8781716926192,
+      "b_onda": 777.0930235685132,
+      "c_onda_solo": 757.2143213988912,
+      "d_onda_solo_curva": 739.6183953005908
+     }
+    },
+    {
+     "pico": "2022-08-20",
+     "pico_cm": 768.0,
+     "atraso_h": {
+      "m1_publicado": 49.0,
+      "a_treino_longo": 53.0,
+      "b_onda": 49.0,
+      "c_onda_solo": 48.0,
+      "d_onda_solo_curva": 49.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 635.2225952148438,
+      "a_treino_longo": 550.1661442542552,
+      "b_onda": 563.2546315511761,
+      "c_onda_solo": 558.0171195600706,
+      "d_onda_solo_curva": 537.6619249228005
+     }
+    },
+    {
+     "pico": "2022-10-13",
+     "pico_cm": 1189.0,
+     "atraso_h": {
+      "m1_publicado": 42.0,
+      "a_treino_longo": 46.0,
+      "b_onda": 43.0,
+      "c_onda_solo": 25.0,
+      "d_onda_solo_curva": 15.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 947.0220947265625,
+      "a_treino_longo": 823.7027465250807,
+      "b_onda": 879.5418636313857,
+      "c_onda_solo": 868.7541776862761,
+      "d_onda_solo_curva": 835.4494137987831
+     }
+    },
+    {
+     "pico": "2023-06-25",
+     "pico_cm": 803.0,
+     "atraso_h": {
+      "m1_publicado": 51.0,
+      "a_treino_longo": 52.0,
+      "b_onda": 51.0,
+      "c_onda_solo": 52.0,
+      "d_onda_solo_curva": 52.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 616.8448486328125,
+      "a_treino_longo": 579.1094072886651,
+      "b_onda": 580.2291198567646,
+      "c_onda_solo": 569.3527775588054,
+      "d_onda_solo_curva": 554.6960741006594
+     }
+    },
+    {
+     "pico": "2023-07-14",
+     "pico_cm": 1116.0,
+     "atraso_h": {
+      "m1_publicado": 51.0,
+      "a_treino_longo": 33.0,
+      "b_onda": 40.0,
+      "c_onda_solo": 15.0,
+      "d_onda_solo_curva": 37.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 848.7573852539062,
+      "a_treino_longo": 780.3835288152227,
+      "b_onda": 818.9099032643443,
+      "c_onda_solo": 821.2535463497538,
+      "d_onda_solo_curva": 835.5686683393037
+     }
+    },
+    {
+     "pico": "2023-09-06",
+     "pico_cm": 720.0,
+     "atraso_h": {
+      "m1_publicado": 44.0,
+      "a_treino_longo": -12.0,
+      "b_onda": -12.0,
+      "c_onda_solo": -12.0,
+      "d_onda_solo_curva": -12.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 540.962158203125,
+      "a_treino_longo": 601.7889309441512,
+      "b_onda": 570.1565693043966,
+      "c_onda_solo": 597.0180554260519,
+      "d_onda_solo_curva": 602.5893447151464
+     }
+    },
+    {
+     "pico": "2023-09-10",
+     "pico_cm": 803.0,
+     "atraso_h": {
+      "m1_publicado": 50.0,
+      "a_treino_longo": 20.0,
+      "b_onda": 54.0,
+      "c_onda_solo": 58.0,
+      "d_onda_solo_curva": 63.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 644.670654296875,
+      "a_treino_longo": 634.7239213251935,
+      "b_onda": 596.3812765938421,
+      "c_onda_solo": 641.0058355861653,
+      "d_onda_solo_curva": 602.5893447151464
+     }
+    },
+    {
+     "pico": "2023-11-05",
+     "pico_cm": 1438.0,
+     "atraso_h": {
+      "m1_publicado": 51.0,
+      "a_treino_longo": 19.0,
+      "b_onda": 19.0,
+      "c_onda_solo": 4.0,
+      "d_onda_solo_curva": 16.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 890.4472045898438,
+      "a_treino_longo": 1023.0008142560519,
+      "b_onda": 936.3153152548513,
+      "c_onda_solo": 1041.1311586775446,
+      "d_onda_solo_curva": 996.7476615866218
+     }
+    },
+    {
+     "pico": "2023-11-11",
+     "pico_cm": 787.0,
+     "atraso_h": {
+      "m1_publicado": 46.0,
+      "a_treino_longo": 46.0,
+      "b_onda": 46.0,
+      "c_onda_solo": 46.0,
+      "d_onda_solo_curva": 72.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 793.3319091796875,
+      "a_treino_longo": 752.1560639360624,
+      "b_onda": 775.4770637158405,
+      "c_onda_solo": 769.1644162501569,
+      "d_onda_solo_curva": 888.3346044612866
+     }
+    },
+    {
+     "pico": "2023-11-19",
+     "pico_cm": 1695.0,
+     "atraso_h": {
+      "m1_publicado": 41.0,
+      "a_treino_longo": 18.0,
+      "b_onda": 22.0,
+      "c_onda_solo": -10.0,
+      "d_onda_solo_curva": 22.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 1064.781494140625,
+      "a_treino_longo": 1114.8515835950013,
+      "b_onda": 1121.990798597529,
+      "c_onda_solo": 1087.313526276672,
+      "d_onda_solo_curva": 1152.9614807090593
+     }
+    },
+    {
+     "pico": "2023-11-25",
+     "pico_cm": 728.0,
+     "atraso_h": {
+      "m1_publicado": 45.0,
+      "a_treino_longo": -12.0,
+      "b_onda": -12.0,
+      "c_onda_solo": -9.0,
+      "d_onda_solo_curva": 72.0
+     },
+     "maior_previsto_cm": {
+      "m1_publicado": 806.441162109375,
+      "a_treino_longo": 773.2101312782972,
+      "b_onda": 763.6801628718604,
+      "c_onda_solo": 740.8457266327193,
+      "d_onda_solo_curva": 993.106072401744
+     }
+    }
+   ]
+  }
+ },
+ "veredito": {
+  "b_onda": {
+   "checagens": {
+    "48": {
+     "erro_faixa": false,
+     "atraso": false,
+     "descida": false,
+     "rio_baixo": true,
+     "alarme_falso": true
+    },
+    "72": {
+     "erro_faixa": false,
+     "atraso": false,
+     "descida": true,
+     "rio_baixo": true,
+     "alarme_falso": true
+    }
+   },
+   "passa": false,
+   "media_faixa": 113.79130765012903
+  },
+  "c_onda_solo": {
+   "checagens": {
+    "48": {
+     "erro_faixa": false,
+     "atraso": false,
+     "descida": true,
+     "rio_baixo": true,
+     "alarme_falso": true
+    },
+    "72": {
+     "erro_faixa": false,
+     "atraso": true,
+     "descida": true,
+     "rio_baixo": true,
+     "alarme_falso": true
+    }
+   },
+   "passa": false,
+   "media_faixa": 111.01353992494613
+  },
+  "d_onda_solo_curva": {
+   "checagens": {
+    "48": {
+     "erro_faixa": false,
+     "atraso": false,
+     "descida": false,
+     "rio_baixo": true,
+     "alarme_falso": false
+    },
+    "72": {
+     "erro_faixa": false,
+     "atraso": true,
+     "descida": false,
+     "rio_baixo": true,
+     "alarme_falso": false
+    }
+   },
+   "passa": false,
+   "media_faixa": 113.38223027927506
+  },
+  "escolhida": null
+ },
+ "balde_mm": 97.2464492337185
+}
