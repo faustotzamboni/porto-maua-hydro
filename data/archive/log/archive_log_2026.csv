@@ -1474,3 +1474,9 @@ fetched_at_utc,source,item,reference_time,available_at_utc,status,rows,bytes,det
 2026-12-31T00:00:50Z,ana:legado,74500000,2026-12-30 20:30:00,,ok,179,57572,"reference_time como a fonte devolve, sem fuso"
 2026-12-31T00:00:50Z,ana:legado,74329000,2026-12-30 20:15:00,,ok,178,57479,"reference_time como a fonte devolve, sem fuso"
 2026-12-31T00:00:50Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-30 20:00:00,,ok,0,21550647,"reference_time como a fonte devolve, sem fuso"
+2026-12-31T01:01:13Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-30T12:00:00Z,2026-12-30T23:08:31Z,ja_arquivado,0,0,ecmwf_ifs025_20261230T12Z.parquet
+2026-12-31T01:01:13Z,open-meteo:ncep_gefs025,ensemble,2026-12-30T18:00:00Z,2026-12-30T23:46:39Z,ja_arquivado,0,0,ncep_gefs025_20261230T18Z.parquet
+2026-12-31T01:01:13Z,ana:74720000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74720000&dataInicio=29%2F12%2F2026&dataFim=30%2F12%2F2026: <HTTPError 500: 'Internal Server Error'>"")"
+2026-12-31T01:01:13Z,ana:74500000,,,,erro,0,0,"FetchError(""falhou após 1 tentativas: https://www.ana.gov.br/telemetria1ws/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=74500000&dataInicio=29%2F12%2F2026&dataFim=30%2F12%2F2026: <HTTPError 500: 'Internal Server Error'>"")"
+2026-12-31T01:01:13Z,ana:legado,74329000,2026-12-30 21:15:00,,ok,182,58747,"reference_time como a fonte devolve, sem fuso"
+2026-12-31T01:01:13Z,ons:dados_hidrologicos_ho,RIUHFC,2026-12-30 21:00:00,,ok,0,21583163,"reference_time como a fonte devolve, sem fuso"
