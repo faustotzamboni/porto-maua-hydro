@@ -5,3 +5,9 @@ fetched_at_utc,source,item,reference_time,available_at_utc,status,rows,bytes,det
 2027-01-01T00:47:44Z,ana:legado,74500000,2026-12-31 20:30:00,,ok,179,57721,"reference_time como a fonte devolve, sem fuso"
 2027-01-01T00:47:44Z,ana:legado,74329000,2026-12-31 21:15:00,,ok,182,58747,"reference_time como a fonte devolve, sem fuso"
 2027-01-01T00:47:44Z,ons,,,,erro,0,0,FetchError('HTTP 404 em https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/dados_hidrologicos_ho/DADOS_HIDROLOGICOS_HO_2027_01.csv')
+2027-01-01T03:01:01Z,open-meteo:ecmwf_ifs025,ensemble,2026-12-31T18:00:00Z,2027-01-01T02:53:30Z,gravado,251328,167748,ecmwf_ifs025_20261231T18Z.parquet
+2027-01-01T03:01:01Z,open-meteo:ncep_gefs025,ensemble,2026-12-31T18:00:00Z,2026-12-31T23:45:40Z,ja_arquivado,0,0,ncep_gefs025_20261231T18Z.parquet
+2027-01-01T03:01:01Z,ana:legado,74720000,2026-12-31 22:30:00,,ok,91,28728,"reference_time como a fonte devolve, sem fuso"
+2027-01-01T03:01:01Z,ana:legado,74500000,2026-12-31 21:30:00,,ok,87,28707,"reference_time como a fonte devolve, sem fuso"
+2027-01-01T03:01:01Z,ana:legado,74329000,2026-12-31 23:15:00,,ok,94,30912,"reference_time como a fonte devolve, sem fuso"
+2027-01-01T03:01:01Z,ons,,,,erro,0,0,FetchError('HTTP 404 em https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/dados_hidrologicos_ho/DADOS_HIDROLOGICOS_HO_2027_01.csv')
